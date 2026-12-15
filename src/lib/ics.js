@@ -51,10 +51,10 @@ export function buildIcs({ title, start, minutes, location, description }) {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Idael Alfonso//Private training//EN',
+    'PRODID:-//OKYFIT//okyfit.com//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
-    `UID:${Date.now()}@idaelalfonso`,
+    `UID:${Date.now()}@okyfit.com`,
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,

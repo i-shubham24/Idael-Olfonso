@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /account
+Disallow: /api/
 
-# Sitemaps and Feeds
-Sitemap: https://www.idaelalfonso.ch/sitemap.xml
+Sitemap: https://www.okyfit.com/sitemap.xml

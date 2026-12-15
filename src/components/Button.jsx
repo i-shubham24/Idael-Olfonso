@@ -10,7 +10,7 @@ const VARIANTS = {
   gold: 'bg-gold text-ink hover:bg-gold-2',
   ivory: 'bg-gold text-ink hover:bg-gold-2',
   ghost: 'bg-ivory/[0.08] text-ivory hover:bg-ivory/[0.16]',
-  ink: 'bg-ink text-ivory hover:bg-graphite',
+  ink: 'bg-[#0a0a0b] text-white hover:bg-[#1e1e24]',
   'ghost-ink': 'bg-ink/[0.07] text-ink hover:bg-ink/[0.14]',
 }
 

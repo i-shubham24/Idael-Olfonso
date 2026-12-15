@@ -7,7 +7,7 @@ import { useLenis } from '../lib/scroll'
 import { TLink } from '../lib/transition'
 import { sanitizeObject, validateHoneypot, validateSubmissionTiming, newsletterRateLimiter } from '../lib/security'
 import Img from './Img'
-import { Monogram } from './Logo'
+import { Mark as Monogram } from './Logo'
 
 /*
   Updates from Idael (no offers), in the Remedy Place pattern: a photograph on
@@ -21,7 +21,7 @@ import { Monogram } from './Logo'
   example a Brevo or Mailchimp form endpoint). Without it the prototype only
   shows the thank you. Use double opt in on the mailing service (Swiss nFADP).
 */
-const KEY = 'ia-news'
+const KEY = 'okyfit-news'
 const AWAY_DAYS = 14
 const DELAY = 20000
 export const NEWS_EVENT = 'ia:newsletter'
@@ -63,7 +63,7 @@ export default function Newsletter() {
 
   // Open once, by time or by scroll. Never over the calendar.
   useEffect(() => {
-    if (pathname.startsWith('/book') || !mayShow()) return
+    if (/^\/(checkout|bag|contact|account)/.test(pathname) || !mayShow()) return
     let fired = false
     const show = () => {
       if (fired) return

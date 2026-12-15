@@ -11,7 +11,7 @@ export default function Video({
   video,
   poster,
   active = true,
-  quality = '720p',
+  quality = '1080p',
   loop = true,
   onEnded,
   className = '',

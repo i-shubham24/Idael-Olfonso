@@ -1,0 +1,31 @@
+/* Words for /account (member login). PLACEHOLDER until the members platform is chosen. */
+export default {
+  de: {
+    title: 'Login',
+    lead: 'Für Mitglieder: deine Workouts, Livetrainings und Bestellungen.',
+    email: 'E-Mail-Adresse',
+    cta: 'Anmeldelink senden',
+    hint: 'Kein Passwort nötig. Wir senden dir einen Link, mit dem du dich anmeldest.',
+    sent: 'Schau in dein Postfach.',
+    sentText: (email) => `Wenn ${email} zu einem Konto gehört, ist der Link unterwegs. Er gilt 15 Minuten.`,
+    demo: 'Demomodus: Es wird keine E-Mail gesendet.',
+    error: 'Bitte gib eine E-Mail-Adresse wie name@beispiel.ch ein.',
+    noAccount: 'Noch kein Mitglied?',
+    join: 'Gratiswoche starten',
+    perks: ['Alle Workouts deines Plans', 'Livetrainings in Elevate und Peak', 'Bestellungen und Tickets', 'Plan ändern oder kündigen'],
+  },
+  en: {
+    title: 'Login',
+    lead: 'For members: your workouts, live sessions and orders.',
+    email: 'Email address',
+    cta: 'Send login link',
+    hint: 'No password needed. We send you a link to sign in.',
+    sent: 'Check your inbox.',
+    sentText: (email) => `If ${email} belongs to an account, the link is on its way. It works for 15 minutes.`,
+    demo: 'Demo mode: no email is sent.',
+    error: 'Please enter an email address like name@example.com.',
+    noAccount: 'Not a member yet?',
+    join: 'Start free week',
+    perks: ['Every workout in your plan', 'Live sessions in Elevate and Peak', 'Orders and tickets', 'Change or cancel your plan'],
+  },
+}

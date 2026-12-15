@@ -1,731 +1,410 @@
 /**
- * Production-Grade Build-Time Prerendering & Technical SEO Suite
- * 
- * - Injects crawler-ready hydration snapshots into dist/
- * - Injects full Schema.org JSON-LD hierarchy (Organization, LocalBusiness, Service, BreadcrumbList, FAQPage, HowTo)
- * - Generates Google Merchant Center RSS 2.0 XML feeds
- * - Injects rich semantic <noscript> fallbacks ensuring 100% crawler indexing without JavaScript
+ * Build step after `vite build`: one crawler ready HTML file per route.
+ *
+ * Every page of the OKYFIT site gets its own dist/<route>/index.html with
+ * title, description, canonical, link previews, Schema.org JSON-LD and a
+ * small <noscript> text, so search engines and link previews see the
+ * right page without running the app. Products, programs, events and
+ * coaches come from the catalogue in src/content/catalog, so a new item
+ * gets its page, sitemap entry and Google Merchant entry on the next build.
+ *
+ * Also writes dist/sitemap.xml, dist/robots.txt and the Google Merchant
+ * feed (dist/google-merchant.xml and dist/feeds/google-merchant.xml).
  */
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { brand, contact } from '../src/content/site.js'
+import { products, colours, isBuyable } from '../src/content/catalog/products.js'
+import { plans, programs, trialDays } from '../src/content/catalog/training.js'
+import { events, coaches } from '../src/content/catalog/community.js'
 
 const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
-const ROOT_DIR = path.resolve(__dirname, '..')
+const ROOT_DIR = path.resolve(path.dirname(__filename), '..')
 const DIST_DIR = path.resolve(ROOT_DIR, 'dist')
-const PUBLIC_DIR = path.resolve(ROOT_DIR, 'public')
 
-const BASE_URL = 'https://www.idaelalfonso.ch'
+// PLACEHOLDER until the domain is confirmed. Kept in step with VITE_SITE_URL.
+const BASE_URL = (process.env.VITE_SITE_URL || readEnv('VITE_SITE_URL') || 'https://www.okyfit.com').replace(/\/$/, '')
 
-// Global Organization Schema
-const ORGANIZATION_SCHEMA = {
+function readEnv(key) {
+  try {
+    const line = fs
+      .readFileSync(path.join(ROOT_DIR, '.env'), 'utf8')
+      .split(/\r?\n/)
+      .find((l) => l.startsWith(`${key}=`))
+    return line ? line.slice(key.length + 1).trim() : ''
+  } catch {
+    return ''
+  }
+}
+
+const abs = (p) => (p.startsWith('http') ? p : `${BASE_URL}${p}`)
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const de = (v) => (v && typeof v === 'object' ? v.de : v)
+const en = (v) => (v && typeof v === 'object' ? v.en : v)
+const DEFAULT_IMAGE = '/media/okyfit/class-dance.jpg'
+
+const ORG = {
   '@type': 'Organization',
   '@id': `${BASE_URL}/#organization`,
-  name: 'Idael Alfonso Private Training',
-  legalName: 'Idael Alfonso Personal Training Zürich',
+  name: brand.name,
+  slogan: 'Stronger together',
   url: `${BASE_URL}/`,
-  logo: `${BASE_URL}/media/ig/idael-portrait.jpg`,
-  image: `${BASE_URL}/media/ig/idael-zff.jpg`,
-  email: 'private@idaelalfonso.com',
-  telephone: '+41 79 000 00 00',
-  sameAs: [
-    'https://www.instagram.com/idael_fit/',
-  ],
-  founder: {
-    '@type': 'Person',
-    '@id': `${BASE_URL}/#idael`,
-    name: 'Idael Alfonso',
-    jobTitle: 'Elite Personal Trainer & Movement Specialist',
-    url: `${BASE_URL}/about`,
-    sameAs: ['https://www.instagram.com/idael_fit/'],
-    knowsAbout: ['Strength Training', 'High Intensity Conditioning', 'Latin Dance Conditioning', 'Mobility', 'Metabolic Nutrition'],
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+41 79 000 00 00',
-    contactType: 'customer service',
-    availableLanguage: ['German', 'English', 'Spanish'],
-    areaServed: ['CH'],
-  },
+  logo: `${BASE_URL}/favicon.svg`,
+  email: contact.email,
+  address: { '@type': 'PostalAddress', addressLocality: 'Adliswil', postalCode: '8134', addressCountry: 'CH' },
+  sameAs: [contact.instagram],
+  founder: { '@id': `${BASE_URL}/coaches/idael-alfonso#person` },
 }
 
-// LocalBusiness / ProfessionalService Schema
-const LOCAL_BUSINESS_SCHEMA = {
-  '@type': 'ProfessionalService',
-  '@id': `${BASE_URL}/#localbusiness`,
-  name: 'Idael Alfonso Private Fitness Coaching Zürich',
-  url: `${BASE_URL}/`,
-  image: `${BASE_URL}/media/ig/idael-zff.jpg`,
-  telephone: '+41 79 000 00 00',
-  priceRange: 'CHF 130 - CHF 220',
-  currenciesAccepted: 'CHF',
-  paymentAccepted: 'Invoice, Bank Transfer, TWINT',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Seestrasse & Private Client Locations',
-    addressLocality: 'Zürich',
-    addressRegion: 'ZH',
-    postalCode: '8001',
-    addressCountry: 'CH',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: 47.3769,
-    longitude: 8.5417,
-  },
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '06:00',
-      closes: '21:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: 'Saturday',
-      opens: '08:00',
-      closes: '13:00',
-    },
-  ],
-  areaServed: [
-    { '@type': 'City', name: 'Zürich' },
-    { '@type': 'City', name: 'Küsnacht' },
-    { '@type': 'City', name: 'Erlenbach' },
-    { '@type': 'City', name: 'Thalwil' },
-    { '@type': 'City', name: 'Zug' },
-    { '@type': 'City', name: 'Luzern' },
-  ],
+/* Swiss local time to an ISO date with offset (winter +01:00, summer +02:00, close enough for listings). */
+function zurich(local) {
+  const month = Number(local.slice(5, 7))
+  return `${local}:00${month >= 4 && month <= 10 ? '+02:00' : '+01:00'}`
 }
 
-// Homepage FAQ Schema
-const FAQ_SCHEMA = {
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'Muss ich bereits fit sein, um mit dem Training zu beginnen?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Nein. Das persönliche Assessment ermittelt Ihren aktuellen Trainings- und Mobilitätsstand, und der Plan baut exakt darauf auf.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Beinhaltet das Coaching auch eine Ernährungsberatung?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Ja. Ernährung ist integraler Bestandteil des Plans, mit praxisnahen Strategien für Restaurantbesuche, Reisen und anspruchsvolle Arbeitstage.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Was passiert, wenn ich auf Geschäftsreise bin oder wenig Zeit habe?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Einheiten können nahtlos online durchgeführt werden, oder Sie erhalten ein individuell angepasstes Workout für unterwegs.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Wie läuft das erste Kennenlernen ab?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Buchen Sie ein kostenloses, 20-minütiges telefonisches oder virtuelles Erstgespräch. Alle weiteren Schritte werden persönlich vereinbart.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Wird Diskretion und Privatsphäre gewährleistet?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Vollkommen. Es werden niemals Fotos, Namen oder Kundenreferenzen ohne ausdrückliche schriftliche Genehmigung veröffentlicht.',
-      },
-    },
-  ],
+function crumbs(list) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Home', '/'], ...list].map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(url) })),
+  }
 }
 
-// HowTo Method Schema
-const HOWTO_SCHEMA = {
-  '@type': 'HowTo',
-  name: 'Der Weg zu nachhaltiger Fitness mit Idael Alfonso',
-  description: 'In 5 Schritten vom ersten Beratungsgespräch zu spürbarer Kraft und dauerhafter Leistungsfähigkeit.',
-  totalTime: 'P6W',
-  step: [
-    {
-      '@type': 'HowToStep',
-      position: 1,
-      name: 'Kostenloses Erstgespräch',
-      text: '20 Minuten über Ihre Ziele, Ihren Wochenrhythmus und Ihre Anforderungen.',
-    },
-    {
-      '@type': 'HowToStep',
-      position: 2,
-      name: 'Assessment',
-      text: 'Genaue Analyse von Bewegungsabläufen, Kraftwerten und Regenerationsmuster.',
-    },
-    {
-      '@type': 'HowToStep',
-      position: 3,
-      name: 'Ihr persönlicher Plan',
-      text: 'Strukturierte Trainings- und Ernährungseinheiten, abgestimmt auf Ihren Kalender.',
-    },
-    {
-      '@type': 'HowToStep',
-      position: 4,
-      name: 'Privates Training',
-      text: 'Eins zu eins bei Ihnen zu Hause, im exklusiven Privatstudio, im Freien oder online.',
-    },
-    {
-      '@type': 'HowToStep',
-      position: 5,
-      name: 'Review & Anpassung',
-      text: 'Regelmässige Fortschrittsmessung alle sechs Wochen für nachhaltige Resultate.',
-    },
-  ],
+function page(route, { title, description, image = DEFAULT_IMAGE, trail = [], schemas = [], text = '', index = true }) {
+  return { route, title, description, image, trail, schemas, text, index }
 }
 
-// Route definitions with custom SEO metadata, JSON-LD and semantic noscript snapshots
+/* ---------- the routes ---------- */
+
+const pillarText = {
+  team: 'Online und vor Ort trainieren, mit Menschen, die dich mitziehen.',
+  training: 'Drei Pläne, fünf Workout Stile, live alle zwei Wochen.',
+  events: 'Challenges, Meetups und Abende, an denen alle zusammenkommen.',
+  shop: 'Sportbekleidung, getragen und getestet vom Team.',
+  coaches: 'Handverlesene Trainer, angeführt von Gründer Idael Alfonso.',
+}
+
 const ROUTES = [
-  {
-    path: '/',
-    outDir: DIST_DIR,
-    title: 'Idael Alfonso | Personal Trainer in Zürich · Privates Fitnesstraining',
-    description: 'Persönliches Training und Ernährungsberatung mit Idael Alfonso in Zürich. Bei Ihnen zu Hause, im privaten Studio oder online. Jetzt kostenloses Erstgespräch buchen.',
-    canonical: `${BASE_URL}/`,
-    image: `${BASE_URL}/media/ig/idael-zff.jpg`,
-    breadcrumbs: [
-      { name: 'Home', url: `${BASE_URL}/` },
-    ],
-    schemas: [
-      ORGANIZATION_SCHEMA,
-      LOCAL_BUSINESS_SCHEMA,
-      FAQ_SCHEMA,
-      HOWTO_SCHEMA,
-    ],
-    noscript: `
-      <header>
-        <h1>Idael Alfonso — Privates Fitnesstraining & Ernährungscoaching in Zürich</h1>
-        <p>Eins zu eins, massgeschneidert auf Ihren Terminkalender. Bei Ihnen zu Hause, im privaten Studio, am Zürichsee oder online.</p>
-        <nav aria-label="Hauptnavigation">
-          <a href="/">Home</a> · <a href="/about">Über Idael</a> · <a href="/services/private">Privates Training</a> · <a href="/services/latin-conditioning">Latin Conditioning</a> · <a href="/services/nutrition">Ernährung</a> · <a href="/services/online">Online Coaching</a> · <a href="/book">Termin buchen</a>
-        </nav>
-      </header>
-      <main>
-        <section>
-          <h2>Massgeschneiderte Trainingsprogramme</h2>
-          <ul>
-            <li><strong>Privates Training:</strong> Kraft, Kondition und Mobilität, eins zu eins im Studio oder bei Ihnen zu Hause.</li>
-            <li><strong>Latin Conditioning:</strong> Rhythmische Intervalle, Beinarbeit und Rumpfkräftigung aus dem Latin Dance.</li>
-            <li><strong>Ernährungscoaching:</strong> Nachhaltiger Ernährungsplan abgestimmt auf Geschäftsessen, Familie und Reisen.</li>
-            <li><strong>Online Coaching:</strong> Live-Video-Einheiten und strukturierte Betreuung für Vielreisende.</li>
-          </ul>
-        </section>
-        <section>
-          <h2>Häufige Fragen (FAQ)</h2>
-          <dl>
-            <dt>Muss ich bereits fit sein?</dt>
-            <dd>Nein. Das persönliche Assessment bildet das Fundament für Ihren massgeschneiderten Einstieg.</dd>
-            <dt>Wo findet das Training statt?</dt>
-            <dd>Im privaten Studio in Zürich, bei Ihnen zu Hause, in Hotel-Gyms oder im Freien.</dd>
-          </dl>
-        </section>
-        <section>
-          <h2>Kontakt &amp; Buchung</h2>
-          <p>Buchen Sie Ihr unverbindliches 20-minütiges Erstgespräch unter <a href="/book">Termin buchen</a> oder kontaktieren Sie Idael direkt per E-Mail: private@idaelalfonso.com.</p>
-        </section>
-      </main>
-    `,
-  },
-  {
-    path: '/about',
-    outDir: path.join(DIST_DIR, 'about'),
-    title: 'Über Idael Alfonso | Elite Personal Trainer & Coach Zürich',
-    description: 'Erfahren Sie mehr über Idael Alfonso: Seine Philosophie, seinen Hintergrund im professionellen Tanz und Krafttraining und seinen ganzheitlichen Betreuungsansatz.',
-    canonical: `${BASE_URL}/about`,
-    image: `${BASE_URL}/media/ig/idael-portrait.jpg`,
-    breadcrumbs: [
-      { name: 'Home', url: `${BASE_URL}/` },
-      { name: 'Über Idael', url: `${BASE_URL}/about` },
-    ],
-    schemas: [
-      ORGANIZATION_SCHEMA,
-      {
-        '@type': 'AboutPage',
-        '@id': `${BASE_URL}/about#webpage`,
-        name: 'Über Idael Alfonso',
-        url: `${BASE_URL}/about`,
-        description: 'Idael Alfonsos Trainingsphilosophie, Werdegang und Betreuungsansatz in Zürich.',
-      },
-    ],
-    noscript: `
-      <main>
-        <h1>Über Idael Alfonso — Privater Trainer in Zürich</h1>
-        <p>Mit über einem Jahrzehnt Erfahrung im Hochleistungstraining, Tanz und ganzheitlicher Konditionierung betreut Idael Unternehmer, Führungskräfte und Paare in Zürich und der Zentralschweiz.</p>
-        <h2>Standort &amp; Sprachen</h2>
-        <p>Standort: Zürich, Küsnacht, Erlenbach, Zug. Sprachen: Deutsch, Englisch, Spanisch.</p>
-        <p><a href="/book">Kostenloses Erstgespräch anfragen</a></p>
-      </main>
-    `,
-  },
-  {
-    path: '/book',
-    outDir: path.join(DIST_DIR, 'book'),
-    title: 'Termin Buchen | Kostenloses Erstgespräch mit Idael Alfonso',
-    description: 'Buchen Sie ein kostenloses 20-minütiges Beratungsgespräch per Telefon oder Video. Starten Sie Ihr massgeschneidertes Training in Zürich.',
-    canonical: `${BASE_URL}/book`,
-    image: `${BASE_URL}/media/ig/idael-hiit.jpg`,
-    breadcrumbs: [
-      { name: 'Home', url: `${BASE_URL}/` },
-      { name: 'Buchen', url: `${BASE_URL}/book` },
-    ],
-    schemas: [
-      ORGANIZATION_SCHEMA,
-      {
-        '@type': 'ContactPage',
-        '@id': `${BASE_URL}/book#webpage`,
-        name: 'Erstgespräch buchen · Idael Alfonso',
-        url: `${BASE_URL}/book`,
-        potentialAction: {
-          '@type': 'ReserveAction',
-          target: `${BASE_URL}/book`,
-          result: {
-            '@type': 'Reservation',
-            name: 'Kostenlose Erstberatung (20 Min)',
+  page('/', {
+    title: 'OKYFIT | Stronger together',
+    description: 'OKYFIT ist die Fitness Community von Idael Alfonso: Online Training, Live Workouts, Events in Zürich und Sportbekleidung. 7 Tage gratis testen.',
+    schemas: [ORG, { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: brand.name, url: `${BASE_URL}/`, inLanguage: ['de-CH', 'en'], publisher: { '@id': ORG['@id'] } }],
+    text: `<h1>OKYFIT. Stronger together.</h1><ul>${Object.entries(pillarText)
+      .map(([k, v]) => `<li><a href="/${k}">OKYFIT ${k[0].toUpperCase() + k.slice(1)}</a>: ${esc(v)}</li>`)
+      .join('')}</ul>`,
+  }),
+  page('/team', {
+    title: 'OKYFIT Team | Online und vor Ort trainieren',
+    description: 'Die OKYFIT Community: online trainieren, live dabei sein und in Adliswil und Zürich gemeinsam schwitzen.',
+    image: '/media/okyfit/class-arms-up.jpg',
+    trail: [['Team', '/team']],
+    text: `<h1>OKYFIT Team</h1><p>${pillarText.team}</p><p><a href="/training#plans">7 Tage gratis testen</a></p>`,
+  }),
+  page('/training', {
+    title: 'OKYFIT Training | Pläne und Programme, 7 Tage gratis',
+    description: `Ignite, Elevate und Peak: Workouts von HIIT bis Latin Dance, Live Trainings alle zwei Wochen. ${trialDays} Tage gratis, monatlich kündbar.`,
+    image: '/media/okyfit/class-stretch.jpg',
+    trail: [['Training', '/training']],
+    schemas: plans.map((p) => ({
+      '@type': 'Offer',
+      name: `OKYFIT ${p.name}`,
+      description: de(p.tagline),
+      price: p.price.toFixed(2),
+      priceCurrency: 'CHF',
+      url: `${BASE_URL}/checkout/plan/${p.id}`,
+      seller: { '@id': ORG['@id'] },
+      priceSpecification: { '@type': 'UnitPriceSpecification', price: p.price.toFixed(2), priceCurrency: 'CHF', billingDuration: 'P1M' },
+    })),
+    text: `<h1>OKYFIT Training</h1><ul>${plans.map((p) => `<li>${p.name}: CHF ${p.price} pro Monat</li>`).join('')}</ul><ul>${programs
+      .map((p) => `<li><a href="/training/${p.slug}">${esc(p.name)}</a>, ${p.minutes} Min.</li>`)
+      .join('')}</ul>`,
+  }),
+  ...programs.map((p) =>
+    page(`/training/${p.slug}`, {
+      title: `${p.name} | OKYFIT Training`,
+      description: de(p.summary),
+      image: p.photo || p.image,
+      trail: [['Training', '/training'], [p.name, `/training/${p.slug}`]],
+      schemas: [
+        {
+          '@type': 'ExercisePlan',
+          name: p.name,
+          description: de(p.summary),
+          activityDuration: `PT${p.minutes}M`,
+          exerciseType: p.family,
+          provider: { '@id': ORG['@id'] },
+        },
+      ],
+      text: `<h1>${esc(p.name)}</h1><p>${esc(de(p.summary))}</p><p>${p.minutes} Minuten</p>`,
+    }),
+  ),
+  page('/events', {
+    title: 'OKYFIT Events | Challenges, Meetups und Abende',
+    description: 'Challenges, Outdoor Workouts und Latin Dance Abende mit der OKYFIT Community in Adliswil und Zürich.',
+    image: '/media/okyfit/class-dance.jpg',
+    trail: [['Events', '/events']],
+    text: `<h1>OKYFIT Events</h1><ul>${events.map((e) => `<li><a href="/events/${e.slug}">${esc(de(e.name))}</a>, ${e.start.slice(0, 10)}, ${esc(e.city)}</li>`).join('')}</ul>`,
+  }),
+  ...events.map((e) =>
+    page(`/events/${e.slug}`, {
+      title: `${de(e.name)} | OKYFIT Events`,
+      description: de(e.summary),
+      image: e.image,
+      trail: [['Events', '/events'], [de(e.name), `/events/${e.slug}`]],
+      schemas: [
+        {
+          '@type': 'Event',
+          name: de(e.name),
+          description: de(e.summary),
+          startDate: zurich(e.start),
+          endDate: e.end ? zurich(e.end) : undefined,
+          eventStatus: 'https://schema.org/EventScheduled',
+          eventAttendanceMode: /online/i.test(de(e.place)) ? 'https://schema.org/MixedEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+          location: { '@type': 'Place', name: de(e.place), address: { '@type': 'PostalAddress', addressLocality: e.city, addressCountry: 'CH' } },
+          image: [abs(e.image)],
+          organizer: { '@id': ORG['@id'] },
+          offers: {
+            '@type': 'Offer',
+            price: (e.price || 0).toFixed(2),
+            priceCurrency: 'CHF',
+            availability: e.capacity - e.taken > 0 ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+            url: `${BASE_URL}/events/${e.slug}`,
           },
         },
+      ],
+      text: `<h1>${esc(de(e.name))}</h1><p>${esc(de(e.summary))}</p>`,
+    }),
+  ),
+  page('/shop', {
+    title: 'OKYFIT Shop | Sportbekleidung und Zubehör',
+    description: 'Leggings, Sport BH, Tops und Teamwear von OKYFIT. Versand in der ganzen Schweiz, ab CHF 100 gratis, 30 Tage Rückgabe.',
+    image: '/media/okyfit/shop-set-model.jpg',
+    trail: [['Shop', '/shop']],
+    schemas: [
+      {
+        '@type': 'ItemList',
+        itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/shop/${p.slug}`, name: p.name })),
       },
     ],
-    noscript: `
-      <main>
-        <h1>Erstgespräch mit Idael Alfonso buchen</h1>
-        <p>Wählen Sie Ihren Wunschtermin für ein kostenloses, 20-minütiges Gespräch per Telefon oder Video. Keine Verpflichtung.</p>
-        <p>Direktkontakt: <a href="mailto:private@idaelalfonso.com">private@idaelalfonso.com</a> oder Telefon: +41 79 000 00 00.</p>
-      </main>
-    `,
-  },
-  {
-    path: '/services/private',
-    outDir: path.join(DIST_DIR, 'services', 'private'),
-    title: 'Privates Personal Training in Zürich | Idael Alfonso',
-    description: '1-zu-1 Personal Training in Zürich. Kraftaufbau, Kondition und Mobilität, abgestimmt auf Ihren Alltag. Bei Ihnen zu Hause oder im privaten Studio.',
-    canonical: `${BASE_URL}/services/private`,
-    image: `${BASE_URL}/media/ig/idael-strength.jpg`,
-    breadcrumbs: [
-      { name: 'Home', url: `${BASE_URL}/` },
-      { name: 'Training', url: `${BASE_URL}/#training` },
-      { name: 'Privates Training', url: `${BASE_URL}/services/private` },
-    ],
-    schemas: [
-      ORGANIZATION_SCHEMA,
-      {
-        '@type': 'Service',
-        '@id': `${BASE_URL}/services/private#service`,
-        name: 'Privates Personal Training Zürich',
-        serviceType: '1-on-1 Personal Fitness Training',
-        provider: { '@id': `${BASE_URL}/#organization` },
-        areaServed: { '@id': `${BASE_URL}/#localbusiness` },
-        description: 'Strukturierte Trainingsblöcke für Kraft, Kondition und Beweglichkeit. Eins zu eins im Studio, zu Hause oder im Freien.',
-        offers: {
-          '@type': 'Offer',
-          price: '180.00',
-          priceCurrency: 'CHF',
-          availability: 'https://schema.org/InStock',
-          url: `${BASE_URL}/services/private`,
-          hasMerchantReturnPolicy: {
-            '@type': 'MerchantReturnPolicy',
-            returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-            merchantReturnDays: 14,
-          },
+    text: `<h1>OKYFIT Shop</h1><ul>${products.map((p) => `<li><a href="/shop/${p.slug}">${esc(p.name)}</a>${p.price ? `, CHF ${p.price}` : ''}</li>`).join('')}</ul>`,
+  }),
+  ...products.map((p) =>
+    page(`/shop/${p.slug}`, {
+      title: `${p.name} | OKYFIT Shop`,
+      description: `${de(p.tagline)} ${p.price ? `CHF ${p.price}.` : ''}`.trim(),
+      image: p.images[0],
+      trail: [['Shop', '/shop'], [p.name, `/shop/${p.slug}`]],
+      schemas: [
+        {
+          '@type': 'Product',
+          name: p.name,
+          sku: p.sku,
+          description: de(p.text),
+          image: p.images.map(abs),
+          brand: { '@type': 'Brand', name: brand.name },
+          color: p.colours.map((c) => colours[c]?.name?.en || c).join(', '),
+          material: en(p.fabric),
+          offers: p.price
+            ? {
+                '@type': 'Offer',
+                price: p.price.toFixed(2),
+                priceCurrency: 'CHF',
+                availability: isBuyable(p) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                url: `${BASE_URL}/shop/${p.slug}`,
+                seller: { '@id': ORG['@id'] },
+                shippingDetails: { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'CH' } },
+                hasMerchantReturnPolicy: {
+                  '@type': 'MerchantReturnPolicy',
+                  applicableCountry: 'CH',
+                  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                  merchantReturnDays: 30,
+                },
+              }
+            : undefined,
         },
-      },
-    ],
-    noscript: `
-      <main>
-        <h1>Privates Training — Eins zu eins in Zürich</h1>
-        <p>Kraft, Kondition und Mobilität, individuell abgestimmt. 60 Minuten pro Einheit.</p>
-        <h2>Ablauf einer Einheit</h2>
-        <ul>
-          <li>Check-in &amp; Tagesform</li>
-          <li>Gezielte Mobilitätsübungen</li>
-          <li>Kraftblock</li>
-          <li>Kondition &amp; Rumpfstabilität</li>
-          <li>Regenerativer Ausklang</li>
-        </ul>
-        <p><a href="/book">Jetzt Erstgespräch vereinbaren</a></p>
-      </main>
-    `,
-  },
-  {
-    path: '/services/latin-conditioning',
-    outDir: path.join(DIST_DIR, 'services', 'latin-conditioning'),
-    title: 'Latin Conditioning | Signature Training von Idael Alfonso',
-    description: 'Intervalle, Beinarbeit und mitreissende Musik aus dem Latin Dance. Ein intensives Ganzkörper-Konditionstraining in Zürich.',
-    canonical: `${BASE_URL}/services/latin-conditioning`,
-    image: `${BASE_URL}/media/okyfit/idael-dance-class.jpg`,
-    breadcrumbs: [
-      { name: 'Home', url: `${BASE_URL}/` },
-      { name: 'Training', url: `${BASE_URL}/#training` },
-      { name: 'Latin Conditioning', url: `${BASE_URL}/services/latin-conditioning` },
-    ],
-    schemas: [
-      ORGANIZATION_SCHEMA,
-      {
-        '@type': 'Service',
-        '@id': `${BASE_URL}/services/latin-conditioning#service`,
-        name: 'Latin Conditioning Signature Training',
-        serviceType: 'Dance-Inspired Interval Conditioning',
-        provider: { '@id': `${BASE_URL}/#organization` },
-        description: 'Kurze Intervalle zu Musik und dynamische Ganzkörperbewegung. Keine Tanzerfahrung nötig.',
-        offers: {
-          '@type': 'Offer',
-          price: '160.00',
-          priceCurrency: 'CHF',
-          availability: 'https://schema.org/InStock',
-          url: `${BASE_URL}/services/latin-conditioning`,
+      ],
+      text: `<h1>${esc(p.name)}</h1><p>${esc(de(p.text))}</p>${p.price ? `<p>CHF ${p.price}</p>` : ''}`,
+    }),
+  ),
+  page('/coaches', {
+    title: 'OKYFIT Coaches | Trainer Netzwerk',
+    description: 'Die Coaches von OKYFIT, angeführt von Gründer Idael Alfonso. Trainer? Bewirb dich für das Netzwerk.',
+    image: '/media/okyfit/idael-tracksuit-laugh.jpg',
+    trail: [['Coaches', '/coaches']],
+    text: `<h1>OKYFIT Coaches</h1><ul>${coaches.map((c) => `<li><a href="/coaches/${c.slug}">${esc(c.name)}</a></li>`).join('')}</ul><p><a href="/coaches/apply">Coach werden</a></p>`,
+  }),
+  ...coaches.map((c) =>
+    page(`/coaches/${c.slug}`, {
+      title: `${c.name} | OKYFIT Coaches`,
+      description: `${de(c.role)}. ${c.specialities.join(', ')}. ${c.city}.`,
+      image: c.portrait,
+      trail: [['Coaches', '/coaches'], [c.name, `/coaches/${c.slug}`]],
+      schemas: [
+        {
+          '@type': 'Person',
+          '@id': `${BASE_URL}/coaches/${c.slug}#person`,
+          name: c.name,
+          jobTitle: en(c.role),
+          image: abs(c.portrait),
+          knowsAbout: c.specialities,
+          worksFor: { '@id': ORG['@id'] },
+          sameAs: [c.instagram].filter(Boolean),
         },
-      },
-    ],
-    noscript: `
-      <main>
-        <h1>Latin Conditioning — Signature Workout in Zürich</h1>
-        <p>50 Minuten energiegeladene Intervalle, flinke Beinarbeit und Rhythmus. Kraft und Ausdauer ohne monotone Laufbänder.</p>
-        <p><a href="/book">Kostenloses Erstgespräch anfragen</a></p>
-      </main>
-    `,
-  },
-  {
-    path: '/services/nutrition',
-    outDir: path.join(DIST_DIR, 'services', 'nutrition'),
-    title: 'Ernährungscoaching in Zürich | Idael Alfonso',
-    description: 'Praxisnaher Ernährungsplan abgestimmt auf Beruf, Geschäftsessen und Familie. Nachhaltige Energie ohne extreme Diäten.',
-    canonical: `${BASE_URL}/services/nutrition`,
-    image: `${BASE_URL}/media/ig/idael-portrait.jpg`,
-    breadcrumbs: [
-      { name: 'Home', url: `${BASE_URL}/` },
-      { name: 'Training', url: `${BASE_URL}/#training` },
-      { name: 'Ernährungscoaching', url: `${BASE_URL}/services/nutrition` },
-    ],
-    schemas: [
-      ORGANIZATION_SCHEMA,
-      {
-        '@type': 'Service',
-        '@id': `${BASE_URL}/services/nutrition#service`,
-        name: 'Individuelles Ernährungscoaching',
-        serviceType: 'Nutritional Consulting & Metabolic Health',
-        provider: { '@id': `${BASE_URL}/#organization` },
-        description: 'Nachhaltige Gewohnheiten fürs Essen zu Hause, im Restaurant und an fordernden Arbeitstagen.',
-        offers: {
-          '@type': 'Offer',
-          price: '140.00',
-          priceCurrency: 'CHF',
-          availability: 'https://schema.org/InStock',
-          url: `${BASE_URL}/services/nutrition`,
-        },
-      },
-    ],
-    noscript: `
-      <main>
-        <h1>Ernährungscoaching &amp; Erholung in Zürich</h1>
-        <p>Ein alltagstauglicher Ernährungsplan, der sich an Ihren Lebensrhythmus anpasst, nicht umgekehrt.</p>
-        <p><a href="/book">Erstberatung vereinbaren</a></p>
-      </main>
-    `,
-  },
-  {
-    path: '/services/online',
-    outDir: path.join(DIST_DIR, 'services', 'online'),
-    title: 'Online Personal Training | Ortsunabhängig mit Idael Alfonso',
-    description: 'Live 1-zu-1 Video-Sessions und massgeschneiderte Trainingspläne für Vielreisende und flexible Betreuung weltweit.',
-    canonical: `${BASE_URL}/services/online`,
-    image: `${BASE_URL}/media/okyfit/idael-gym-portrait.jpg`,
-    breadcrumbs: [
-      { name: 'Home', url: `${BASE_URL}/` },
-      { name: 'Training', url: `${BASE_URL}/#training` },
-      { name: 'Online Coaching', url: `${BASE_URL}/services/online` },
-    ],
-    schemas: [
-      ORGANIZATION_SCHEMA,
-      {
-        '@type': 'Service',
-        '@id': `${BASE_URL}/services/online#service`,
-        name: 'Online Remote Personal Coaching',
-        serviceType: 'Remote Personal Training',
-        provider: { '@id': `${BASE_URL}/#organization` },
-        description: 'Ortsunabhängiges Live-Training via Video und adaptive Trainingspläne.',
-        offers: {
-          '@type': 'Offer',
-          price: '130.00',
-          priceCurrency: 'CHF',
-          availability: 'https://schema.org/InStock',
-          url: `${BASE_URL}/services/online`,
-        },
-      },
-    ],
-    noscript: `
-      <main>
-        <h1>Online Coaching — Persönliches Training überall</h1>
-        <p>Live-Video-Training und kontinuierliche Trainingsbegleitung für unterwegs oder zu Hause.</p>
-        <p><a href="/book">Jetzt starten</a></p>
-      </main>
-    `,
-  },
-  {
-    path: '/privacy',
-    outDir: path.join(DIST_DIR, 'privacy'),
-    title: 'Datenschutzerklärung | Idael Alfonso Private Training',
-    description: 'Informationen zur Erhebung, Verarbeitung und zum Schutz personenbezogener Daten gemäss Schweizer Datenschutzgesetz (DSG) und DSGVO.',
-    canonical: `${BASE_URL}/privacy`,
-    image: `${BASE_URL}/media/ig/idael-zff.jpg`,
-    breadcrumbs: [
-      { name: 'Home', url: `${BASE_URL}/` },
-      { name: 'Datenschutz', url: `${BASE_URL}/privacy` },
-    ],
-    schemas: [
-      ORGANIZATION_SCHEMA,
-      {
-        '@type': 'WebPage',
-        name: 'Datenschutzerklärung',
-        url: `${BASE_URL}/privacy`,
-      },
-    ],
-    noscript: `
-      <main>
-        <h1>Datenschutzerklärung</h1>
-        <p>Wir schützen Ihre Privatsphäre gemäss Schweizer Recht (DSG / nDSG) und der DSGVO. Keine Datenweitergabe an Dritte.</p>
-      </main>
-    `,
-  },
-  {
-    path: '/imprint',
-    outDir: path.join(DIST_DIR, 'imprint'),
-    title: 'Impressum | Idael Alfonso Private Training Zürich',
-    description: 'Rechtliche Angaben und Impressum für Idael Alfonso Private Personal Training Zürich.',
-    canonical: `${BASE_URL}/imprint`,
-    image: `${BASE_URL}/media/ig/idael-zff.jpg`,
-    breadcrumbs: [
-      { name: 'Home', url: `${BASE_URL}/` },
-      { name: 'Impressum', url: `${BASE_URL}/imprint` },
-    ],
-    schemas: [
-      ORGANIZATION_SCHEMA,
-      {
-        '@type': 'WebPage',
-        name: 'Impressum',
-        url: `${BASE_URL}/imprint`,
-      },
-    ],
-    noscript: `
-      <main>
-        <h1>Impressum</h1>
-        <p>Idael Alfonso Private Training · Zürich, Schweiz · E-Mail: private@idaelalfonso.com</p>
-      </main>
-    `,
-  },
+      ],
+      text: `<h1>${esc(c.name)}</h1><p>${esc(de(c.role))}</p>`,
+    }),
+  ),
+  page('/coaches/apply', {
+    title: 'Coach werden | OKYFIT Coaches',
+    description: 'Du bist Trainerin oder Trainer und willst Teil von OKYFIT werden? Erzähl uns von dir.',
+    image: '/media/okyfit/idael-kettlebell.jpg',
+    trail: [['Coaches', '/coaches'], ['Coach werden', '/coaches/apply']],
+    text: '<h1>Coach werden</h1>',
+  }),
+  page('/about', {
+    title: 'Über OKYFIT | Stronger together',
+    description: 'Wie aus dem Training von Idael Alfonso die OKYFIT Community wurde: Team, Training, Events, Shop und Coaches.',
+    image: '/media/okyfit/idael-tracksuit-portrait.jpg',
+    trail: [['Über uns', '/about']],
+    schemas: [ORG],
+    text: '<h1>Über OKYFIT</h1>',
+  }),
+  page('/contact', {
+    title: 'Kontakt | OKYFIT',
+    description: `Schreib uns oder buche ein kostenloses Gespräch mit einem Coach. ${contact.email}`,
+    image: '/media/okyfit/idael-tracksuit-laugh.jpg',
+    trail: [['Kontakt', '/contact']],
+    text: `<h1>Kontakt</h1><p><a href="mailto:${contact.email}">${contact.email}</a></p>`,
+  }),
+  page('/privacy', { title: 'Datenschutz | OKYFIT', description: 'Wie OKYFIT personenbezogene Daten bearbeitet, nach Schweizer DSG und DSGVO.', trail: [['Datenschutz', '/privacy']], text: '<h1>Datenschutz</h1>' }),
+  page('/imprint', { title: 'Impressum | OKYFIT', description: 'Impressum von OKYFIT.', trail: [['Impressum', '/imprint']], text: '<h1>Impressum</h1>' }),
+  page('/terms', { title: 'AGB | OKYFIT', description: 'Allgemeine Geschäftsbedingungen für den OKYFIT Shop, Pläne und Events.', trail: [['AGB', '/terms']], text: '<h1>AGB</h1>' }),
+  page('/shipping', {
+    title: 'Versand und Rückgabe | OKYFIT',
+    description: 'Versand mit der Post in der ganzen Schweiz und Liechtenstein, ab CHF 100 gratis. 30 Tage Rückgabe.',
+    trail: [['Versand', '/shipping']],
+    text: '<h1>Versand und Rückgabe</h1>',
+  }),
+  // Private pages: own title, but kept out of search and the sitemap.
+  page('/bag', { title: 'Warenkorb | OKYFIT', description: 'Dein Warenkorb bei OKYFIT.', index: false }),
+  page('/wishlist', { title: 'Merkliste | OKYFIT', description: 'Deine Merkliste bei OKYFIT.', index: false }),
+  page('/checkout', { title: 'Kasse | OKYFIT', description: 'Sicher bezahlen mit TWINT, Karte, Apple Pay, Google Pay oder PostFinance.', index: false }),
+  page('/account', { title: 'Login | OKYFIT', description: 'Login für Mitglieder.', index: false }),
 ]
 
-/**
- * Builds the Google Merchant Center Product / Service XML Feed (RSS 2.0)
- */
-function buildGoogleMerchantXml() {
+/* ---------- writing ---------- */
+
+function setMeta(html, r) {
+  const url = `${BASE_URL}${r.route === '/' ? '/' : r.route}`
+  const title = esc(r.title)
+  const desc = esc(r.description)
+  const image = abs(r.image)
+  const swap = (re, tag) => (re.test(html) ? (html = html.replace(re, tag)) : (html = html.replace('</head>', `    ${tag}\n  </head>`)))
+  swap(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
+  swap(/<meta\s+name="description"[\s\S]*?\/>/i, `<meta name="description" content="${desc}" />`)
+  swap(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${url}" />`)
+  swap(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${title}" />`)
+  swap(/<meta\s+property="og:description"[\s\S]*?\/>/i, `<meta property="og:description" content="${desc}" />`)
+  swap(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${url}" />`)
+  swap(/<meta\s+property="og:image"\s[^>]*>/i, `<meta property="og:image" content="${image}" />`)
+  if (r.route.startsWith('/shop/')) html = html.replace('<meta property="og:type" content="website" />', '<meta property="og:type" content="product" />')
+  if (!r.index) html = html.replace('</head>', '    <meta name="robots" content="noindex, follow" />\n  </head>')
+
+  const graph = { '@context': 'https://schema.org', '@graph': [crumbs(r.trail), ...r.schemas].map(strip) }
+  const ld = `<script type="application/ld+json">\n${JSON.stringify(graph, null, 2).replace(/</g, '\\u003c')}\n    </script>`
+  html = /<script type="application\/ld\+json">[\s\S]*?<\/script>/i.test(html)
+    ? html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, ld)
+    : html.replace('</head>', `    ${ld}\n  </head>`)
+
+  if (r.text) html = html.replace('<div id="root"></div>', `<div id="root"><noscript><main>${r.text}</main></noscript></div>`)
+  return html
+}
+
+/* Drops undefined fields so the JSON-LD stays clean. */
+function strip(o) {
+  return JSON.parse(JSON.stringify(o))
+}
+
+function sitemap() {
+  const today = new Date().toISOString().slice(0, 10)
+  const urls = ROUTES.filter((r) => r.index).map((r) => {
+    const priority = r.route === '/' ? '1.0' : r.route.split('/').length === 2 ? '0.8' : '0.6'
+    return `  <url><loc>${BASE_URL}${r.route}</loc><lastmod>${today}</lastmod><priority>${priority}</priority></url>`
+  })
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
+}
+
+function merchantFeed() {
+  const items = products
+    .filter((p) => p.price)
+    .flatMap((p) =>
+      p.colours.map((c) => {
+        const images = p.imagesByColour?.[c] || p.images
+        return `    <item>
+      <g:id>${esc(`${p.sku}-${c}`)}</g:id>
+      <g:item_group_id>${esc(p.sku)}</g:item_group_id>
+      <g:title>${esc(`OKYFIT ${p.name} ${colours[c]?.name?.de || c}`)}</g:title>
+      <g:description>${esc(de(p.text))}</g:description>
+      <g:link>${BASE_URL}/shop/${p.slug}?colour=${c}</g:link>
+      <g:image_link>${abs(images[0])}</g:image_link>
+${images
+  .slice(1, 6)
+  .map((i) => `      <g:additional_image_link>${abs(i)}</g:additional_image_link>`)
+  .join('\n')}
+      <g:availability>${isBuyable(p) ? 'in_stock' : 'out_of_stock'}</g:availability>
+      <g:price>${p.price.toFixed(2)} CHF</g:price>
+      <g:brand>${brand.name}</g:brand>
+      <g:color>${esc(colours[c]?.name?.de || c)}</g:color>
+      <g:size>${p.sizes.join('/')}</g:size>
+      <g:material>${esc(de(p.fabric))}</g:material>
+      <g:condition>new</g:condition>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:google_product_category>5322</g:google_product_category>
+      <g:product_type>${esc(`Bekleidung &gt; Sportbekleidung &gt; ${p.category}`)}</g:product_type>
+      <g:shipping><g:country>CH</g:country><g:service>Post Economy</g:service><g:price>7.00 CHF</g:price></g:shipping>
+    </item>`
+      }),
+    )
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
-    <title>Idael Alfonso Private Training | Zürich</title>
-    <link>${BASE_URL}</link>
-    <description>Elite Private Personal Fitness Training and Nutrition Coaching in Zürich, Switzerland.</description>
-    <item>
-      <g:id>ia-service-private</g:id>
-      <g:title>Private Personal Training Zürich | Idael Alfonso</g:title>
-      <g:description>One-on-one private personal fitness and mobility training in Zürich. Strength, conditioning, and tailored movement at your home, private studio, or outdoors.</g:description>
-      <g:link>${BASE_URL}/services/private</g:link>
-      <g:image_link>${BASE_URL}/media/ig/idael-strength.jpg</g:image_link>
-      <g:availability>in_stock</g:availability>
-      <g:price>180.00 CHF</g:price>
-      <g:brand>Idael Alfonso</g:brand>
-      <g:condition>new</g:condition>
-      <g:identifier_exists>no</g:identifier_exists>
-      <g:google_product_category>536</g:google_product_category>
-      <g:product_type>Fitness &gt; Personal Training</g:product_type>
-    </item>
-    <item>
-      <g:id>ia-service-latin-conditioning</g:id>
-      <g:title>Latin Conditioning Signature Training | Idael Alfonso</g:title>
-      <g:description>Intervals, athletic footwork, core training, and Latin rhythms in Zürich. Full-body conditioning designed for maximum energy, agility, and cardiovascular fitness.</g:description>
-      <g:link>${BASE_URL}/services/latin-conditioning</g:link>
-      <g:image_link>${BASE_URL}/media/okyfit/idael-dance-class.jpg</g:image_link>
-      <g:availability>in_stock</g:availability>
-      <g:price>160.00 CHF</g:price>
-      <g:brand>Idael Alfonso</g:brand>
-      <g:condition>new</g:condition>
-      <g:identifier_exists>no</g:identifier_exists>
-      <g:google_product_category>536</g:google_product_category>
-      <g:product_type>Fitness &gt; High Intensity Interval Training</g:product_type>
-    </item>
-    <item>
-      <g:id>ia-service-nutrition</g:id>
-      <g:title>Bespoke Nutrition &amp; Recovery Coaching | Idael Alfonso</g:title>
-      <g:description>Sustainable nutrition plan tailored for executive schedules, dining out, business travel, and sustained daytime energy without restrictive crash dieting.</g:description>
-      <g:link>${BASE_URL}/services/nutrition</g:link>
-      <g:image_link>${BASE_URL}/media/ig/idael-portrait.jpg</g:image_link>
-      <g:availability>in_stock</g:availability>
-      <g:price>140.00 CHF</g:price>
-      <g:brand>Idael Alfonso</g:brand>
-      <g:condition>new</g:condition>
-      <g:identifier_exists>no</g:identifier_exists>
-      <g:google_product_category>536</g:google_product_category>
-      <g:product_type>Health &gt; Nutrition Coaching</g:product_type>
-    </item>
-    <item>
-      <g:id>ia-service-online</g:id>
-      <g:title>Online Remote Personal Training | Idael Alfonso</g:title>
-      <g:description>Live one-on-one video training sessions with Idael Alfonso and bespoke weekly workout programming accessible anywhere in Switzerland and internationally.</g:description>
-      <g:link>${BASE_URL}/services/online</g:link>
-      <g:image_link>${BASE_URL}/media/okyfit/idael-gym-portrait.jpg</g:image_link>
-      <g:availability>in_stock</g:availability>
-      <g:price>130.00 CHF</g:price>
-      <g:brand>Idael Alfonso</g:brand>
-      <g:condition>new</g:condition>
-      <g:identifier_exists>no</g:identifier_exists>
-      <g:google_product_category>536</g:google_product_category>
-      <g:product_type>Fitness &gt; Online Coaching</g:product_type>
-    </item>
+    <title>OKYFIT Shop</title>
+    <link>${BASE_URL}/shop</link>
+    <description>Sportbekleidung von OKYFIT. Stronger together.</description>
+${items.join('\n')}
   </channel>
 </rss>
 `
 }
 
-/**
- * Builds BreadcrumbList JSON-LD schema
- */
-function buildBreadcrumbsSchema(breadcrumbs) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: breadcrumbs.map((bc, idx) => ({
-      '@type': 'ListItem',
-      position: idx + 1,
-      name: bc.name,
-      item: bc.url,
-    })),
-  }
+function write(file, content) {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, content, 'utf8')
 }
 
-/**
- * Main Prerender Execution
- */
-export async function runPrerender() {
-  console.log('[prerender] Starting Production-Grade SEO & Structured Data Generation...')
-
+export function runPrerender() {
   const indexPath = path.join(DIST_DIR, 'index.html')
   if (!fs.existsSync(indexPath)) {
-    console.error(`[prerender] Error: dist/index.html not found. Run "vite build" first.`)
+    console.error('[prerender] dist/index.html not found. Run "vite build" first.')
     process.exit(1)
   }
+  const base = fs.readFileSync(indexPath, 'utf8')
 
-  const baseHtml = fs.readFileSync(indexPath, 'utf-8')
-
-  // 1. Generate Google Merchant Center XML Feeds
-  const merchantXml = buildGoogleMerchantXml()
-  const feedLocations = [
-    path.join(PUBLIC_DIR, 'google-merchant.xml'),
-    path.join(PUBLIC_DIR, 'feeds', 'google-merchant.xml'),
-    path.join(DIST_DIR, 'google-merchant.xml'),
-    path.join(DIST_DIR, 'feeds', 'google-merchant.xml'),
-  ]
-
-  for (const feedPath of feedLocations) {
-    fs.mkdirSync(path.dirname(feedPath), { recursive: true })
-    fs.writeFileSync(feedPath, merchantXml, 'utf-8')
-    console.log(`[prerender] Wrote feed: ${path.relative(ROOT_DIR, feedPath)}`)
+  for (const r of ROUTES) {
+    const out = r.route === '/' ? indexPath : path.join(DIST_DIR, ...r.route.split('/').filter(Boolean), 'index.html')
+    write(out, setMeta(base, r))
   }
-
-  // 2. Prerender snapshots for all canonical routes
-  for (const route of ROUTES) {
-    let html = baseHtml
-
-    // Replace Title
-    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${route.title}</title>`)
-
-    // Replace Description
-    html = html.replace(
-      /<meta\s+name=["']description["']\s+content=["'][\s\S]*?["']\s*\/?>/i,
-      `<meta name="description" content="${route.description}" />`
-    )
-
-    // Replace Canonical Link
-    html = html.replace(
-      /<link\s+rel=["']canonical["']\s+href=["'][\s\S]*?["']\s*\/?>/i,
-      `<link rel="canonical" href="${route.canonical}" />`
-    )
-
-    // Replace OpenGraph Title & Description & URL & Image
-    html = html.replace(
-      /<meta\s+property=["']og:title["']\s+content=["'][\s\S]*?["']\s*\/?>/i,
-      `<meta property="og:title" content="${route.title}" />`
-    )
-    html = html.replace(
-      /<meta\s+property=["']og:description["']\s+content=["'][\s\S]*?["']\s*\/?>/i,
-      `<meta property="og:description" content="${route.description}" />`
-    )
-    html = html.replace(
-      /<meta\s+property=["']og:url["']\s+content=["'][\s\S]*?["']\s*\/?>/i,
-      `<meta property="og:url" content="${route.canonical}" />`
-    )
-    html = html.replace(
-      /<meta\s+property=["']og:image["']\s+content=["'][\s\S]*?["']\s*\/?>/i,
-      `<meta property="og:image" content="${route.image}" />`
-    )
-
-    // Replace / Inject Twitter meta
-    if (html.includes('twitter:card')) {
-      html = html.replace(
-        /<meta\s+name=["']twitter:card["'][\s\S]*?>/i,
-        `<meta name="twitter:card" content="summary_large_image" />\n    <meta name="twitter:title" content="${route.title}" />\n    <meta name="twitter:description" content="${route.description}" />\n    <meta name="twitter:image" content="${route.image}" />`
-      )
-    }
-
-    // Build Schemas
-    const breadcrumbSchema = buildBreadcrumbsSchema(route.breadcrumbs)
-    const combinedSchemas = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        breadcrumbSchema,
-        ...route.schemas,
-      ],
-    }
-
-    const jsonLdScript = `\n    <!-- Schema.org Structured Data Suite -->\n    <script type="application/ld+json">\n${JSON.stringify(combinedSchemas, null, 2)}\n    </script>`
-
-    // Replace the default Schema.org block or append before </head>
-    if (html.includes('<script type="application/ld+json">')) {
-      html = html.replace(
-        /<script type="application\/ld\+json">[\s\S]*?<\/script>/i,
-        jsonLdScript.trim()
-      )
-    } else {
-      html = html.replace('</head>', `${jsonLdScript}\n  </head>`)
-    }
-
-    // Inject semantic <noscript> snapshot into <div id="root">
-    const noscriptContent = `<noscript><div class="seo-crawler-content">${route.noscript}</div></noscript>`
-    html = html.replace('<div id="root"></div>', `<div id="root">${noscriptContent}</div>`)
-
-    // Write file to target output directory
-    fs.mkdirSync(route.outDir, { recursive: true })
-    const outFilePath = path.join(route.outDir, 'index.html')
-    fs.writeFileSync(outFilePath, html, 'utf-8')
-    console.log(`[prerender] Generated crawler-ready snapshot: ${path.relative(ROOT_DIR, outFilePath)}`)
+  write(path.join(DIST_DIR, 'sitemap.xml'), sitemap())
+  write(path.join(DIST_DIR, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /bag\nDisallow: /account\nDisallow: /api/\n\nSitemap: ${BASE_URL}/sitemap.xml\n`)
+  const feed = merchantFeed()
+  write(path.join(DIST_DIR, 'google-merchant.xml'), feed)
+  write(path.join(DIST_DIR, 'feeds', 'google-merchant.xml'), feed)
+  // Same files in public/ so the dev server serves current copies too.
+  for (const f of ['sitemap.xml', 'robots.txt', 'google-merchant.xml', 'feeds/google-merchant.xml']) {
+    write(path.join(ROOT_DIR, 'public', f), fs.readFileSync(path.join(DIST_DIR, f), 'utf8'))
   }
-
-  console.log('[prerender] Successfully prerendered all routes with 100% valid SEO & Schemas.')
+  console.log(`[prerender] ${ROUTES.length} pages, sitemap, robots.txt and Merchant feed written for ${BASE_URL}`)
 }
 
-// Execute directly if run as a CLI script
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  runPrerender().catch((err) => {
-    console.error('[prerender] Fatal error:', err)
-    process.exit(1)
-  })
-}
+if (process.argv[1] === __filename) runPrerender()

@@ -119,7 +119,7 @@ export function validateSubmissionTiming(mountedTimestamp, minDurationMs = 1200)
  * Token-bucket client-side rate limiter for submissions.
  * Prevents spamming and automated credential or booking stuffing.
  */
-class SubmissionRateLimiter {
+export class SubmissionRateLimiter {
   constructor(maxAttempts = 5, windowMs = 60000) {
     this.maxAttempts = maxAttempts
     this.windowMs = windowMs
@@ -143,3 +143,4 @@ class SubmissionRateLimiter {
 
 export const bookingRateLimiter = new SubmissionRateLimiter(4, 60000)
 export const newsletterRateLimiter = new SubmissionRateLimiter(3, 60000)
+export const checkoutRateLimiter = new SubmissionRateLimiter(6, 60000)

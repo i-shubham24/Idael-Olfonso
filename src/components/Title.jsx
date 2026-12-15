@@ -45,7 +45,7 @@ export default function Title({ as: Tag = 'h2', kicker, kickerClass = 'text-ston
       {kicker && <p className={`kick t-label mb-5 ${kickerClass}`}>{kicker}</p>}
       <Tag id={id} className={className} aria-label={text}>
         {text.split(' ').map((word, wi, words) => (
-          <span key={wi} className="-mb-[0.1em] inline-block overflow-hidden pb-[0.18em] align-top" aria-hidden="true">
+          <span key={wi} className="-mb-[0.18em] inline-block overflow-hidden pb-[0.28em] align-top" aria-hidden="true">
             {[...word].map((c, ci) => (
               <span key={ci} className="ch inline-block">
                 {c}

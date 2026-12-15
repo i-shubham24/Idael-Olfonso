@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { AnimatePresence, motion } from 'motion/react'
+import { Handbag, Heart, User } from '@phosphor-icons/react'
 import { TLink } from '../lib/transition'
 import { LANGS, useContent, useLocale } from '../lib/i18n'
-import Button from './Button'
+import { useStore } from '../lib/store'
 import Logo from './Logo'
 import MobileMenu from './MobileMenu'
 
@@ -27,20 +27,12 @@ const FLAGS = {
   ),
 }
 
-/*
-  Language switch, like the one on OkyFit: two flags in one control, the
-  active one in colour on a sliding block, the other one greyed out.
-  The site is German first, English for everyone else.
-*/
-export function LanguageSwitch({ className = '', id = 'nav' }) {
+/* Two flags in one control, the active one in colour on a sliding block. */
+export function LanguageSwitch({ className = '', id = 'nav', compact = false, short = false }) {
   const { lang, setLang } = useLocale()
   const { t } = useContent()
   return (
-    <div
-      className={`flex items-center gap-0.5 rounded-[2px] p-1 ${className}`}
-      role="group"
-      aria-label={t.nav.language}
-    >
+    <div className={`flex items-center gap-0.5 rounded-[2px] p-0.5 ${className}`} role="group" aria-label={t.nav.language}>
       {LANGS.map((l) => {
         const on = lang === l
         return (
@@ -50,7 +42,7 @@ export function LanguageSwitch({ className = '', id = 'nav' }) {
             onClick={() => setLang(l)}
             aria-pressed={on}
             lang={l}
-            className={`relative flex h-8 items-center gap-2 rounded-[2px] px-2 transition-colors duration-300 ${
+            className={`relative flex items-center gap-2 rounded-[2px] transition-colors duration-300 ${short ? 'px-1 sm:px-2' : 'px-2'} ${compact ? 'h-7' : 'h-8'} ${
               on ? 'text-ivory' : 'text-ivory/45 hover:text-ivory'
             }`}
           >
@@ -62,14 +54,12 @@ export function LanguageSwitch({ className = '', id = 'nav' }) {
               />
             )}
             <span
-              className={`relative block h-3.5 w-3.5 overflow-hidden rounded-[1px] transition-[filter,opacity] duration-300 ${
-                on ? '' : 'opacity-60 grayscale'
-              }`}
+              className={`relative block h-3 w-3 overflow-hidden rounded-[1px] transition-[filter,opacity] duration-300 ${on ? '' : 'opacity-60 grayscale'} ${short ? 'max-sm:hidden' : ''}`}
               aria-hidden="true"
             >
               {FLAGS[l]}
             </span>
-            <span className="t-label relative">{l.toUpperCase()}</span>
+            <span className={`t-label relative ${short ? 'max-sm:tracking-[0.06em]' : ''}`}>{l.toUpperCase()}</span>
           </button>
         )
       })}
@@ -77,77 +67,72 @@ export function LanguageSwitch({ className = '', id = 'nav' }) {
   )
 }
 
+const iconBtn =
+  'relative inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-[2px] px-2.5 transition-colors duration-300 hover:bg-ivory/[0.07]'
+
 /*
-  Header in the Dogpound pattern, on every screen size: menu on the left, the
-  name in the middle, the booking button on the right. Nothing else competes.
+  Header: the menu button and the language switch on the left
+  (the five parts already sit at the bottom of every hero and in the menu),
+  the OKYFIT mark in the middle, wishlist, bag and login on the right
+  (the Sable pattern). No search: with a small catalogue the category tabs
+  and filters in the shop find everything faster.
 */
 export default function Nav() {
-  const { t, brand } = useContent()
+  const { t } = useContent()
+  const { totals, wish, setOpen } = useStore()
   const bar = useRef(null)
   const progress = useRef(null)
   const [menu, setMenu] = useState(false)
   const location = useLocation()
-  // Training pages carry the booking button in their hero, so the header drops
-  // its own and moves the logo to the right: menu left, name right.
-  const training = /^\/services\/[^/]+/.test(location.pathname)
+  const checkout = location.pathname === '/checkout'
 
-  // Light or dark header text, from whatever sits under the bar: anything inside
-  // an .on-dark block (photo heroes, the closing band) turns the header light.
+  // Light or dark header text, from whatever sits under the bar.
   const tone = useRef(() => {})
   tone.current = () => {
     const el = bar.current
     if (!el) return
-    const y = el.offsetHeight / 2
-    const hit = document
-      .elementsFromPoint(window.innerWidth / 2, y)
-      .find((n) => !el.contains(n))
+    const y = el.offsetHeight - 20
+    const hit = document.elementsFromPoint(window.innerWidth / 2, y).find((n) => !el.contains(n))
     const dark = !!hit?.closest('.on-dark')
     el.classList.toggle('on-dark', dark)
     el.dataset.tone = dark ? 'dark' : 'light'
   }
 
-  // Transparent over the hero, a matte bar once the page moves. Always visible.
+  // A plain scroll listener: a ScrollTrigger measured once goes stale when
+  // the route changes the page height.
   useEffect(() => {
     const el = bar.current
-    const st = ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      onUpdate(self) {
-        const isScrolled = self.scroll() > 40 ? 'true' : 'false'
-        if (el.dataset.scrolled !== isScrolled) {
-          el.dataset.scrolled = isScrolled
-        }
-        // How far down the page you are, as a thin gold line along the top edge.
-        // Measured against the live page height, so pages that load in later never leave it stale.
-        const max = ScrollTrigger.maxScroll(window) || 1
-        const p = Math.min(1, Math.max(0, self.scroll() / max))
-        if (progress.current) progress.current.style.transform = `scaleX(${p})`
-        tone.current()
-      },
-    })
-    const onResize = () => tone.current()
-    window.addEventListener('resize', onResize)
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = window.scrollY
+      const isScrolled = y > 40 ? 'true' : 'false'
+      if (el.dataset.scrolled !== isScrolled) el.dataset.scrolled = isScrolled
+      const max = document.documentElement.scrollHeight - window.innerHeight || 1
+      if (progress.current) progress.current.style.transform = `scaleX(${Math.min(1, Math.max(0, y / max))})`
+      tone.current()
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
     return () => {
-      st.kill()
-      window.removeEventListener('resize', onResize)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
     }
   }, [])
 
-  // Re-check on every page: run now and again once the page transition has painted.
   useEffect(() => {
     tone.current()
+    if (progress.current) progress.current.style.transform = 'scaleX(0)'
+    setMenu(false)
     const ids = [120, 600, 1400].map((ms) => setTimeout(() => tone.current(), ms))
     return () => ids.forEach(clearTimeout)
   }, [location.key])
 
-  // A new page starts the line again from zero.
-  useEffect(() => {
-    if (progress.current) progress.current.style.transform = 'scaleX(0)'
-  }, [location.key])
-
-  useEffect(() => {
-    setMenu(false)
-  }, [location.key])
 
   return (
     <>
@@ -160,53 +145,79 @@ export default function Nav() {
       <header
         ref={bar}
         data-scrolled="false"
-        className="fixed inset-x-0 top-0 z-50 text-ivory transition-[background-color,backdrop-filter,color] duration-500 data-[scrolled=true]:bg-onyx/90 data-[scrolled=true]:backdrop-blur-md"
+        className="site-header group/header fixed inset-x-0 top-0 z-50 text-ivory transition-[background-color,backdrop-filter,color] duration-500 data-[scrolled=true]:bg-onyx/90 data-[scrolled=true]:backdrop-blur-md"
       >
-        <span
-          ref={progress}
-          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left bg-gold will-change-transform"
-          style={{ transform: 'scaleX(0)' }}
-          aria-hidden="true"
-        />
-        <nav
-          className={`shell grid h-16 items-center md:h-20 ${training ? 'grid-cols-[1fr_auto]' : 'grid-cols-[1fr_auto_1fr]'}`}
-          aria-label={t.nav.main}
-        >
-          <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => setMenu(true)}
-              className="group -ml-2 inline-flex h-11 items-center gap-3 px-2 text-ivory"
-              aria-expanded={menu}
-              aria-controls="mobile-menu"
-            >
-              <span className="flex w-6 flex-col gap-[6px]" aria-hidden="true">
-                <span className="h-px w-full bg-current transition-transform duration-300 group-hover:translate-x-1" />
-                <span className="h-px w-full bg-current" />
-                <span className="h-px w-2/3 bg-current transition-[width] duration-300 group-hover:w-full" />
-              </span>
-              <span className="t-label hidden md:inline">{t.nav.menu}</span>
-            </button>
-            <LanguageSwitch className="hidden lg:flex" />
-          </div>
-
-          <TLink
-            to="/"
-            className={`font-serif text-[0.8rem] uppercase tracking-[0.12em] min-[400px]:text-[0.95rem] min-[400px]:tracking-[0.16em] sm:text-[1.15rem] sm:tracking-[0.24em] md:text-[1.3rem] ${training ? 'justify-self-end' : ''}`}
-            aria-label={`${brand.name}, ${t.nav.home}`}
-          >
-            <Logo name={brand.name} markClass="h-[1.9em]" nameClass="max-[359px]:hidden" />
-          </TLink>
-
-          {!training && (
-            <div className="flex justify-end">
-              <Button to="/#book" size="sm" className="max-sm:min-h-9 max-sm:px-3.5">
-                <span className="hidden lg:inline">{t.hero.cta}</span>
-                <span className="lg:hidden">{t.nav.book}</span>
-              </Button>
+        <div className="relative">
+          <span
+            ref={progress}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gold will-change-transform"
+            style={{ transform: 'scaleX(0)' }}
+            aria-hidden="true"
+          />
+          <nav className="shell grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[4.5rem]" aria-label={t.nav.main}>
+            <div className="flex items-center gap-0 sm:gap-2 md:gap-4">
+              {checkout ? (
+                <TLink to="/bag" className="t-label inline-flex h-10 items-center text-ivory/70 hover:text-ivory">
+                  ← {t.routes.bag}
+                </TLink>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setMenu(true)}
+                    className="group -ml-2 inline-flex h-11 items-center gap-3 px-2 text-ivory"
+                    aria-expanded={menu}
+                    aria-controls="mobile-menu"
+                  >
+                    <span className="flex w-6 flex-col gap-[6px]" aria-hidden="true">
+                      <span className="h-px w-full bg-current transition-transform duration-300 group-hover:translate-x-1" />
+                      <span className="h-px w-full bg-current" />
+                      <span className="h-px w-2/3 bg-current transition-[width] duration-300 group-hover:w-full" />
+                    </span>
+                    <span className="t-label hidden md:inline">{t.nav.menu}</span>
+                  </button>
+                  <LanguageSwitch id="header" short />
+                </>
+              )}
             </div>
-          )}
-        </nav>
+
+            <TLink to="/" className="text-[0.95rem] sm:text-[1.05rem] md:text-[1.15rem]" aria-label={`OKYFIT, ${t.nav.home}`}>
+              <Logo nameClass="max-[359px]:hidden" />
+            </TLink>
+
+            <div className="-mr-2.5 flex items-center justify-end gap-0.5 sm:gap-1">
+              {!checkout && (
+                <TLink to="/wishlist" className={`${iconBtn} max-sm:hidden`} aria-label={`${t.nav.wishlist}${wish.length ? `, ${wish.length}` : ''}`}>
+                  <Heart size={20} weight={wish.length ? 'fill' : 'regular'} aria-hidden="true" />
+                  {wish.length > 0 && <span className="tabular text-xs">{wish.length}</span>}
+                </TLink>
+              )}
+              <button type="button" onClick={() => setOpen(true)} className={iconBtn} aria-label={t.nav.bagCount(totals.count)}>
+                <Handbag size={21} aria-hidden="true" />
+                <AnimatePresence>
+                  {totals.count > 0 && (
+                    <motion.span
+                      key={totals.count}
+                      initial={{ scale: 0.4, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.4, opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 520, damping: 26 }}
+                      className="bg-gold tabular absolute right-0.5 top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-[2px] px-1 text-[0.62rem] leading-none"
+                    >
+                      {totals.count}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </button>
+              {!checkout && (
+                <TLink to="/account" className={iconBtn} aria-label={t.nav.login}>
+                  <User size={20} aria-hidden="true" />
+                  <span className="t-label hidden md:inline">{t.nav.login}</span>
+                </TLink>
+              )}
+            </div>
+          </nav>
+        </div>
       </header>
       <AnimatePresence>{menu && <MobileMenu onClose={() => setMenu(false)} />}</AnimatePresence>
     </>

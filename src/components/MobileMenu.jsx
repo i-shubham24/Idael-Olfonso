@@ -18,17 +18,19 @@ const curtain = [0.76, 0, 0.24, 1]
   words. On a mouse, the photo for the word you point at fades in behind it.
 */
 export default function MobileMenu({ onClose }) {
-  const { t, brand, contact, about, images } = useContent()
+  const { t, brand, contact, media } = useContent()
   const lenis = useLenis()
   const fine = useFinePointer()
   const closeRef = useRef(null)
   const [hover, setHover] = useState(null)
 
+  // The five parts of OKYFIT, each with its photo behind the word on hover.
   const links = [
-    { to: '/#training', label: t.nav.services, image: about.gallery[0] },
-    { to: '/about', label: t.nav.about, image: about.standing },
-    { to: '/#places', label: t.nav.places, image: images.manifesto },
-    { to: '/#book', label: t.nav.book, image: about.gallery[1] },
+    { to: '/team', label: t.nav.team, note: t.nav.pillars.team, image: media.classArmsUp },
+    { to: '/training', label: t.nav.training, note: t.nav.pillars.training, image: media.classStretch },
+    { to: '/events', label: t.nav.events, note: t.nav.pillars.events, image: media.classDance },
+    { to: '/shop', label: t.nav.shop, note: t.nav.pillars.shop, image: media.setModel },
+    { to: '/coaches', label: t.nav.coaches, note: t.nav.pillars.coaches, image: media.idaelPortrait },
   ]
 
   useEffect(() => {
@@ -103,9 +105,10 @@ export default function MobileMenu({ onClose }) {
         <TLink
           to="/"
           onClick={onClose}
-          className="font-serif text-[0.8rem] uppercase tracking-[0.12em] min-[400px]:text-[0.95rem] min-[400px]:tracking-[0.16em] sm:text-[1.15rem] sm:tracking-[0.24em] md:text-[1.3rem]"
+          className="text-[0.95rem] sm:text-[1.05rem] md:text-[1.15rem]"
+          aria-label={brand.name}
         >
-          <Logo name={brand.name} markClass="h-[1.9em]" nameClass="max-[359px]:hidden" />
+          <Logo nameClass="max-[359px]:hidden" />
         </TLink>
       </div>
 
@@ -125,11 +128,15 @@ export default function MobileMenu({ onClose }) {
                   onClick={onClose}
                   onPointerEnter={() => setHover(l.to)}
                   onFocus={() => setHover(l.to)}
-                  className={`t-display block pb-[0.08em] text-[clamp(2.25rem,min(7.5vw,9.5vh),5.75rem)] tracking-[0.04em] uppercase transition-opacity duration-500 ease-[var(--ease-out-expo)] ${
+                  className={`group/link relative inline-flex items-start gap-3 pb-[0.08em] transition-opacity duration-500 ease-[var(--ease-out-expo)] ${
                     hover && hover !== l.to ? 'opacity-35' : 'opacity-100'
                   }`}
                 >
-                  {l.label}
+                  <span className="t-label tabular mt-[0.9em] text-gold">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="t-display text-[clamp(2.25rem,min(7.5vw,9.5vh),5.75rem)] uppercase tracking-[0.04em]">{l.label}</span>
+                  <span className="t-label absolute left-full top-[1.1em] ml-4 hidden whitespace-nowrap text-ivory/55 opacity-0 transition-opacity duration-500 group-hover/link:opacity-100 lg:block">
+                    {l.note}
+                  </span>
                 </TLink>
               </motion.div>
             </li>
@@ -144,7 +151,11 @@ export default function MobileMenu({ onClose }) {
         className="shell relative flex shrink-0 flex-col items-center gap-3 pb-6 text-sm text-ivory/70 md:flex-row md:justify-between md:pb-8"
       >
         <LanguageSwitch id="menu" />
-        <p>{brand.area}</p>
+        <p className="flex gap-6">
+          <TLink to="/about" onClick={onClose} className="hover:text-ivory">{t.nav.about}</TLink>
+          <TLink to="/contact" onClick={onClose} className="hover:text-ivory">{t.nav.contact}</TLink>
+          <TLink to="/account" onClick={onClose} className="hover:text-ivory">{t.nav.login}</TLink>
+        </p>
         <div className="flex items-center gap-6">
           <a href={contact.instagram} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-ivory">
             <InstagramLogo size={18} aria-hidden="true" /> {contact.instagramHandle}

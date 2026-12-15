@@ -134,12 +134,12 @@ function Calendar({ month, setMonth, data, loading, value, onChange, today, last
   const label = formatMonth(month)
 
   return (
-    <div className="rounded-[2px] bg-onyx border border-line/70 p-5 md:p-7">
-      <div className="flex items-center justify-between">
-        <p className="font-serif text-2xl md:text-3xl" aria-live="polite">
+    <div className="rounded-[2px] border border-line/70 bg-onyx p-4 sm:p-5 md:p-6">
+      <div className="flex items-center justify-between gap-4">
+        <p className="font-serif text-2xl leading-tight md:text-[1.75rem]" aria-live="polite">
           {label}
         </p>
-        <div className="flex gap-1.5">
+        <div className="flex shrink-0 gap-1.5">
           {[
             [-1, b.prevMonth, CaretLeft, curI <= minI],
             [1, b.nextMonth, CaretRight, curI >= maxI],
@@ -157,9 +157,9 @@ function Calendar({ month, setMonth, data, loading, value, onChange, today, last
           ))}
         </div>
       </div>
-      <div className="mt-6 grid grid-cols-7 gap-1 text-center" role="grid" aria-label={label}>
+      <div className="mt-5 grid grid-cols-7 gap-1 text-center" role="grid" aria-label={label}>
         {b.weekdays.map((d) => (
-          <span key={d} className="t-label pb-2 text-[0.6rem] text-stone" role="columnheader">
+          <span key={d} className="t-label pb-2 text-[0.6rem] tracking-[0.06em] text-stone" role="columnheader">
             {d}
           </span>
         ))}
@@ -177,7 +177,7 @@ function Calendar({ month, setMonth, data, loading, value, onChange, today, last
               onClick={() => onChange(key)}
               aria-pressed={selected}
               aria-label={`${formatDate(new Date(`${key}T12:00:00Z`))}, ${count ? b.timesAvailable(count) : b.unavailable}`}
-              className={`relative flex aspect-square items-center justify-center rounded-[2px] font-serif text-lg transition-[background-color,color] duration-300 md:text-xl ${
+              className={`relative flex h-10 items-center justify-center rounded-[2px] font-serif text-lg transition-[background-color,color] duration-300 sm:h-11 ${
                 selected
                   ? 'bg-gold text-ink'
                   : disabled
@@ -447,11 +447,11 @@ function TimeStep({ type, date, setDate, slot, setSlot, onBack, onNext, notice }
   const slots = (date && data[date]) || []
 
   return (
-    <fieldset>
-      <legend className="t-h3 text-4xl md:text-5xl">{b.timeTitle}</legend>
+    <fieldset className="@container">
+      <legend className="t-h3 text-[clamp(2rem,3.4vw,3rem)]">{b.timeTitle}</legend>
       <p className="mt-4 text-ivory/70">{b.timeIntro(type.name, type.duration)}</p>
       {notice && <p className="mt-4 rounded-[2px] bg-[#3a2620] px-5 py-4 text-ivory">{notice}</p>}
-      <div className="mt-10 grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid gap-6 @xl:grid-cols-[minmax(0,1fr)_14rem] @xl:items-start">
         <Calendar
           month={month}
           setMonth={setMonth}
