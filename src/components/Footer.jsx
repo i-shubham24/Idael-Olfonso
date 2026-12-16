@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { useLocation } from 'react-router'
 import { EnvelopeSimple, InstagramLogo, WhatsappLogo } from '@phosphor-icons/react'
-import { useContent } from '../lib/i18n'
+import { barePath, useContent } from '../lib/i18n'
 import { prefersReducedMotion } from '../lib/media'
 import { TLink } from '../lib/transition'
 import Button from './Button'
@@ -21,7 +21,7 @@ import { PayMarks } from './shop/parts'
 */
 export default function Footer() {
   const { t, brand, contact, media } = useContent()
-  const { pathname } = useLocation()
+  const pathname = barePath(useLocation().pathname)
   const f = t.footer
   const root = useRef(null)
   const year = new Date().getFullYear()

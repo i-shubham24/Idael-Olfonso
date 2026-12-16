@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight, Check } from '@phosphor-icons/react'
-import { useArea, useContent } from '../lib/i18n'
+import { useArea, useContent, useLocalize } from '../lib/i18n'
+import { TLink } from '../lib/transition'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { EMAIL_RE } from '../lib/checkout'
 import { newsletterRateLimiter, sanitizeObject, validateHoneypot, validateSubmissionTiming } from '../lib/security'
@@ -18,7 +19,8 @@ export default function Account() {
   const a = useArea('account')
   const { lang, media, t } = useContent()
   const navigate = useNavigate()
-  const back = () => (window.history.length > 1 ? navigate(-1) : navigate('/'))
+  const localize = useLocalize()
+  const back = () => (window.history.length > 1 ? navigate(-1) : navigate(localize('/')))
   useDocumentTitle(a.title)
   const [email, setEmail] = useState('')
   const [hp, setHp] = useState('')
@@ -114,9 +116,9 @@ export default function Account() {
               </Button>
               <p className="mt-10 border-t border-ivory/10 pt-6 text-sm text-stone">
                 {a.noAccount}{' '}
-                <a href="/training#plans" className="text-ivory underline underline-offset-4">
+                <TLink to="/training#plans" className="text-ivory underline underline-offset-4">
                   {a.join}
-                </a>
+                </TLink>
               </p>
             </form>
           )}

@@ -21,17 +21,20 @@ function encode(obj, prefix, out = new URLSearchParams()) {
   return out
 }
 
-export async function stripe(path, params) {
+export async function stripe(path, params, { method = 'POST', idempotencyKey } = {}) {
   const key = process.env.STRIPE_SECRET_KEY
   if (!key) {
     const err = new Error('not_configured')
     err.status = 503
     throw err
   }
-  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: encode(params),
+  const get = method === 'GET'
+  const res = await fetch(`https://api.stripe.com/v1/${path}${get ? `?${encode(params)}` : ''}`, {
+    method,
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded', ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
+    body: get ? undefined : encode(params),
+    // Never hang a visitor's checkout on a slow network call.
+    signal: AbortSignal.timeout(10000),
   })
   const data = await res.json()
   if (!res.ok) {
@@ -49,11 +52,28 @@ export function send(res, status, body) {
   res.end(JSON.stringify(body))
 }
 
-/** Reads a JSON body (Vercel may or may not have parsed it already), max 32 KB. */
+/*
+  Keys a request may never carry: prototype pollution (__proto__, constructor,
+  prototype) and database operator tricks ($gt, $where, dotted paths), in
+  case a database is added later. Dropped at any depth; depth itself is capped.
+*/
+const BAD_KEY = /^(__proto__|constructor|prototype)$|^\$|\./
+export function sanitize(value, depth = 0) {
+  if (depth > 6) return undefined
+  if (Array.isArray(value)) return value.slice(0, 50).map((v) => sanitize(v, depth + 1))
+  if (value && typeof value === 'object') {
+    const out = {}
+    for (const [k, v] of Object.entries(value)) if (!BAD_KEY.test(k)) out[k] = sanitize(v, depth + 1)
+    return out
+  }
+  return value
+}
+
+/** Reads a JSON body (Vercel may or may not have parsed it already), max 32 KB, cleaned by sanitize(). */
 export async function readJson(req) {
-  if (req.body && typeof req.body === 'object') return req.body
+  if (req.body && typeof req.body === 'object') return sanitize(req.body)
   const raw = await readRaw(req, 32 * 1024)
-  return JSON.parse(raw || '{}')
+  return sanitize(JSON.parse(raw || '{}'))
 }
 
 export async function readRaw(req, limit = 256 * 1024) {
@@ -74,6 +94,22 @@ export function sameOrigin(req) {
   const site = process.env.SITE_URL
   const host = req.headers['x-forwarded-host'] || req.headers.host
   return (site && origin === site) || origin === `https://${host}` || origin === `http://${host}`
+}
+
+/*
+  Rate limit per visitor address: at most `max` requests per `minutes`.
+  Kept in the memory of a warm function, so it slows down scripts and
+  repeated clicks; the firewall rule in the Vercel dashboard is the hard limit.
+*/
+const hits = new Map()
+export function limited(req, { key = 'api', max = 10, minutes = 10 } = {}) {
+  const ip = `${key}:${String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim()}`
+  const now = Date.now()
+  const recent = (hits.get(ip) || []).filter((t) => now - t < minutes * 60000)
+  recent.push(now)
+  hits.set(ip, recent)
+  if (hits.size > 5000) hits.clear()
+  return recent.length > max
 }
 
 export const clean = (v, max = 120) => String(v ?? '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, max)

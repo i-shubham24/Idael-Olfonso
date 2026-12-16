@@ -1,6 +1,6 @@
 import { priceBag } from '../src/lib/pricing.js'
 import { shop } from '../src/content/site.js'
-import { EMAIL_RE, clean, orderNumber, readJson, sameOrigin, send, stripe } from './_stripe.js'
+import { EMAIL_RE, clean, limited, orderNumber, readJson, sameOrigin, send, stripe } from './_stripe.js'
 
 /*
   POST /api/checkout
@@ -14,6 +14,7 @@ import { EMAIL_RE, clean, orderNumber, readJson, sameOrigin, send, stripe } from
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'method' })
   if (!sameOrigin(req)) return send(res, 403, { error: 'origin' })
+  if (limited(req, { key: 'checkout', max: 12, minutes: 10 })) return send(res, 429, { error: 'busy' })
 
   let body
   try {

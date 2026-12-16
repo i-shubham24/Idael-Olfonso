@@ -13,6 +13,9 @@
 */
 export const STRIPE_PK = import.meta.env.VITE_STRIPE_PK || ''
 export const LIVE = Boolean(STRIPE_PK)
+// The simulated payment only where it was switched on (local development, or VITE_DEMO_CHECKOUT=1 for a review build).
+// A launch build without Stripe keys shows "payment not available" instead of pretending to take money.
+export const DEMO = !LIVE && (import.meta.env.DEV || import.meta.env.VITE_DEMO_CHECKOUT === '1')
 
 const ORDER_KEY = 'okyfit-order'
 const FORM_KEY = 'okyfit-checkout'

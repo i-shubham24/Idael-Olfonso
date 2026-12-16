@@ -52,6 +52,7 @@ export default {
       pay: (amount) => `${amount} bezahlen`,
       paying: 'Zahlung läuft',
       demo: 'Demomodus: Es wird nichts belastet. Sobald Stripe eingerichtet ist, läuft hier die echte Zahlung.',
+      closed: 'Die Online-Zahlung ist noch nicht freigeschaltet. Schreib uns, wir reservieren deine Bestellung.',
       loading: 'Zahlung wird vorbereitet',
     },
     summary: {
@@ -163,6 +164,7 @@ export default {
       pay: (amount) => `Pay ${amount}`,
       paying: 'Processing',
       demo: 'Demo mode: nothing is charged. Once Stripe is set up, the real payment runs here.',
+      closed: 'Online payment is not switched on yet. Write to us and we will hold your order.',
       loading: 'Preparing payment',
     },
     summary: {

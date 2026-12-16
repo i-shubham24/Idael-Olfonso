@@ -1,5 +1,5 @@
 import { planById, trialDays } from '../src/content/catalog/training.js'
-import { EMAIL_RE, clean, readJson, sameOrigin, send, stripe } from './_stripe.js'
+import { EMAIL_RE, clean, limited, readJson, sameOrigin, send, stripe } from './_stripe.js'
 
 /*
   POST /api/subscribe  { plan: 'ignite' | 'elevate' | 'peak', email, lang }
@@ -10,6 +10,7 @@ import { EMAIL_RE, clean, readJson, sameOrigin, send, stripe } from './_stripe.j
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'method' })
   if (!sameOrigin(req)) return send(res, 403, { error: 'origin' })
+  if (limited(req, { key: 'subscribe', max: 6, minutes: 10 })) return send(res, 429, { error: 'busy' })
 
   let body
   try {
@@ -25,16 +26,31 @@ export default async function handler(req, res) {
   const email = clean(body.email, 200)
   if (!EMAIL_RE.test(email)) return send(res, 400, { error: 'email' })
 
+  // One free week per person: an email that ever had an OKYFIT plan starts paying at once.
+  let trial = trialDays
+  let customer
+  try {
+    const found = await stripe('customers', { email, limit: 1 }, { method: 'GET' })
+    customer = found.data?.[0]?.id
+    if (customer) {
+      const subs = await stripe('subscriptions', { customer, status: 'all', limit: 1 }, { method: 'GET' })
+      if (subs.data?.length) trial = 0
+    }
+  } catch (e) {
+    return send(res, e.status || 500, { error: e.message })
+  }
+
   const site = process.env.SITE_URL || `https://${req.headers['x-forwarded-host'] || req.headers.host}`
   try {
     const session = await stripe('checkout/sessions', {
       mode: 'subscription',
-      customer_email: email,
+      ...(customer ? { customer } : { customer_email: email }),
       locale: body.lang === 'en' ? 'en' : 'de',
       line_items: [{ price, quantity: 1 }],
-      subscription_data: { trial_period_days: trialDays, metadata: { plan: plan.id } },
-      success_url: `${site}/team?welcome=${plan.id}`,
-      cancel_url: `${site}/checkout/plan/${plan.id}`,
+      subscription_data: { trial_period_days: trial || undefined, metadata: { plan: plan.id } },
+      // Back to the page in the language the visitor bought in (English lives under /en).
+      success_url: `${site}${body.lang === 'en' ? '/en' : ''}/team?welcome=${plan.id}`,
+      cancel_url: `${site}${body.lang === 'en' ? '/en' : ''}/checkout/plan/${plan.id}`,
       allow_promotion_codes: 'true',
     })
     return send(res, 200, { url: session.url })

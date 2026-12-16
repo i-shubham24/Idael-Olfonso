@@ -24,6 +24,8 @@ function verify(raw, header, secret) {
   return given.some((sig) => sig.length === expected.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)))
 }
 
+const seen = new Set()
+
 async function notify(subject, text) {
   const key = process.env.RESEND_API_KEY
   if (!key || !process.env.ORDER_EMAIL_TO) return
@@ -31,6 +33,7 @@ async function notify(subject, text) {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: process.env.ORDER_EMAIL_FROM || 'OKYFIT <orders@okyfit.com>', to: process.env.ORDER_EMAIL_TO, subject, text }),
+    signal: AbortSignal.timeout(8000),
   })
 }
 
@@ -45,6 +48,10 @@ export default async function handler(req, res) {
   if (!verify(raw, req.headers['stripe-signature'], process.env.STRIPE_WEBHOOK_SECRET)) return send(res, 400, { error: 'signature' })
 
   const event = JSON.parse(raw)
+  // Stripe may deliver the same event twice: handle each one once.
+  if (seen.has(event.id)) return send(res, 200, { received: true, duplicate: true })
+  seen.add(event.id)
+  if (seen.size > 2000) seen.clear()
   const o = event.data?.object || {}
   try {
     if (event.type === 'payment_intent.succeeded') {

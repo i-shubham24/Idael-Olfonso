@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
 import { CaretDown, Check, Lock, Package, Storefront, Truck } from '@phosphor-icons/react'
-import { useArea, useContent } from '../../lib/i18n'
+import { localize as toLang, useArea, useContent, useLocalize } from '../../lib/i18n'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { useStore } from '../../lib/store'
 import { chf, deliveryWindow, priceBag } from '../../lib/pricing'
 import { checkoutRateLimiter, sanitizeObject, validateHoneypot } from '../../lib/security'
-import { EMAIL_RE, LIVE, PHONE_RE, createPayment, loadStripe, orderNumber, readForm, saveForm, saveOrder, stripeAppearance } from '../../lib/checkout'
+import { DEMO, EMAIL_RE, LIVE, PHONE_RE, createPayment, loadStripe, orderNumber, readForm, saveForm, saveOrder, stripeAppearance } from '../../lib/checkout'
 import { TLink } from '../../lib/transition'
 import Button from '../../components/Button'
 import Receipt from '../../components/shop/Receipt'
@@ -26,6 +26,7 @@ export default function Checkout() {
   const c = useArea('checkout')
   const { t, lang } = useContent()
   const navigate = useNavigate()
+  const localize = useLocalize()
   const { lines, clear } = useStore()
   useDocumentTitle(c.title)
 
@@ -93,6 +94,7 @@ export default function Checkout() {
   })
 
   const payDemo = async () => {
+    if (!DEMO) return
     if (!validate(2)) return
     if (!validateHoneypot(hp)) return
     if (!checkoutRateLimiter.isAllowed()) {
@@ -104,7 +106,7 @@ export default function Checkout() {
     const number = orderNumber()
     saveOrder(snapshot(number, c.payment.methods[form.method].name))
     clear()
-    navigate(`/checkout/success?order=${number}`)
+    navigate(localize(`/checkout/success?order=${number}`))
   }
 
   if (!lines.length && status !== 'paying') {
@@ -282,6 +284,13 @@ export default function Checkout() {
                 >
                   <Terms form={form} set={set} error={errors.terms} />
                 </StripePayment>
+              ) : !DEMO ? (
+                <p className="rounded-[2px] bg-sand p-4 text-[0.95rem]">
+                  {c.payment.closed}{' '}
+                  <TLink to="/contact" className="underline underline-offset-4">
+                    {t.nav.contact}
+                  </TLink>
+                </p>
               ) : (
                 <>
                   <fieldset>
@@ -527,7 +536,7 @@ function StripePayment({ form, lines, totals, lang, snapshot, validate, onProble
     saveOrder(snapshot(ref.current.number, null))
     const { error } = await ref.current.stripe.confirmPayment({
       elements: ref.current.elements,
-      confirmParams: { return_url: `${window.location.origin}/checkout/success?order=${ref.current.number}` },
+      confirmParams: { return_url: `${window.location.origin}${toLang(`/checkout/success?order=${ref.current.number}`, lang)}` },
     })
     // Only reached when the payment fails before the redirect.
     if (error) {

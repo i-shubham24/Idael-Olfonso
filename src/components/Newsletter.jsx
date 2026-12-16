@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
 import { Check, X } from '@phosphor-icons/react'
-import { useContent } from '../lib/i18n'
+import { barePath, useContent } from '../lib/i18n'
 import { useLenis } from '../lib/scroll'
 import { TLink } from '../lib/transition'
 import { sanitizeObject, validateHoneypot, validateSubmissionTiming, newsletterRateLimiter } from '../lib/security'
@@ -52,7 +52,7 @@ const ease = [0.16, 1, 0.3, 1]
 export default function Newsletter() {
   const { t, lang, brand, images } = useContent()
   const n = t.newsletter
-  const { pathname } = useLocation()
+  const pathname = barePath(useLocation().pathname)
   const lenis = useLenis()
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState('')

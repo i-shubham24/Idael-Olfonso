@@ -4,6 +4,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLenis, scrollToTarget } from './scroll'
 import { prefersReducedMotion } from './media'
+import { useLocalize } from './i18n'
 
 const TransitionCtx = createContext({ go: () => {} })
 
@@ -68,6 +69,19 @@ export function TransitionProvider({ children }) {
       return
     }
 
+    // A language switch shows the same page in the other language: stay where the reader was.
+    const keep = location.state?.keepScroll
+    if (typeof keep === 'number') {
+      s.busy = false
+      // The page mounts again in the other language; once it has its height, go back to the same spot.
+      const id = setTimeout(() => {
+        ScrollTrigger.refresh()
+        window.scrollTo(0, keep)
+        lenis?.scrollTo(keep, { immediate: true, force: true })
+      }, 120)
+      return () => clearTimeout(id)
+    }
+
     window.scrollTo(0, 0)
     lenis?.scrollTo(0, { immediate: true, force: true })
 
@@ -99,8 +113,11 @@ export function TransitionProvider({ children }) {
 }
 
 /** Link that plays the route fade. Modifier clicks still open new tabs. */
-export function TLink({ to, onClick, children, ref, ...rest }) {
+export function TLink({ to: raw, onClick, children, ref, ...rest }) {
   const { go } = useTransitionNav()
+  // Links are written as German addresses (/shop); in English they become /en/shop.
+  const localize = useLocalize()
+  const to = typeof raw === 'string' ? localize(raw) : { ...raw, pathname: localize(raw.pathname) }
   const href = typeof to === 'string' ? to : createPath(to)
   return (
     <Link

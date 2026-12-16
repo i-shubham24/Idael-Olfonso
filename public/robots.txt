@@ -2,7 +2,145 @@ User-agent: *
 Allow: /
 Disallow: /checkout
 Disallow: /bag
+Disallow: /wishlist
 Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+# AI assistants and answer engines: allowed, so OKYFIT can be found and quoted correctly.
+User-agent: GPTBot
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /checkout
+Disallow: /bag
+Disallow: /wishlist
+Disallow: /account
+Disallow: /en/checkout
+Disallow: /en/bag
+Disallow: /en/wishlist
+Disallow: /en/account
 Disallow: /api/
 
 Sitemap: https://www.okyfit.com/sitemap.xml

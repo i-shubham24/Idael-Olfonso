@@ -3,7 +3,7 @@ import { useLocation } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
 import { Handbag, Heart, User } from '@phosphor-icons/react'
 import { TLink } from '../lib/transition'
-import { LANGS, useContent, useLocale } from '../lib/i18n'
+import { LANGS, barePath, localize, useContent, useLocale } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import Logo from './Logo'
 import MobileMenu from './MobileMenu'
@@ -31,16 +31,23 @@ const FLAGS = {
 export function LanguageSwitch({ className = '', id = 'nav', compact = false, short = false }) {
   const { lang, setLang } = useLocale()
   const { t } = useContent()
+  const location = useLocation()
   return (
     <div className={`flex items-center gap-0.5 rounded-[2px] p-0.5 ${className}`} role="group" aria-label={t.nav.language}>
       {LANGS.map((l) => {
         const on = lang === l
         return (
-          <button
+          // Real links to the same page in each language, so search engines find both versions.
+          <a
             key={l}
-            type="button"
-            onClick={() => setLang(l)}
-            aria-pressed={on}
+            href={localize(location.pathname, l) + location.search}
+            hrefLang={l === 'en' ? 'en' : 'de-CH'}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+              e.preventDefault()
+              setLang(l)
+            }}
+            aria-current={on ? 'true' : undefined}
             lang={l}
             className={`relative flex items-center gap-2 rounded-[2px] transition-colors duration-300 ${short ? 'px-1 sm:px-2' : 'px-2'} ${compact ? 'h-7' : 'h-8'} ${
               on ? 'text-ivory' : 'text-ivory/45 hover:text-ivory'
@@ -60,7 +67,7 @@ export function LanguageSwitch({ className = '', id = 'nav', compact = false, sh
               {FLAGS[l]}
             </span>
             <span className={`t-label relative ${short ? 'max-sm:tracking-[0.06em]' : ''}`}>{l.toUpperCase()}</span>
-          </button>
+          </a>
         )
       })}
     </div>
@@ -84,7 +91,7 @@ export default function Nav() {
   const progress = useRef(null)
   const [menu, setMenu] = useState(false)
   const location = useLocation()
-  const checkout = location.pathname === '/checkout'
+  const checkout = barePath(location.pathname) === '/checkout'
 
   // Light or dark header text, from whatever sits under the bar.
   const tone = useRef(() => {})

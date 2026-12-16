@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as site from '../content/site'
 import de from '../content/copy/de'
@@ -6,9 +7,11 @@ import en from '../content/copy/en'
 import areas from '../content/copy/areas'
 
 /*
-  Two languages for the Swiss audience: German (Swiss spelling, "du") and
-  English. First visit: German when the browser asks for German, otherwise
-  English. After that the visitor's own choice is remembered.
+  Two languages for the Swiss audience: German (Swiss spelling, "du") at the
+  plain addresses (/shop) and English under /en (/en/shop). The address is
+  the only source of the language, so every page in both languages has its
+  own URL for search engines, and a shared link always opens in the language
+  it was shared in.
 
   Words live in three places:
     copy/de.js, copy/en.js     the shell: navigation, footer, booking, legal
@@ -17,21 +20,26 @@ import areas from '../content/copy/areas'
 */
 const COPY = { de, en }
 export const LANGS = ['de', 'en']
-const KEY = 'okyfit-lang'
 
 let current = 'de'
 /** Language for code outside React (route transition labels, calendar files). */
 export const currentLang = () => current
 
-function initialLang() {
-  try {
-    const saved = localStorage.getItem(KEY)
-    if (saved && COPY[saved]) return saved
-  } catch {
-    /* storage blocked */
-  }
-  const asked = (navigator.languages?.length ? navigator.languages : [navigator.language || '']).join(',')
-  return /(^|,)de\b/i.test(asked) ? 'de' : 'en'
+/** 'en' for /en and /en/..., otherwise 'de'. */
+export const langFromPath = (pathname) => (pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'de')
+
+/** The address without the language part: /en/shop and /shop both give /shop. */
+export const barePath = (pathname) => (langFromPath(pathname) === 'en' ? pathname.slice(3) || '/' : pathname)
+
+/** An address inside the site in one language: ('/shop', 'en') gives /en/shop. Other addresses stay as they are. */
+export function localize(to, lang) {
+  if (typeof to !== 'string' || !to.startsWith('/') || to.startsWith('//') || to.startsWith('/api/') || to.startsWith('/media/')) return to
+  const cut = to.search(/[?#]/)
+  const path = cut < 0 ? to : to.slice(0, cut)
+  const rest = cut < 0 ? '' : to.slice(cut)
+  const bare = barePath(path)
+  if (lang !== 'en') return bare + rest
+  return (bare === '/' ? '/en' : `/en${bare}`) + rest
 }
 
 /** A catalogue value in one language: plain values are the same in both. */
@@ -66,22 +74,20 @@ export function buildContent(lang) {
 const LocaleCtx = createContext({ lang: 'de', setLang: () => {}, content: buildContent('de') })
 
 export function LocaleProvider({ children }) {
-  const [lang, setLangState] = useState(initialLang)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const lang = langFromPath(location.pathname)
   current = lang
   const content = useMemo(() => buildContent(lang), [lang])
 
+  // Switching language opens the same page at its address in the other language, keeping the scroll position.
   const setLang = (next) => {
-    if (!COPY[next]) return
-    try {
-      localStorage.setItem(KEY, next)
-    } catch {
-      /* storage blocked */
-    }
-    setLangState(next)
+    if (!COPY[next] || next === lang) return
+    navigate(localize(location.pathname, next) + location.search + location.hash, { state: { keepScroll: window.scrollY } })
   }
 
   useEffect(() => {
-    document.documentElement.lang = lang
+    document.documentElement.lang = lang === 'en' ? 'en' : 'de-CH'
     document.querySelector('meta[name="description"]')?.setAttribute('content', COPY[lang].meta.description)
     // Text length changes move every scroll trigger; measure again once the new words are in.
     const id = requestAnimationFrame(() => ScrollTrigger.refresh())
@@ -111,4 +117,15 @@ export function useArea(name) {
 export function useL() {
   const { lang } = useContext(LocaleCtx)
   return useCallback((value) => pick(value, lang), [lang])
+}
+
+/** Turns an address inside the site into the current language's address. */
+export function useLocalize() {
+  const { lang } = useContext(LocaleCtx)
+  return useCallback((to) => localize(to, lang), [lang])
+}
+
+/** The current address without the language part, for checks like "is this the checkout?". */
+export function useBarePath() {
+  return barePath(useLocation().pathname)
 }

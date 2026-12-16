@@ -3,7 +3,7 @@ import { Outlet, createBrowserRouter, useLocation } from 'react-router'
 import { LazyMotion } from 'motion/react'
 import { ScrollProvider } from './lib/scroll'
 import { TransitionProvider } from './lib/transition'
-import { LocaleProvider } from './lib/i18n'
+import { LocaleProvider, barePath } from './lib/i18n'
 import { StoreProvider } from './lib/store'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
@@ -43,7 +43,7 @@ const loadMotion = () => import('./lib/motionFeatures').then((r) => r.default)
 */
 function RootLayout() {
   // The login page stands on its own: no header, footer, bag or newsletter.
-  const bare = useLocation().pathname === '/account'
+  const bare = barePath(useLocation().pathname) === '/account'
   // Fetch the main pages quietly once the first page has settled.
   useEffect(() => {
     const id = setTimeout(() => {
@@ -84,34 +84,37 @@ function RootLayout() {
   )
 }
 
+// The same pages twice: German at /..., English at /en/... (the language comes from the address).
+const pages = () => [
+  { index: true, element: <Home /> },
+  { path: 'team', element: <Team /> },
+  { path: 'training', element: <Training /> },
+  { path: 'training/:slug', element: <Program /> },
+  { path: 'events', element: <Events /> },
+  { path: 'events/:slug', element: <Event /> },
+  { path: 'shop', element: <Shop /> },
+  { path: 'shop/:slug', element: <Product /> },
+  { path: 'bag', element: <Bag /> },
+  { path: 'wishlist', element: <Wishlist /> },
+  { path: 'checkout', element: <Checkout /> },
+  { path: 'checkout/success', element: <Success /> },
+  { path: 'checkout/plan/:id', element: <PlanCheckout /> },
+  { path: 'coaches', element: <Coaches /> },
+  { path: 'coaches/apply', element: <Apply /> },
+  { path: 'coaches/:slug', element: <Coach /> },
+  { path: 'about', element: <About /> },
+  { path: 'contact', element: <Contact /> },
+  { path: 'account', element: <Account /> },
+  { path: 'privacy', element: <Legal page="privacy" /> },
+  { path: 'imprint', element: <Legal page="imprint" /> },
+  { path: 'terms', element: <Legal page="terms" /> },
+  { path: 'shipping', element: <Legal page="shipping" /> },
+  { path: '*', element: <NotFound /> },
+]
+
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
-    children: [
-      { index: true, element: <Home /> },
-      { path: 'team', element: <Team /> },
-      { path: 'training', element: <Training /> },
-      { path: 'training/:slug', element: <Program /> },
-      { path: 'events', element: <Events /> },
-      { path: 'events/:slug', element: <Event /> },
-      { path: 'shop', element: <Shop /> },
-      { path: 'shop/:slug', element: <Product /> },
-      { path: 'bag', element: <Bag /> },
-      { path: 'wishlist', element: <Wishlist /> },
-      { path: 'checkout', element: <Checkout /> },
-      { path: 'checkout/success', element: <Success /> },
-      { path: 'checkout/plan/:id', element: <PlanCheckout /> },
-      { path: 'coaches', element: <Coaches /> },
-      { path: 'coaches/apply', element: <Apply /> },
-      { path: 'coaches/:slug', element: <Coach /> },
-      { path: 'about', element: <About /> },
-      { path: 'contact', element: <Contact /> },
-      { path: 'account', element: <Account /> },
-      { path: 'privacy', element: <Legal page="privacy" /> },
-      { path: 'imprint', element: <Legal page="imprint" /> },
-      { path: 'terms', element: <Legal page="terms" /> },
-      { path: 'shipping', element: <Legal page="shipping" /> },
-      { path: '*', element: <NotFound /> },
-    ],
+    children: [{ path: 'en', children: pages() }, ...pages()],
   },
 ])
