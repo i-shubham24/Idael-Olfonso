@@ -16,7 +16,7 @@ export const PILLARS = ['team', 'training', 'events', 'shop', 'coaches']
   the ecosystem. The film settles in and the title rises, like the home hero.
 
   Props: pillar ('team' ...), title, lead, image, focus ('50% 30%'), video,
-  children (buttons), tall (default true: 92svh; false: 72svh).
+  children (buttons). Always a full screen high, like the home hero.
 */
 export default function PillarHero({ pillar, title, lead, image, focus = '50% 35%', video, children, tall = true }) {
   const { t } = useContent()
@@ -44,7 +44,7 @@ export default function PillarHero({ pillar, title, lead, image, focus = '50% 35
   return (
     <section
       ref={root}
-      className={`on-dark relative flex flex-col justify-end overflow-hidden bg-[#0a0a0b] text-white ${tall ? 'min-h-[92svh]' : 'min-h-[72svh]'}`}
+      className={`on-dark relative flex flex-col justify-end overflow-hidden bg-[#0a0a0b] text-white min-h-[max(100svh,560px)]`}
       aria-labelledby={`${pillar}-title`}
     >
       <div className="ph-media absolute inset-0 will-change-transform">
@@ -56,12 +56,12 @@ export default function PillarHero({ pillar, title, lead, image, focus = '50% 35
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(10_10_11/0.92),rgb(10_10_11/0.45)_50%,rgb(10_10_11/0.35))]" />
 
-      <div className="shell relative pb-10 pt-40 md:pb-14">
+      <div className="shell relative pb-8 pt-28 md:pb-10">
         <p className="ph-in t-label mb-6 flex items-center gap-3 text-white/70">
           <span className="tabular text-[#baff00]">{String(index + 1).padStart(2, '0')}</span>
           <span>OKYFIT {t.nav[pillar]}</span>
         </p>
-        <h1 id={`${pillar}-title`} className="t-display max-w-[14ch] text-[clamp(3.4rem,9vw,9.5rem)]">
+        <h1 id={`${pillar}-title`} className="t-display max-w-[14ch] text-[clamp(3.4rem,min(9vw,15svh),9.5rem)]">
           {title.split('|').map((line, i) => (
             <span key={i} className="-mb-[0.22em] block overflow-hidden pb-[0.28em]">
               <span className="ph-line block">{line}</span>
@@ -74,7 +74,7 @@ export default function PillarHero({ pillar, title, lead, image, focus = '50% 35
         </div>
 
         {/* The five parts of OKYFIT, the current one lit. */}
-        <nav className="ph-in mt-12 border-t border-white/15 pt-4" aria-label="OKYFIT">
+        <nav className="ph-in mt-10 border-t border-white/15 pt-4" aria-label="OKYFIT">
           <ul className="rail flex gap-6 overflow-x-auto md:justify-between">
             {PILLARS.map((p, i) => (
               <li key={p} className="shrink-0">

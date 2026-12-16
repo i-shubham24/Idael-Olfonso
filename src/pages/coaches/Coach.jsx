@@ -44,7 +44,7 @@ function Profile({ coach }) {
   return (
     <>
       {/* 1. Name and portrait */}
-      <section className="shell relative pb-16 pt-24 md:pb-24 md:pt-28" aria-labelledby="coach-title">
+      <section className="shell relative min-h-[max(100svh,560px)] pb-16 pt-24 md:pb-24 md:pt-28" aria-labelledby="coach-title">
         <TLink to="/coaches" className="t-label inline-flex items-center gap-2 text-stone transition-colors hover:text-ivory">
           <ArrowLeft size={13} aria-hidden="true" /> {p.back}
         </TLink>
@@ -119,18 +119,18 @@ function Profile({ coach }) {
           <div className="grid grid-cols-12 gap-3 md:gap-5">
             <Reveal className="col-span-7 md:col-span-5">
               <div className="relative aspect-[3/4] overflow-hidden rounded-[2px] bg-graphite">
-                <Img image={coach.images[0]} alt="" width={900} sizes="(min-width: 768px) 40vw, 58vw" className="absolute inset-0 h-full w-full object-cover object-[50%_20%]" />
+                <Img parallax={5} image={coach.images[0]} alt="" width={900} sizes="(min-width: 768px) 40vw, 58vw" className="absolute inset-0 h-full w-full object-cover object-[50%_20%]" />
               </div>
             </Reveal>
             <Reveal delay={0.08} className="col-span-5 mt-24 md:col-span-4 md:mt-40">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-graphite">
-                <Img image={coach.images[2]} alt="" width={700} sizes="(min-width: 768px) 32vw, 40vw" className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" />
+                <Img parallax={9} image={coach.images[2]} alt="" width={700} sizes="(min-width: 768px) 32vw, 40vw" className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" />
               </div>
               <p className="t-label mt-3 text-stone">{p.gallery}</p>
             </Reveal>
             <Reveal delay={0.14} className="col-span-8 col-start-3 -mt-10 md:col-span-3 md:col-start-auto md:mt-10">
               <div className="relative aspect-[3/4] overflow-hidden rounded-[2px] bg-graphite">
-                <Img image={coach.images[3] ?? coach.images[1]} alt="" width={600} sizes="(min-width: 768px) 24vw, 64vw" className="absolute inset-0 h-full w-full object-cover object-[50%_15%]" />
+                <Img parallax={7} image={coach.images[3] ?? coach.images[1]} alt="" width={600} sizes="(min-width: 768px) 24vw, 64vw" className="absolute inset-0 h-full w-full object-cover object-[50%_15%]" />
               </div>
             </Reveal>
           </div>

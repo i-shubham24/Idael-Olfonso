@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { ArrowRight } from '@phosphor-icons/react'
 import { useArea, useContent } from '../../lib/i18n'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
@@ -63,9 +63,9 @@ export default function Success() {
     <section className="min-h-svh bg-sand pb-16 pt-24 md:pt-28" aria-labelledby="done-title">
       <div className="shell grid gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-6">
-          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="t-label inline-flex items-center gap-2.5">
+          <m.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="t-label inline-flex items-center gap-2.5">
             <span className="h-2 w-2 bg-gold" aria-hidden="true" /> {d.kicker}
-          </motion.p>
+          </m.p>
           <h1 id="done-title" className="t-display mt-6 text-[clamp(3.2rem,7vw,6.6rem)]">
             {d.title(order?.name)}
           </h1>
@@ -88,7 +88,7 @@ export default function Success() {
           <h2 className="t-label mt-14 text-stone">{d.next}</h2>
           <ol className="mt-5 grid gap-0">
             {steps.map((s, i) => (
-              <motion.li
+              <m.li
                 key={s.title}
                 initial={reduced ? false : { opacity: 0, x: -14 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -100,7 +100,7 @@ export default function Success() {
                   <span className="t-h3 block text-[1.35rem]">{s.title}</span>
                   <span className="mt-1 block text-sm text-stone">{s.text}</span>
                 </span>
-              </motion.li>
+              </m.li>
             ))}
           </ol>
 
@@ -120,7 +120,7 @@ export default function Success() {
             {/* The slot the receipt comes out of. */}
             <div className="relative z-10 mx-auto h-4 w-[calc(100%+1.5rem)] -translate-x-3 rounded-[2px] bg-[#0a0a0b] shadow-[0_8px_16px_-6px_rgb(0_0_0/0.5)]" aria-hidden="true" />
             <div className="-mt-2 overflow-hidden px-1 pb-6">
-              <motion.div initial={reduced ? false : { y: '-100%' }} animate={{ y: 0 }} transition={{ duration: 2.2, ease: [0.45, 0, 0.2, 1], delay: 0.2 }}>
+              <m.div initial={reduced ? false : { y: '-100%' }} animate={{ y: 0 }} transition={{ duration: 2.2, ease: [0.45, 0, 0.2, 1], delay: 0.2 }}>
                 <Receipt
                   totals={totals}
                   number={order.number}
@@ -129,7 +129,7 @@ export default function Success() {
                 >
                   {order.demo && <p className="rounded-[2px] bg-sand p-2.5 text-center text-[0.75rem] text-[#0a0a0b]/60">{d.demo}</p>}
                 </Receipt>
-              </motion.div>
+              </m.div>
             </div>
             <p className="text-center text-sm text-stone">
               <TLink to="/shipping" className="underline-offset-4 hover:underline">

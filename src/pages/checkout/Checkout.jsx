@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { CaretDown, Check, Lock, Package, Storefront, Truck } from '@phosphor-icons/react'
 import { useArea, useContent } from '../../lib/i18n'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
@@ -129,7 +129,7 @@ export default function Checkout() {
         {/* Rail: one continuous track that fills as the steps are done, labels underneath. */}
         <div aria-label={c.title}>
           <div className="relative h-[3px] overflow-hidden rounded-[2px] bg-ivory/10">
-            <motion.div className="absolute inset-y-0 left-0 bg-gold" initial={false} animate={{ width: `${((step + 1.5) / 4) * 100}%` }} transition={{ duration: 0.8, ease }} />
+            <m.div className="absolute inset-y-0 left-0 bg-gold" initial={false} animate={{ width: `${((step + 1.5) / 4) * 100}%` }} transition={{ duration: 0.8, ease }} />
           </div>
           <ol className="mt-3 grid grid-cols-4">
             {c.rail.map((label, i) => {
@@ -169,9 +169,9 @@ export default function Checkout() {
           </button>
           <AnimatePresence initial={false}>
             {showReceipt && (
-              <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.6, ease }} className="overflow-hidden">
+              <m.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.6, ease }} className="overflow-hidden">
                 <Receipt totals={totals} method={methodName} stamp={false} className="pt-2" />
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -225,7 +225,7 @@ export default function Checkout() {
                 <Field id="last" label={c.delivery.last} autoComplete="family-name" value={form.last} onChange={set('last')} error={errors.last} />
                 <AnimatePresence initial={false}>
                   {needsAddress && (
-                    <motion.div
+                    <m.div
                       key="address"
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
@@ -256,7 +256,7 @@ export default function Checkout() {
                         </div>
                         <Field id="city" label={c.delivery.city} autoComplete="address-level2" value={form.city} onChange={set('city')} error={errors.city} />
                       </div>
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
               </div>
@@ -365,9 +365,9 @@ function Step({ n, step, title, summary, onEdit, children }) {
       </div>
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.6, ease }} className="overflow-hidden">
+          <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.6, ease }} className="overflow-hidden">
             <div className="px-5 pb-6 md:px-7 md:pb-8">{children}</div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>

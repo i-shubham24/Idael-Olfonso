@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { imgSrc, imgSrcSet } from '../lib/img'
+import { useParallax } from '../lib/parallax'
 
 /**
  * Photo with responsive sources. It stays invisible until the file has
@@ -19,11 +20,14 @@ export default function Img({
   priority = eager,
   // Off for photos whose visibility a parent controls (crossfades), so the two never fight.
   fade = true,
+  // Drift inside the frame while scrolling: true for the usual 6%, or a number. The frame must clip (overflow-hidden).
+  parallax,
   ...rest
 }) {
   const ref = useRef(null)
   const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  useParallax(ref, parallax === true ? 6 : parallax || 0)
 
   // A cached file can finish before React attaches the handler.
   useEffect(() => {

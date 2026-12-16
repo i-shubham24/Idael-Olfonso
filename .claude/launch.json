@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"],
       "port": 5173
+    },
+    {
+      "name": "okyfit-prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "preview", "--outDir", "C:/Users/Hp/AppData/Local/Temp/claude/s/576159635120/scratchpad/dist", "--port", "4173", "--strictPort"],
+      "port": 4173
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMediaQuery, useReducedMotion } from '../lib/media'
-import { videoSrc } from '../lib/img'
+import { posterSrc, videoSrc } from '../lib/img'
 
 /**
  * Muted, looping background video that only plays while it is on screen
@@ -50,7 +50,7 @@ export default function Video({
     <video
       ref={ref}
       src={videoSrc(video, q)}
-      poster={poster}
+      poster={posterSrc(poster, small ? 640 : 1280)}
       muted
       loop={loop}
       playsInline

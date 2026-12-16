@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { Handbag, Heart, User } from '@phosphor-icons/react'
 import { TLink } from '../lib/transition'
 import { LANGS, useContent, useLocale } from '../lib/i18n'
@@ -47,7 +47,7 @@ export function LanguageSwitch({ className = '', id = 'nav', compact = false, sh
             }`}
           >
             {on && (
-              <motion.span
+              <m.span
                 layoutId={`lang-${id}`}
                 className="absolute inset-0 rounded-[2px] bg-ivory/10"
                 transition={{ type: 'spring', stiffness: 420, damping: 34 }}
@@ -196,7 +196,7 @@ export default function Nav() {
                 <Handbag size={21} aria-hidden="true" />
                 <AnimatePresence>
                   {totals.count > 0 && (
-                    <motion.span
+                    <m.span
                       key={totals.count}
                       initial={{ scale: 0.4, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
@@ -205,7 +205,7 @@ export default function Nav() {
                       className="bg-gold tabular absolute right-0.5 top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-[2px] px-1 text-[0.62rem] leading-none"
                     >
                       {totals.count}
-                    </motion.span>
+                    </m.span>
                   )}
                 </AnimatePresence>
               </button>

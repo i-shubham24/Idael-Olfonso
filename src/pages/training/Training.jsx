@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight } from '@phosphor-icons/react'
 import { programs, trialDays } from '../../content/catalog/training'
 import { useArea, useContent, useL } from '../../lib/i18n'
@@ -67,12 +70,30 @@ function Plans() {
   film or photo and the words, the sides swapping row by row and the
   text set lower than the picture, like a magazine spread.
 */
+/*
+  The five workouts as a scroll scene. On a desktop the picture frame holds
+  still on the left while the five workouts pass on the right; the one in
+  the middle of the screen is lit, and the frame changes to its picture with
+  a running count. Phones show each workout with its own picture.
+*/
 function Programs() {
   const t = useArea('training')
   const L = useL()
   const pr = t.programs
+  const root = useRef(null)
+  const [active, setActive] = useState(0)
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray('.wk-block').forEach((el, i) => {
+        ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => self.isActive && setActive(i) })
+      })
+    }, root)
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <section id="programs" className="scroll-mt-24 bg-sand py-16 md:py-24" aria-labelledby="programs-title">
+    <section ref={root} id="programs" className="scroll-mt-24 bg-sand py-16 md:py-24" aria-labelledby="programs-title">
       <div className="shell">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
@@ -83,40 +104,60 @@ function Programs() {
           <p className="t-lead text-ivory/75 lg:col-span-4 lg:col-start-9">{pr.lead}</p>
         </div>
 
-        <ol className="mt-20 grid gap-24 md:mt-16 md:gap-32">
-          {programs.map((program, i) => {
-            const flip = i % 2 === 1
-            return (
-              <li key={program.slug}>
-                <TLink to={`/training/${program.slug}`} className="group grid gap-8 lg:grid-cols-12 lg:gap-10">
-                  <Reveal className={`relative lg:col-span-7 ${flip ? 'lg:order-2 lg:col-start-6' : ''}`}>
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] bg-sand-2">
-                      <ProgramMedia
-                        program={program}
-                        sizes="(min-width: 1024px) 58vw, 100vw"
-                        className="transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
-                      />
-                    </div>
-                  </Reveal>
-                  <div className={`flex flex-col lg:col-span-4 lg:pt-24 ${flip ? 'lg:order-1 lg:col-start-1' : 'lg:col-start-9'}`}>
-                    <span className="t-display tabular text-[clamp(5rem,9vw,8.5rem)] leading-[0.8] text-ivory/12" aria-hidden="true">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <p className="t-label mt-6 text-stone">
-                      {program.family} · {program.minutes} min · {pr.level[program.level]}
-                    </p>
-                    <h3 className="t-h2 mt-3 text-[clamp(2.4rem,4vw,3.6rem)]">{program.name}</h3>
-                    <p className="mt-4 max-w-[38ch] text-ivory/75">{L(program.summary)}</p>
-                    <span className="t-label mt-7 inline-flex items-center gap-3">
-                      <span className="border-b border-current pb-1">{pr.more}</span>
-                      <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1.5" aria-hidden="true" />
-                    </span>
+        <div className="mt-12 grid gap-16 md:mt-16 lg:grid-cols-12 lg:gap-12">
+          {/* The frame that holds still (desktop). */}
+          <div className="hidden lg:col-span-6 lg:block">
+            <div className="sticky top-[max(6rem,calc(50svh-18rem))]">
+              <TLink to={`/training/${programs[active].slug}`} className="group relative block aspect-[4/5] max-h-[min(36rem,calc(100svh-8rem))] w-full overflow-hidden rounded-[2px] bg-sand-2" tabIndex={-1} aria-hidden="true">
+                {programs.map((program, i) => (
+                  <div
+                    key={program.slug}
+                    className={`absolute inset-0 transition-[opacity,transform] duration-[1200ms] ease-[var(--ease-out-expo)] ${active === i ? 'scale-100 opacity-100' : 'scale-[1.06] opacity-0'}`}
+                  >
+                    <ProgramMedia program={program} sizes="45vw" />
                   </div>
+                ))}
+                <div className="absolute inset-x-0 bottom-0 flex items-center gap-4 bg-[linear-gradient(to_top,rgb(10_10_11/0.7),transparent)] p-5 pt-16 text-white">
+                  <span className="t-label tabular">
+                    {String(active + 1).padStart(2, '0')} / {String(programs.length).padStart(2, '0')}
+                  </span>
+                  <span className="relative h-[3px] flex-1 overflow-hidden rounded-[2px] bg-white/25">
+                    <span className="absolute inset-y-0 left-0 bg-[#baff00] transition-[width] duration-700 ease-[var(--ease-out-expo)]" style={{ width: `${((active + 1) / programs.length) * 100}%` }} />
+                  </span>
+                </div>
+              </TLink>
+            </div>
+          </div>
+
+          {/* The five workouts, one per screen height on a desktop. */}
+          <ol className="grid gap-16 lg:col-span-5 lg:col-start-8 lg:gap-0">
+            {programs.map((program, i) => (
+              <li
+                key={program.slug}
+                className={`wk-block flex flex-col justify-center transition-opacity duration-700 lg:min-h-[64svh] ${active === i ? 'lg:opacity-100' : 'lg:opacity-25'}`}
+              >
+                <TLink to={`/training/${program.slug}`} className="group block">
+                  <div className="relative mb-7 aspect-[4/3] overflow-hidden rounded-[2px] bg-sand-2 lg:hidden">
+                    <ProgramMedia program={program} sizes="100vw" />
+                  </div>
+                  <span className="flex items-center gap-3">
+                    <span className={`h-2.5 w-2.5 transition-colors duration-500 ${active === i ? 'bg-[#baff00]' : 'bg-ivory/20'}`} aria-hidden="true" />
+                    <span className="t-display tabular text-[clamp(3.6rem,6vw,5.5rem)] leading-[0.8]">{String(i + 1).padStart(2, '0')}</span>
+                  </span>
+                  <p className="t-label mt-6 text-stone">
+                    {program.family} · {program.minutes} min · {pr.level[program.level]}
+                  </p>
+                  <h3 className="t-h2 mt-3 text-[clamp(2.4rem,4vw,3.6rem)]">{program.name}</h3>
+                  <p className="mt-4 max-w-[38ch] text-ivory/75">{L(program.summary)}</p>
+                  <span className="t-label mt-7 inline-flex items-center gap-3">
+                    <span className="border-b border-current pb-1">{pr.more}</span>
+                    <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1.5" aria-hidden="true" />
+                  </span>
                 </TLink>
               </li>
-            )
-          })}
-        </ol>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   )

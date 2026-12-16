@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { ArrowRight, Lock, X } from '@phosphor-icons/react'
 import { useArea, useContent } from '../../lib/i18n'
 import { useLenis } from '../../lib/scroll'
@@ -85,7 +85,7 @@ function Tray({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-[65]" role="dialog" aria-modal="true" aria-labelledby="bag-title" data-lenis-prevent>
-      <motion.button
+      <m.button
         type="button"
         aria-label={s.continue}
         tabIndex={-1}
@@ -95,7 +95,7 @@ function Tray({ onClose }) {
         exit={{ opacity: 0, transition: { duration: 0.4, delay: 0.15 } }}
         onClick={onClose}
       />
-      <motion.div
+      <m.div
         {...panelMotion}
         className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[2px] bg-onyx text-ivory shadow-[0_-30px_80px_-30px_rgb(0_0_0/0.4)] lg:bottom-auto lg:top-0 lg:max-h-[min(92dvh,760px)] lg:rounded-none"
       >
@@ -132,7 +132,7 @@ function Tray({ onClose }) {
                 <ul ref={railRef} className="rail hidden snap-x gap-5 overflow-x-auto pb-2 lg:flex">
                   <AnimatePresence initial={false}>
                     {totals.lines.map((line) => (
-                      <motion.li
+                      <m.li
                         key={line.id}
                         data-line={line.id}
                         layout
@@ -142,7 +142,7 @@ function Tray({ onClose }) {
                         transition={{ duration: 0.7, ease }}
                       >
                         <BagLine line={line} layout="card" onNavigate={onClose} />
-                      </motion.li>
+                      </m.li>
                     ))}
                   </AnimatePresence>
                 </ul>
@@ -211,7 +211,7 @@ function Tray({ onClose }) {
             </div>
           )}
         </div>
-      </motion.div>
+      </m.div>
     </div>
   )
 }

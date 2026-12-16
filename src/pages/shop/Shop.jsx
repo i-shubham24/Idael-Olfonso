@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import { motion, AnimatePresence, LayoutGroup } from 'motion/react'
+import { m, AnimatePresence, LayoutGroup } from 'motion/react'
 import { ArrowRight, CaretDown, Check } from '@phosphor-icons/react'
 import { categories, colours, products, isBuyable } from '../../content/catalog/products'
 import { useArea, useContent, useL } from '../../lib/i18n'
@@ -92,7 +92,7 @@ export default function Shop() {
                 >
                   <span className="t-h2 text-[clamp(2rem,4.2vw,3.6rem)]">{tab.name}</span>
                   <sup className="t-label tabular ml-1.5 align-super">{String(counts[tab.id]).padStart(2, '0')}</sup>
-                  {on && <motion.span layoutId="shop-tab" className="absolute inset-x-0 -bottom-px h-[3px] bg-gold" transition={{ duration: 0.6, ease }} />}
+                  {on && <m.span layoutId="shop-tab" className="absolute inset-x-0 -bottom-px h-[3px] bg-gold" transition={{ duration: 0.6, ease }} />}
                 </button>
               )
             })}
@@ -159,7 +159,7 @@ export default function Shop() {
         {list.length === 0 ? (
           <p className="t-lead py-24 text-center text-stone">{s.empty}</p>
         ) : (
-          <motion.ul layout className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5 lg:grid-cols-4 lg:gap-y-14">
+          <m.ul layout className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5 lg:grid-cols-4 lg:gap-y-14">
             <AnimatePresence mode="popLayout" initial={false}>
               {feature && first && (
                 <Item key={first.slug} className="col-span-2 lg:row-span-2">
@@ -172,7 +172,7 @@ export default function Shop() {
                 </Item>
               ))}
             </AnimatePresence>
-          </motion.ul>
+          </m.ul>
         )}
       </section>
 
@@ -184,7 +184,7 @@ export default function Shop() {
 
 function Item({ children, className = '' }) {
   return (
-    <motion.li
+    <m.li
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -193,7 +193,7 @@ function Item({ children, className = '' }) {
       className={className}
     >
       {children}
-    </motion.li>
+    </m.li>
   )
 }
 
@@ -249,7 +249,7 @@ function Collection() {
 function Promise() {
   const s = useArea('shop')
   return (
-    <section className="shell pb-16 md:pb-24" aria-label={s.title}>
+    <section className="shell pb-16 pt-10 md:pb-24 md:pt-14" aria-label={s.title}>
       <ol className="grid border-t border-ivory/10 sm:grid-cols-2 lg:grid-cols-4">
         {s.promise.map((p, i) => (
           <li key={p.title} className="border-b border-ivory/10 py-7 sm:pr-8 lg:border-b-0 lg:border-r lg:pl-8 lg:first:pl-0 lg:last:border-r-0">

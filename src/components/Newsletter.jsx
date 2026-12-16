@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { Check, X } from '@phosphor-icons/react'
 import { useContent } from '../lib/i18n'
 import { useLenis } from '../lib/scroll'
@@ -162,7 +162,7 @@ export default function Newsletter() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className="fixed inset-0 z-[80] flex items-center justify-center p-4 md:p-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -177,7 +177,7 @@ export default function Newsletter() {
             aria-label={n.close}
             tabIndex={-1}
           />
-          <motion.div
+          <m.div
             role="dialog"
             aria-modal="true"
             aria-labelledby="news-title"
@@ -208,7 +208,7 @@ export default function Newsletter() {
 
               <AnimatePresence mode="wait" initial={false}>
                 {status === 'done' ? (
-                  <motion.div key="done" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }}>
+                  <m.div key="done" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }}>
                     <span className="mx-auto mt-10 flex h-14 w-14 items-center justify-center rounded-full bg-gold text-ink">
                       <Check size={22} weight="bold" aria-hidden="true" />
                     </span>
@@ -218,9 +218,9 @@ export default function Newsletter() {
                     <p className="mx-auto mt-4 max-w-[34ch] text-ivory/70" aria-live="polite">
                       {n.doneText}
                     </p>
-                  </motion.div>
+                  </m.div>
                 ) : (
-                  <motion.form key="form" noValidate onSubmit={submit} exit={{ opacity: 0, y: -12, transition: { duration: 0.3 } }}>
+                  <m.form key="form" noValidate onSubmit={submit} exit={{ opacity: 0, y: -12, transition: { duration: 0.3 } }}>
                     {/* Bot honeypot */}
                     <div className="sr-only" aria-hidden="true" style={{ display: 'none' }}>
                       <label htmlFor="hp_news">Leave blank</label>
@@ -277,12 +277,12 @@ export default function Newsletter() {
                         {n.privacyLink}
                       </TLink>
                     </p>
-                  </motion.form>
+                  </m.form>
                 )}
               </AnimatePresence>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

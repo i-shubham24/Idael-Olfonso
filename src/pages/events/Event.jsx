@@ -58,12 +58,12 @@ function EventPage({ event }) {
 
   return (
     <>
-      <section className="on-dark relative flex min-h-[80svh] flex-col justify-end overflow-hidden bg-[#0a0a0b] text-white" aria-labelledby="event-title">
+      <section className="on-dark relative flex min-h-[max(100svh,560px)] flex-col justify-end overflow-hidden bg-[#0a0a0b] text-white" aria-labelledby="event-title">
         <div className="absolute inset-0">
           <Img image={event.image} alt="" eager width={1920} sizes="100vw" className="h-full w-full object-cover" style={{ objectPosition: event.focus }} />
           <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(10_10_11/0.95),rgb(10_10_11/0.5)_55%,rgb(10_10_11/0.35))]" />
         </div>
-        <div className="shell relative pb-12 pt-40 md:pb-16">
+        <div className="shell relative pb-10 pt-28 md:pb-14">
           <TLink to="/events" className="t-label group mb-10 inline-flex items-center gap-2.5 text-white/70 transition-colors hover:text-white">
             <ArrowLeft size={13} className="transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true" />
             {d.back}
@@ -72,7 +72,7 @@ function EventPage({ event }) {
             <span className="text-[#baff00]">{e.type[event.type]}</span>
             <span>{L(event.place)}</span>
           </p>
-          <Title as="h1" id="event-title" className="t-display max-w-[16ch] text-[clamp(3.2rem,8vw,8.5rem)] text-white">
+          <Title as="h1" id="event-title" className="t-display max-w-[16ch] text-[clamp(3.2rem,min(8vw,14svh),8.5rem)] text-white">
             {name}
           </Title>
           <p translate="no" className="t-lead mt-6 text-white/85">

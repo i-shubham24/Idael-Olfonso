@@ -152,7 +152,7 @@ export default function Coaches() {
             </TLink>
             <Reveal className="relative -mt-28 ml-auto w-[44%] md:-mt-44">
               <div className="relative aspect-[3/4] overflow-hidden rounded-[2px] bg-sand-2 outline outline-8 outline-sand">
-                <Img image={founder.images[1]} alt="" width={700} sizes="(min-width: 1024px) 20vw, 40vw" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
+                <Img parallax={9} image={founder.images[1]} alt="" width={700} sizes="(min-width: 1024px) 20vw, 40vw" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
               </div>
             </Reveal>
           </div>

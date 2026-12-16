@@ -35,16 +35,6 @@ export default {
       text: (n) => `Sessions, Kurse und Events, wie sie auf Instagram laufen. ${n} Menschen schauen zu.`,
       labels: { hiit: 'HIIT', group: 'Gruppenkurs', footwork: 'Latin Footwork', strength: 'Kraft', knees: 'Kondition', night: 'Dance Night', rhythm: 'Rhythmus', offduty: 'Nach dem Training' },
     },
-    how: {
-      title: 'So startest du',
-      items: [
-        { title: 'Plan wählen', text: 'Ignite, Elevate oder Peak, je nachdem, wie viel du willst.' },
-        { title: '7 Tage gratis', text: 'Du zahlst erst nach der Testwoche und kannst jederzeit kündigen.' },
-        { title: 'Zu Hause trainieren', text: 'Die Videos laufen auf Handy, Laptop und TV.' },
-        { title: 'Live dabei sein', text: 'Mit Elevate und Peak alle zwei Wochen live mit dem Team.' },
-        { title: 'Das Team treffen', text: 'An Events in Zürich und Adliswil, für alle offen.' },
-      ],
-    },
     parts: {
       title: 'Eine Community,|fünf Wege dabei zu sein.',
       lead: 'OKYFIT ist mehr als ein Trainingsplan. Such dir aus, wo du einsteigst.',
@@ -119,16 +109,6 @@ export default {
       title: 'How we train',
       text: (n) => `Sessions, classes and events, as they appear on Instagram. ${n} people are watching.`,
       labels: { hiit: 'HIIT', group: 'Group class', footwork: 'Latin footwork', strength: 'Strength', knees: 'Conditioning', night: 'Dance night', rhythm: 'Rhythm', offduty: 'After training' },
-    },
-    how: {
-      title: 'How to start',
-      items: [
-        { title: 'Pick a plan', text: 'Ignite, Elevate or Peak, depending on how much you want.' },
-        { title: '7 days free', text: 'You pay after the trial week and can cancel any time.' },
-        { title: 'Train at home', text: 'The videos play on your phone, laptop and TV.' },
-        { title: 'Join live', text: 'With Elevate and Peak, live with the team every two weeks.' },
-        { title: 'Meet the team', text: 'At events in Zürich and Adliswil, open to everyone.' },
-      ],
     },
     parts: {
       title: 'One community,|five ways to be part of it.',

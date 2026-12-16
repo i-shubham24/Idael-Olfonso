@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useParams } from 'react-router'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { ArrowCounterClockwise, Check, Plus, Ruler, Storefront, Truck, X } from '@phosphor-icons/react'
 import { categories, colours, productBySlug, isBuyable } from '../../content/catalog/products'
 import { useArea, useContent, useL } from '../../lib/i18n'
@@ -186,7 +186,7 @@ function ProductView({ product }) {
                 {buyable ? (
                   <Button size="xl" full onClick={onAdd} aria-live="polite">
                     <AnimatePresence mode="wait" initial={false}>
-                      <motion.span
+                      <m.span
                         key={added ? 'added' : 'add'}
                         initial={{ y: 12, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
@@ -203,7 +203,7 @@ function ProductView({ product }) {
                             {p.add} · <Price value={product.price} />
                           </>
                         )}
-                      </motion.span>
+                      </m.span>
                     </AnimatePresence>
                   </Button>
                 ) : (
@@ -287,7 +287,7 @@ function ProductView({ product }) {
       {/* Phones: slim bag bar once the main button is out of view. */}
       <AnimatePresence>
         {buyable && stickyBar && (
-          <motion.div
+          <m.div
             initial={{ y: '110%' }}
             animate={{ y: 0 }}
             exit={{ y: '110%' }}
@@ -303,7 +303,7 @@ function ProductView({ product }) {
               </div>
               <Button onClick={onAdd}>{size ? p.add : p.selectSize}</Button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -378,7 +378,7 @@ function Fold({ title, open = false, children }) {
       </button>
       <AnimatePresence initial={false}>
         {on && (
-          <motion.div
+          <m.div
             id={id}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
@@ -387,7 +387,7 @@ function Fold({ title, open = false, children }) {
             className="overflow-hidden"
           >
             <div className="pb-5 text-sm leading-relaxed text-ivory/75">{children}</div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -470,8 +470,8 @@ function SizeGuide({ onClose }) {
   // Rendered into <body>: inside <main> it would sit under the header and the header would catch the clicks.
   return createPortal(
     <div className="fixed inset-0 z-[66]" role="dialog" aria-modal="true" aria-labelledby="guide-title" data-lenis-prevent>
-      <motion.button type="button" tabIndex={-1} aria-label={g.title} onClick={onClose} className="absolute inset-0 h-full w-full cursor-default bg-[#0a0a0b]/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-      <motion.div
+      <m.button type="button" tabIndex={-1} aria-label={g.title} onClick={onClose} className="absolute inset-0 h-full w-full cursor-default bg-[#0a0a0b]/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+      <m.div
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
@@ -510,7 +510,7 @@ function SizeGuide({ onClose }) {
           </tbody>
         </table>
         <p className="mt-6 text-xs text-stone">{g.note}</p>
-      </motion.div>
+      </m.div>
     </div>,
     document.body,
   )

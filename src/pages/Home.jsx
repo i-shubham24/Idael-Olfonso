@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, ArrowUpRight, Check, InstagramLogo } from '@phosphor-icons/react'
+import { ArrowRight, ArrowUpRight, Check } from '@phosphor-icons/react'
 import { useArea, useContent, useL, useLocale } from '../lib/i18n'
 import { prefersReducedMotion, useReducedMotion } from '../lib/media'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -31,9 +31,10 @@ import ProductCard from '../components/shop/ProductCard'
   4. The founder: portrait uncovers from the bottom
   5. Numbers that count up, the heading holding still
   6. The five parts of OKYFIT, panels that open wide
-  7. Events, 8. the Instagram drift, 9. the shop
-  10. How to start, the steps light up as you scroll
-  11. The plans, right above the footer
+  7. Events
+  8. The shop
+  9. The plans, right above the footer
+  The Instagram drift lives on /team, how it works on /training.
 */
 export default function Home() {
   useDocumentTitle()
@@ -63,9 +64,7 @@ export default function Home() {
       <Numbers />
       <Parts />
       <Events />
-      <Gallery />
       <ShopBlock />
-      <How />
       <Plans />
     </>
   )
@@ -172,7 +171,7 @@ function Statement() {
   }, [s.b])
 
   return (
-    <section ref={root} className="relative rounded-t-[14px] bg-onyx pb-16 pt-20 shadow-[0_-40px_80px_rgb(0_0_0/0.35)] md:pb-24 md:pt-28" aria-labelledby="st-title">
+    <section ref={root} className="relative rounded-t-[14px] bg-onyx pb-20 pt-20 shadow-[0_-40px_80px_rgb(0_0_0/0.35)] md:pb-28 md:pt-28" aria-labelledby="st-title">
       <div className="shell text-center">
         <h2 id="st-title" className="st-lead t-display text-[clamp(2.2rem,min(5.2vw,4.6rem),4.6rem)] leading-[1.04]">
           <span className="block">{s.a}</span>
@@ -339,9 +338,9 @@ function Founder() {
   }, [])
 
   return (
-    <section ref={root} className="relative overflow-hidden py-16 md:py-24 lg:py-0" aria-labelledby="home-coach">
+    <section ref={root} className="relative overflow-hidden py-20 md:py-28" aria-labelledby="home-coach">
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-0">
-        <div className="shell lg:max-w-none lg:py-16 lg:pr-16 xl:pl-[max(3rem,calc((100vw-1440px)/2+3rem))]">
+        <div className="shell lg:max-w-none lg:pr-16 xl:pl-[max(3rem,calc((100vw-1440px)/2+3rem))]">
           <p className="t-label flex items-center gap-2.5 text-stone">
             <span className="h-2 w-2 bg-[#baff00]" aria-hidden="true" /> {c.kicker}
           </p>
@@ -368,7 +367,7 @@ function Founder() {
           </Reveal>
         </div>
         <div className="relative px-4 md:px-8 lg:px-0">
-          <div className="fd-frame relative aspect-[4/5] overflow-hidden rounded-[2px] bg-sand-2 lg:aspect-auto lg:h-[min(92svh,900px)] lg:rounded-none">
+          <div className="fd-frame relative aspect-[4/5] overflow-hidden rounded-[2px] bg-sand-2 lg:aspect-auto lg:h-[min(80svh,820px)] lg:rounded-r-none">
             <Img image={coach.portrait} alt={coach.name} width={1200} sizes="(min-width: 1024px) 50vw, 92vw" className="fd-img absolute inset-0 h-full w-full object-cover object-[50%_15%]" />
             <span className="absolute bottom-4 left-4 rounded-[2px] bg-[#baff00] px-3 py-2 font-serif text-[1.1rem] italic text-[#0a0a0b] md:bottom-6 md:left-6">{L(coach.role)}</span>
           </div>
@@ -378,121 +377,46 @@ function Founder() {
   )
 }
 
-/* Real numbers, very large. The heading holds still while they count up. */
+/*
+  Real numbers as four tiles in a row: light, volt, light, dark. On a desktop
+  they rise at different speeds while the page scrolls, so the row settles
+  from a staircase into a line. Phones show a plain two by two grid.
+*/
 function Numbers() {
   const n = useArea('home').numbers
-  return (
-    <section className="shell py-16 md:py-24" aria-labelledby="numbers-title">
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-28">
-            <Title id="numbers-title" className="t-display text-[clamp(2.6rem,4.6vw,4.6rem)]">
-              {n.title}
-            </Title>
-          </div>
-        </div>
-        <ul className="grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:col-span-7 lg:col-start-6 lg:gap-y-16">
-          {n.facts.map((f, i) => (
-            <Reveal as="li" key={f.label} delay={(i % 2) * 0.1} className="border-t border-ivory/10 pt-6">
-              <Counter value={f.value} className="t-display block text-[clamp(4.2rem,7.4vw,7.4rem)] leading-none" />
-              <p className="mt-4 max-w-[28ch] text-stone">{f.label}</p>
-            </Reveal>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-/*
-  Photographs drifting slowly from right to left, in different sizes and at
-  different heights, each with a small caption. Pauses while you point at it.
-  The row is drawn twice so the loop never shows a seam.
-*/
-const WALL = [
-  { image: '/media/ig/idael-hiit.jpg', tag: 'hiit' },
-  { image: '/media/okyfit/idael-dance-class.jpg', tag: 'group', wide: true },
-  { image: '/media/ig/idael-solo-dance.jpg', tag: 'footwork' },
-  { image: '/media/okyfit/idael-gym-portrait.jpg', tag: 'strength', wide: true },
-  { image: '/media/ig/idael-high-knees.jpg', tag: 'knees' },
-  { image: '/media/ig/idael-dance-night.jpg', tag: 'night' },
-  { image: '/media/ig/idael-dance.jpg', tag: 'rhythm' },
-  { image: '/media/ig/idael-portrait.jpg', tag: 'offduty' },
-]
-const SHAPES = {
-  tall: ['w-[56vw] sm:w-[32vw] lg:w-[19vw] aspect-[3/4]', ''],
-  small: ['w-[48vw] sm:w-[26vw] lg:w-[16vw] aspect-[4/5]', 'mt-6 md:mt-10'],
-  wide: ['w-[70vw] sm:w-[42vw] lg:w-[27vw] aspect-[4/3]', 'mt-14 md:mt-20'],
-}
-
-function Gallery() {
-  const g = useArea('home').gallery
-  const { contact } = useContent()
-  const tiles = [...WALL, ...WALL]
-  return (
-    <section className="overflow-hidden pb-16 md:pb-24" aria-labelledby="gallery-title">
-      <div className="shell flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <Title id="gallery-title" className="t-display text-[clamp(2.6rem,5vw,4.8rem)]">
-            {g.title}
-          </Title>
-          <p className="mt-4 max-w-[44ch] text-stone">{g.text(contact.followers)}</p>
-        </div>
-        <Button href={contact.instagram} target="_blank" variant="ink" size="md">
-          <InstagramLogo size={16} aria-hidden="true" /> {contact.instagramHandle}
-        </Button>
-      </div>
-      <div className="marquee mt-12 md:mt-16" aria-label={g.title}>
-        <ul className="marquee-track flex w-max items-start">
-          {tiles.map((tile, i) => {
-            const n = i % WALL.length
-            const [size, offset] = tile.wide ? SHAPES.wide : n % 3 === 1 ? SHAPES.small : SHAPES.tall
-            const copy = i >= WALL.length
-            return (
-              <li key={i} className={`shrink-0 pr-4 md:pr-6 ${offset}`} aria-hidden={copy || undefined}>
-                <a href={contact.instagram} target="_blank" rel="noreferrer" tabIndex={copy ? -1 : undefined} className="group block" aria-label={`${g.labels[tile.tag]}, ${contact.instagramHandle}`}>
-                  <div className={`relative overflow-hidden rounded-[2px] bg-sand-2 ${size}`}>
-                    <Img image={tile.image} alt="" width={900} sizes="(min-width: 1024px) 27vw, 70vw" className="absolute inset-0 h-full w-full object-cover object-[50%_18%] transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-[1.05]" />
-                  </div>
-                  <p className="t-label mt-3 text-stone transition-colors duration-300 group-hover:text-ivory">{g.labels[tile.tag]}</p>
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-/* How to start: five steps that light up one after another as you scroll. */
-function How() {
-  const h = useArea('home').how
   const root = useRef(null)
+  const tone = ['bg-sand', 'bg-[#baff00] text-[#0a0a0b]', 'bg-sand', 'on-dark bg-[#0a0a0b] text-white']
+
   useLayoutEffect(() => {
-    if (prefersReducedMotion()) return
-    const ctx = gsap.context(() => {
-      gsap.fromTo('.how-step', { opacity: 0.2 }, { opacity: 1, ease: 'none', stagger: 0.3, scrollTrigger: { trigger: '.how-steps', start: 'top 80%', end: 'bottom 55%', scrub: true } })
-    }, root)
-    return () => ctx.revert()
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.utils.toArray('.nm-tile', root.current).forEach((el, i) => {
+        gsap.fromTo(
+          el,
+          { y: i * 70 },
+          { y: 0, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'center 55%', scrub: true } },
+        )
+      })
+    })
+    return () => mm.revert()
   }, [])
+
   return (
-    <section ref={root} className="shell pb-10 pt-16 md:pb-12 md:pt-24" aria-labelledby="how-title">
-      <Title id="how-title" className="t-display text-[clamp(2.6rem,5vw,4.8rem)]">
-        {h.title}
+    <section ref={root} className="shell pb-20 pt-10 md:pb-28 md:pt-12" aria-labelledby="numbers-title">
+      <Title id="numbers-title" className="t-display max-w-[14ch] text-[clamp(2.6rem,5vw,4.8rem)]">
+        {n.title}
       </Title>
-      <ol className="how-steps mt-10 grid gap-x-8 gap-y-10 border-t border-ivory/10 pt-8 sm:grid-cols-2 md:mt-14 lg:grid-cols-5">
-        {h.items.map((step, i) => (
-          <li key={step.title} className="how-step">
-            <span className="flex items-center gap-3">
-              <span className="h-2 w-2 bg-[#baff00] ring-1 ring-[#0a0a0b]/10" aria-hidden="true" />
-              <span className="t-display tabular text-[clamp(2.8rem,4vw,3.8rem)] leading-none">{String(i + 1).padStart(2, '0')}</span>
-            </span>
-            <h3 className="t-h3 mt-4 text-[1.5rem]">{step.title}</h3>
-            <p className="mt-2 max-w-[28ch] text-[0.95rem] text-stone">{step.text}</p>
+      <ul className="mt-10 grid grid-cols-2 gap-2 md:mt-14 lg:grid-cols-4">
+        {n.facts.map((f, i) => (
+          <li key={f.label} className={`nm-tile flex min-h-[15rem] flex-col justify-between rounded-[2px] p-5 md:min-h-[22rem] md:p-7 ${tone[i % 4]}`}>
+            <span className="t-label tabular opacity-60">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <Counter value={f.value} className="t-display block text-[clamp(3.6rem,6.6vw,7rem)] leading-[0.9]" />
+              <p className="mt-4 max-w-[24ch] text-[0.95rem] leading-snug opacity-75">{f.label}</p>
+            </div>
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   )
 }
@@ -515,7 +439,7 @@ function Parts() {
   }
 
   return (
-    <section className="shell py-16 md:py-24" aria-labelledby="parts-title">
+    <section className="shell pb-16 pt-4 md:pb-24 md:pt-6" aria-labelledby="parts-title">
       <div className="grid gap-6 md:grid-cols-12 md:items-end">
         <div className="md:col-span-8">
           <Title id="parts-title" className="t-display text-[clamp(2.6rem,5.4vw,5.4rem)]">
@@ -525,7 +449,7 @@ function Parts() {
         <p className="max-w-[36ch] text-stone md:col-span-4">{p.lead}</p>
       </div>
 
-      <ul className="mt-12 hidden h-[clamp(420px,72svh,720px)] gap-2 lg:flex">
+      <ul className="mt-12 hidden h-[clamp(560px,calc(100svh-7rem),920px)] gap-2 lg:flex">
         {PILLARS.map((id, i) => {
           const on = active === i
           return (
@@ -570,7 +494,7 @@ function Parts() {
       <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:hidden">
         {PILLARS.map((id, i) => (
           <li key={id} className={i === 0 ? 'sm:col-span-2' : ''}>
-            <TLink to={`/${id}`} className="on-dark group relative block aspect-[4/3] overflow-hidden rounded-[2px] bg-[#0a0a0b] text-white">
+            <TLink to={`/${id}`} className="on-dark group relative block aspect-[4/5] overflow-hidden sm:aspect-[3/4] rounded-[2px] bg-[#0a0a0b] text-white">
               <Img image={images[id][0]} alt="" sizes="(min-width: 640px) 50vw, 100vw" className="absolute inset-0 h-full w-full object-cover opacity-75" style={{ objectPosition: images[id][1] }} />
               <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(10_10_11/0.9),transparent_65%)]" />
               <span className="t-label tabular absolute left-4 top-4 text-[#baff00]">{String(i + 1).padStart(2, '0')}</span>
@@ -591,12 +515,12 @@ function Events() {
   const list = upcomingEvents().slice(0, 3)
   if (!list.length) return null
   return (
-    <section className="shell pb-16 md:pb-24" aria-labelledby="home-events">
+    <section className="shell pb-20 pt-4 md:pb-28 md:pt-6" aria-labelledby="home-events">
       <div className="flex items-end justify-between gap-6 border-b border-ivory/10 pb-6">
         <Title id="home-events" className="t-display text-[clamp(2.6rem,5vw,4.8rem)]">
           {e.title}
         </Title>
-        <TLink to="/events" className="t-label mb-2 inline-flex items-center gap-2 underline-offset-4 hover:underline">
+        <TLink to="/events" className="t-label mb-2 inline-flex shrink-0 items-center gap-2 underline-offset-4 hover:underline">
           {e.all} <ArrowRight size={13} aria-hidden="true" />
         </TLink>
       </div>
@@ -616,12 +540,12 @@ function ShopBlock() {
   const s = useArea('home').shop
   const { media } = useContent()
   return (
-    <section className="bg-sand py-16 md:py-24" aria-labelledby="home-shop">
+    <section className="bg-sand py-20 md:py-28" aria-labelledby="home-shop">
       <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-24">
             <div className="relative aspect-[4/5] max-h-[80svh] overflow-hidden rounded-[2px]">
-              <Img image={media.setModel} alt="" grade={false} sizes="(min-width: 1024px) 40vw, 100vw" className="h-full w-full object-cover object-[50%_25%]" />
+              <Img parallax={5} image={media.setModel} alt="" grade={false} sizes="(min-width: 1024px) 40vw, 100vw" className="h-full w-full object-cover object-[50%_25%]" />
               <span className="t-label absolute bottom-4 left-4 rounded-[2px] bg-[#baff00] px-2.5 py-1.5 text-[#0a0a0b]">{s.kicker}</span>
             </div>
           </div>
@@ -654,7 +578,7 @@ function Plans() {
   const { t } = useContent()
   const L = useL()
   return (
-    <section id="plans" className="scroll-mt-20 pb-16 pt-4 md:pb-24 md:pt-6" aria-labelledby="home-plans">
+    <section id="plans" className="scroll-mt-20 py-20 md:py-28" aria-labelledby="home-plans">
       <div className="shell">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Title id="home-plans" className="t-display text-[clamp(2.6rem,5vw,4.8rem)]">

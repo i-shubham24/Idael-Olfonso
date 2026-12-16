@@ -1,4 +1,4 @@
-import { ArrowRight, InstagramLogo } from '@phosphor-icons/react'
+import { ArrowRight } from '@phosphor-icons/react'
 import { useArea, useContent } from '../lib/i18n'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { TLink } from '../lib/transition'
@@ -8,13 +8,14 @@ import Img from '../components/Img'
 import Title from '../components/Title'
 import Reveal from '../components/Reveal'
 import { EventLine, upcomingEvents } from '../components/events/shared'
+import InstaDrift from '../components/InstaDrift'
 
 /*
   /team: OKYFIT TEAM, the community online and in person.
   1. Hero (Stronger together)
   2. One statement next to a member's portrait
   3. The two halves of the community side by side, offset like a spread
-  4. Instagram, with a mosaic of real sessions (the one dark band, mid page)
+  4. Instagram, real sessions drifting past (the one dark band, mid page)
   5. The next events (from the events catalogue)
   6. How to join, three big numbered steps; light, so the dark footer
      photo never follows a dark section
@@ -50,7 +51,7 @@ export default function Team() {
         </div>
         <Reveal className="lg:col-span-4 lg:col-start-9">
           <div className="aspect-[4/5] max-h-[70svh] overflow-hidden rounded-[2px] bg-graphite">
-            <Img image={media.memberSmile} alt={tm.alts.smile} width={900} sizes="(min-width: 1024px) 30vw, 100vw" className="h-full w-full object-cover object-[50%_30%]" />
+            <Img parallax image={media.memberSmile} alt={tm.alts.smile} width={900} sizes="(min-width: 1024px) 30vw, 100vw" className="h-full w-full object-cover object-[50%_30%]" />
           </div>
         </Reveal>
       </section>
@@ -63,49 +64,9 @@ export default function Team() {
         </div>
       </section>
 
-      {/* 4. Instagram, dark, in the middle of the page */}
-      <section className="on-dark overflow-hidden bg-[#0a0a0b] text-white" aria-labelledby="team-insta">
-        <div className="shell grid gap-12 py-16 md:py-24 lg:grid-cols-12 lg:items-center lg:gap-10">
-          <div className="lg:col-span-5">
-            <Title id="team-insta" className="t-display text-[clamp(2.8rem,5vw,5rem)] text-white">
-              {tm.insta.title}
-            </Title>
-            <p className="t-lead mt-6 max-w-[40ch] text-white/80">{tm.insta.text(contact.followers)}</p>
-            <div className="mt-10 flex flex-wrap items-center gap-5">
-              <Button href={contact.instagram} target="_blank" size="lg">
-                <InstagramLogo size={16} aria-hidden="true" /> {tm.insta.cta}
-              </Button>
-              <span className="t-label text-white/60">{contact.instagramHandle}</span>
-            </div>
-          </div>
-          <div className="grid grid-cols-6 grid-rows-[repeat(6,minmax(0,1fr))] gap-2 lg:col-span-7 lg:h-[min(560px,80svh)]" aria-hidden="true">
-            {[
-              [media.igGroupDance, 'col-span-3 row-span-4', '50% 30%'],
-              [media.igDuo, 'col-span-3 row-span-3', '50% 30%'],
-              [media.classStretch, 'col-span-3 row-span-3', '50% 45%'],
-              [media.classDance, 'col-span-3 row-span-2', '50% 25%'],
-            ].map(([image, span, focus]) => (
-              <a
-                key={image}
-                href={contact.instagram}
-                target="_blank"
-                rel="noreferrer"
-                tabIndex={-1}
-                className={`group relative min-h-[140px] overflow-hidden rounded-[2px] bg-white/5 ${span}`}
-              >
-                <Img
-                  image={image}
-                  alt=""
-                  width={700}
-                  sizes="(min-width: 1024px) 28vw, 50vw"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.05]"
-                  style={{ objectPosition: focus }}
-                />
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 4. Instagram: real sessions drifting slowly past (the one dark band, mid page) */}
+      <InstaDrift id="team-insta" dark title={tm.insta.title} text={tm.insta.text(contact.followers)} cta={tm.insta.cta} />
+
       {/* 5. Next events */}
       {next.length > 0 && (
         <section className="shell grid gap-10 py-16 md:py-24 lg:grid-cols-12" aria-labelledby="team-next">
@@ -128,7 +89,8 @@ export default function Team() {
       )}
 
       {/* 6. How to join, last: it hands over to the trial button in the footer */}
-      <section className="shell border-t border-ivory/10 pb-16 pt-14 md:pb-24 md:pt-20" aria-labelledby="team-join">
+      <section className="shell pb-16 pt-4 md:pb-24 md:pt-6" aria-labelledby="team-join">
+        <div className="rounded-[2px] bg-[#baff00] p-7 text-[#0a0a0b] md:p-12 lg:p-16">
         <Title id="team-join" className="t-display text-[clamp(2.6rem,5vw,4.8rem)]">
           {tm.join.title}
         </Title>
@@ -136,13 +98,13 @@ export default function Team() {
           {tm.join.steps.map((step, i) => (
             <Reveal as="li" key={step.title} delay={i * 0.08} className="relative">
               <div className="flex items-end gap-4">
-                <span className="t-display tabular text-[clamp(5rem,9vw,8rem)] leading-[0.78] text-ivory/[0.12]">{i + 1}</span>
+                <span className="t-display tabular text-[clamp(5rem,9vw,8rem)] leading-[0.78] text-[#0a0a0b]/25">{i + 1}</span>
               </div>
               <h3 className="t-h3 mt-6 text-[1.9rem]">{step.title}</h3>
-              <p className="mt-3 max-w-[32ch] text-stone">{step.text}</p>
+              <p className="mt-3 max-w-[32ch] text-[#0a0a0b]/75">{step.text}</p>
               <TLink
                 to={joinLinks[i]}
-                className="t-label group mt-6 inline-flex items-center gap-2.5 border-b border-ivory/25 pb-1.5 transition-colors hover:border-ivory"
+                className="t-label group mt-6 inline-flex items-center gap-2.5 border-b border-[#0a0a0b]/40 pb-1.5 transition-colors hover:border-[#0a0a0b]"
               >
                 {step.cta}
                 <ArrowRight size={13} className="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
@@ -150,8 +112,8 @@ export default function Team() {
             </Reveal>
           ))}
         </ol>
+        </div>
       </section>
-
     </>
   )
 }
@@ -165,7 +127,7 @@ function Half({ data, image, alt, ratio, focus, index, className = '' }) {
       </div>
       <Reveal className="mt-8">
         <div className={`${ratio} overflow-hidden rounded-[2px] bg-sand-2`}>
-          <Img image={image} alt={alt} width={1200} sizes="(min-width: 1024px) 45vw, 100vw" className="h-full w-full object-cover" style={{ objectPosition: focus }} />
+          <Img parallax={index === "A" ? 5 : 8} image={image} alt={alt} width={1200} sizes="(min-width: 1024px) 45vw, 100vw" className="h-full w-full object-cover" style={{ objectPosition: focus }} />
         </div>
       </Reveal>
       <h3 className="t-h3 mt-10 text-[2rem]">{data.title}</h3>

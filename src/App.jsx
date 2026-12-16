@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { Outlet, createBrowserRouter, useLocation } from 'react-router'
+import { LazyMotion } from 'motion/react'
 import { ScrollProvider } from './lib/scroll'
 import { TransitionProvider } from './lib/transition'
 import { LocaleProvider } from './lib/i18n'
@@ -32,6 +33,9 @@ const Account = lazy(() => import('./pages/Account'))
 const Legal = lazy(() => import('./pages/Legal'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
+// The animation engine arrives just after the first paint instead of with it.
+const loadMotion = () => import('./lib/motionFeatures').then((r) => r.default)
+
 /*
   z-index scale (kept small on purpose):
   0 grain, 1 footer, 2 page content, 50 nav, 60 menu, 65 bag tray,
@@ -52,6 +56,7 @@ function RootLayout() {
   }, [])
 
   return (
+    <LazyMotion features={loadMotion} strict>
     <LocaleProvider>
       <StoreProvider>
         <ScrollProvider>
@@ -75,6 +80,7 @@ function RootLayout() {
         </ScrollProvider>
       </StoreProvider>
     </LocaleProvider>
+    </LazyMotion>
   )
 }
 

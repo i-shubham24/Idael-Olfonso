@@ -22,11 +22,14 @@ export function ScrollProvider({ children }) {
   useEffect(() => {
     if (reduced) return
     const instance = new Lenis({
-      // Fast, responsive, snappy glide: immediate wheel response, zero lag
-      lerp: 0.16,
+      // A soft glide that still answers the wheel at once. Touch keeps the
+      // phone's own scrolling, which always feels right under a finger.
+      lerp: 0.1,
       smoothWheel: true,
-      wheelMultiplier: 1.05,
-      touchMultiplier: 1.0,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1,
+      syncTouch: false,
+      autoResize: true,
     })
     instance.on('scroll', ScrollTrigger.update)
     const tick = (time) => instance.raf(time * 1000)

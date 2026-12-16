@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { CalendarPlus, CaretDown, CaretLeft, CaretRight, Check, WhatsappLogo } from '@phosphor-icons/react'
 import { addMinutes, formatDate, formatMonth, prettyTime, toMinutes } from '../../lib/time'
 import { buildIcs, downloadIcs } from '../../lib/ics'
@@ -330,7 +330,7 @@ function TimeSelect({ slots, slot, setSlot, duration }) {
 
         <AnimatePresence>
           {open && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: up ? 8 : -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: up ? 8 : -8, transition: { duration: 0.15 } }}
@@ -386,7 +386,7 @@ function TimeSelect({ slots, slot, setSlot, duration }) {
                 className="pointer-events-none absolute inset-x-2 bottom-2 h-10 bg-[linear-gradient(to_top,var(--color-graphite),transparent)]"
                 aria-hidden="true"
               />
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -661,13 +661,13 @@ function ConfirmDial() {
     reduced ? { initial: false } : { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration, ease, delay } }
   return (
     <svg viewBox="0 0 100 100" className="h-24 w-24 -rotate-90 md:h-28 md:w-28" aria-hidden="true">
-      <motion.circle cx="50" cy="50" r="46" fill="none" stroke="var(--color-gold)" strokeWidth="1.2" {...draw(0.1, 1.4)} />
+      <m.circle cx="50" cy="50" r="46" fill="none" stroke="var(--color-gold)" strokeWidth="1.2" {...draw(0.1, 1.4)} />
       {DIAL_TICKS.map((i) => {
         const a = (i / 24) * Math.PI * 2
         const major = i % 6 === 0
         const r1 = major ? 36 : 39
         return (
-          <motion.line
+          <m.line
             key={i}
             x1={50 + Math.cos(a) * r1}
             y1={50 + Math.sin(a) * r1}
@@ -683,7 +683,7 @@ function ConfirmDial() {
         )
       })}
       <g transform="rotate(90 50 50)">
-        <motion.path
+        <m.path
           d="M35 51 L46 61 L66 40"
           fill="none"
           stroke="var(--color-gold-2)"
@@ -920,7 +920,7 @@ export default function BookingFlow({ heading = 'h2', title, intro, initialType 
 
       <div ref={top} className="min-w-0 lg:col-span-7 lg:col-start-6">
         <AnimatePresence mode="wait" custom={dir} initial={false}>
-          <motion.div
+          <m.div
             key={done ? 'done' : step}
             custom={dir}
             variants={{
@@ -969,7 +969,7 @@ export default function BookingFlow({ heading = 'h2', title, intro, initialType 
                 submitting={submitting}
               />
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </div>

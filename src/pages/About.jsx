@@ -35,7 +35,7 @@ export default function About() {
   return (
     <>
       {/* 1. Headline and photo */}
-      <section className="shell pb-16 pt-24 md:pb-24 md:pt-28" aria-labelledby="about-title">
+      <section className="shell min-h-[max(100svh,560px)] pb-16 pt-24 md:pb-24 md:pt-28" aria-labelledby="about-title">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <p className="t-label text-stone">{a.kicker}</p>
@@ -50,7 +50,7 @@ export default function About() {
           </div>
           <figure className="lg:col-span-5 lg:pt-10">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-graphite">
-              <Img image={media.classDance} alt="" eager width={1100} sizes="(min-width: 1024px) 40vw, 92vw" className="absolute inset-0 h-full w-full object-cover object-[55%_30%]" />
+              <Img parallax image={media.classDance} alt="" eager width={1100} sizes="(min-width: 1024px) 40vw, 92vw" className="absolute inset-0 h-full w-full object-cover object-[55%_30%]" />
             </div>
           </figure>
         </div>
@@ -70,6 +70,7 @@ export default function About() {
               <Reveal className={`lg:col-span-5 ${i % 2 ? 'lg:order-2 lg:col-start-8' : ''}`}>
                 <div className={`relative overflow-hidden rounded-[2px] bg-graphite ${i === 1 ? 'aspect-[16/11]' : 'aspect-[4/5]'}`}>
                   <Img
+                    parallax={i % 2 ? 8 : 5}
                     image={chapterImages[i]}
                     alt=""
                     width={1000}
@@ -90,7 +91,7 @@ export default function About() {
       </section>
 
       {/* 3. The slogan, with photos set between the words */}
-      <section className="on-dark bg-[#0a0a0b] py-16 text-white md:py-24" aria-labelledby="slogan-title">
+      <section className="bg-[#baff00] py-16 text-[#0a0a0b] md:py-24" aria-labelledby="slogan-title">
         <div className="shell">
           <Reveal>
             <h2 id="slogan-title" className="t-display text-center text-[clamp(3.4rem,10vw,10.5rem)] leading-[0.95]">
@@ -101,7 +102,7 @@ export default function About() {
               <span className="inline-block">{sloganWords.slice(1).join(' ')}</span>
             </h2>
           </Reveal>
-          <p className="t-lead mx-auto mt-10 max-w-[40ch] text-center text-white/75">{a.sloganText}</p>
+          <p className="t-lead mx-auto mt-10 max-w-[40ch] text-center text-[#0a0a0b]/75">{a.sloganText}</p>
         </div>
       </section>
 

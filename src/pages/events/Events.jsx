@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react'
 import { useArea, useContent, useL } from '../../lib/i18n'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
@@ -114,7 +114,7 @@ export default function Events() {
               <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-graphite">
                 <AnimatePresence initial={false}>
                   {shown && (
-                    <motion.div
+                    <m.div
                       key={shown.slug}
                       className="absolute inset-0"
                       initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
@@ -123,7 +123,7 @@ export default function Events() {
                       transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
                     >
                       <Img image={shown.image} alt="" width={900} sizes="30vw" className="h-full w-full object-cover" style={{ objectPosition: shown.focus }} />
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
                 {shown && (
@@ -138,24 +138,20 @@ export default function Events() {
         </div>
       </section>
 
-      {/* Host an event with OKYFIT: a request, not a listing. */}
-      <section className="bg-sand" aria-labelledby="events-host">
-        <div className="grid lg:grid-cols-2">
-          <div className="relative min-h-[360px] overflow-hidden lg:min-h-[480px]">
-            <Img image={media.igGroupDance} alt="" width={1400} sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
-          </div>
-          <div className="shell flex flex-col justify-center py-14 lg:px-16 xl:px-24">
-            <Title id="events-host" className="t-display text-[clamp(2.8rem,5vw,5rem)]">
+      {/* Host an event with OKYFIT: a short green call to action, no photo (the footer opens with one). */}
+      <section className="shell pb-16 md:pb-24" aria-labelledby="events-host">
+        <div className="grid gap-8 rounded-[2px] bg-[#baff00] p-7 text-[#0a0a0b] md:p-12 lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-16 lg:py-14">
+          <div className="max-w-[32rem] lg:col-span-6">
+            <Title id="events-host" className="t-display text-[clamp(2.8rem,5.4vw,5.4rem)]">
               {e.host.title}
             </Title>
-            <p className="t-lead mt-6 max-w-[40ch] text-stone">{e.host.text}</p>
-            <TLink
-              to="/contact"
-              className="t-label group mt-10 inline-flex items-center gap-3 self-start border-b border-ivory/30 pb-2 transition-colors hover:border-ivory"
-            >
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <p className="max-w-[44ch] text-[1.05rem] leading-relaxed text-[#0a0a0b]/75">{e.host.text}</p>
+            <Button to="/contact" variant="ink" size="lg" className="group mt-7">
               {e.host.cta}
               <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
-            </TLink>
+            </Button>
           </div>
         </div>
       </section>

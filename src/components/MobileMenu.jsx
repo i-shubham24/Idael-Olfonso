@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { InstagramLogo, WhatsappLogo } from '@phosphor-icons/react'
 import { TLink } from '../lib/transition'
 import { useLenis } from '../lib/scroll'
@@ -49,7 +49,7 @@ export default function MobileMenu({ onClose }) {
   const shown = links.find((l) => l.to === hover)
 
   return (
-    <motion.div
+    <m.div
       id="mobile-menu"
       role="dialog"
       aria-modal="true"
@@ -64,7 +64,7 @@ export default function MobileMenu({ onClose }) {
       {/* The photo for the hovered word, very dark so the word stays the hero. */}
       <AnimatePresence>
         {fine && shown && (
-          <motion.div
+          <m.div
             key={shown.to}
             className="pointer-events-none fixed inset-0"
             initial={{ opacity: 0, scale: 1.04 }}
@@ -74,7 +74,7 @@ export default function MobileMenu({ onClose }) {
             aria-hidden="true"
           >
             <Img image={shown.image} alt="" eager className="h-full w-full object-cover object-[50%_20%]" />
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -87,13 +87,13 @@ export default function MobileMenu({ onClose }) {
         >
           {/* The menu lines fold into a cross as the curtain comes down. */}
           <span className="relative block h-6 w-6" aria-hidden="true">
-            <motion.span
+            <m.span
               className="absolute left-0 top-1/2 h-px w-full bg-current"
               initial={{ rotate: 0, y: -4 }}
               animate={{ rotate: 45, y: 0 }}
               transition={{ duration: 0.7, ease, delay: 0.35 }}
             />
-            <motion.span
+            <m.span
               className="absolute left-0 top-1/2 h-px w-full bg-current"
               initial={{ rotate: 0, y: 4 }}
               animate={{ rotate: -45, y: 0 }}
@@ -116,7 +116,7 @@ export default function MobileMenu({ onClose }) {
         <ul className="flex flex-col items-center gap-1 text-center" onPointerLeave={() => setHover(null)}>
           {links.map((l, i) => (
             <li key={l.to} className="overflow-hidden">
-              <motion.div
+              <m.div
                 initial={{ y: '110%', rotate: 2 }}
                 animate={{ y: 0, rotate: 0 }}
                 exit={{ y: '-60%', opacity: 0, transition: { duration: 0.4, ease: curtain } }}
@@ -138,13 +138,13 @@ export default function MobileMenu({ onClose }) {
                     {l.note}
                   </span>
                 </TLink>
-              </motion.div>
+              </m.div>
             </li>
           ))}
         </ul>
       </nav>
 
-      <motion.div
+      <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.9, delay: 0.75 }}
@@ -164,7 +164,7 @@ export default function MobileMenu({ onClose }) {
             <WhatsappLogo size={18} aria-hidden="true" /> WhatsApp
           </a>
         </div>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   )
 }

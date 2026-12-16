@@ -25,6 +25,12 @@ export function videoSrc(video, quality = '1080p') {
   return `https://video.wixstatic.com/video/${video}/${quality}/mp4/file.mp4`
 }
 
+// A local photo as a poster: the light WebP copy instead of the full JPEG.
+export function posterSrc(image, width = 1280) {
+  if (!image) return undefined
+  return hasLocalSizes(image) ? image.replace(/\.jpg$/, `-${width}.webp`) : imgSrc(image, { w: width })
+}
+
 export function imgSrcSet(image, widths = [480, 800, 1200, 1800], ratio) {
   if (!image) return undefined
   if (hasLocalSizes(image)) return LOCAL_WIDTHS.map((w) => `${image.replace(/\.jpg$/, `-${w}.webp`)} ${w}w`).join(', ')
