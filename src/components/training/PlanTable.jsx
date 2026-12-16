@@ -39,7 +39,7 @@ function BigPrice({ plan, p }) {
   featured plan (Elevate) set on a pale panel that runs the full height.
   Phones get the same content stacked plan by plan.
 */
-export default function PlanTable() {
+export default function PlanTable({ intro }) {
   const t = useArea('training')
   const p = t.plans
   const L = useL()
@@ -47,7 +47,6 @@ export default function PlanTable() {
   const extras = [
     { key: 'live', label: p.live, has: (plan) => plan.live },
     { key: 'coaching', label: p.coaching, has: (plan) => plan.coaching > 0 },
-    { key: 'blog', label: p.blog, has: () => true },
   ]
   const col = (plan) => (plan.featured ? 'bg-sand' : '')
 
@@ -58,17 +57,17 @@ export default function PlanTable() {
         <caption className="sr-only">{p.compare}</caption>
         <thead>
           <tr>
-            <td className="w-[28%]" />
+            <td className="w-[28%] pb-8 pr-10 align-bottom">{intro}</td>
             {plans.map((plan) => (
               <th key={plan.id} scope="col" className={`rounded-t-[2px] px-7 pb-8 pt-7 text-left align-top font-normal ${col(plan)}`}>
-                <p className="flex items-center justify-between">
+                <p className="flex h-7 items-center justify-between gap-3">
                   <span className="t-label">{plan.name}</span>
-                  {plan.featured && <span className="t-label rounded-[2px] bg-ivory px-2 py-1 text-onyx">{p.featured}</span>}
+                  {plan.featured && <span className="t-label rounded-[2px] bg-[#baff00] px-2 py-1 text-[#0a0a0b]">{p.featured}</span>}
                 </p>
                 <div className="mt-8">
                   <BigPrice plan={plan} p={p} />
                 </div>
-                <p className="mt-5 max-w-[26ch] text-[0.95rem] text-ivory/75">{L(plan.tagline)}</p>
+                <p className="mt-5 min-h-[4.5em] max-w-[26ch] text-[0.95rem] text-ivory/75">{L(plan.tagline)}</p>
               </th>
             ))}
           </tr>

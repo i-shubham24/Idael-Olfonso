@@ -805,7 +805,7 @@ export default function BookingFlow({ heading = 'h2', title, intro, initialType 
 
     // Client-side Token-Bucket Rate Limiter Check
     if (!bookingRateLimiter.isAllowed()) {
-      setNotice('Zu viele Anfragen. Bitte versuchen Sie es in einer Minute erneut.')
+      setNotice(b.busy)
       return
     }
 

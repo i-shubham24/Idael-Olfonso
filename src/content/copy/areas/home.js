@@ -17,7 +17,7 @@ export default {
       answer: 'Mit OKYFIT',
       items: [
         { problem: 'Für das Fitnessstudio fehlt dir die Zeit.', answer: 'Workouts von 30 bis 45 Minuten, zu Hause und dann, wann es dir passt.' },
-        { problem: 'Allein fehlt dir die Motivation.', answer: 'Alle zwei Wochen trainierst du live mit Idael und dem Team. Man merkt, wenn du fehlst.' },
+        { problem: 'Allein fehlt dir die Motivation.', answer: 'Mit Elevate und Peak trainierst du alle zwei Wochen live mit Idael und dem Team. Man merkt, wenn du fehlst.' },
         { problem: 'Im Gym kennt dich niemand.', answer: 'Eine Community, die online trainiert und sich an Events in Zürich und Adliswil trifft.' },
       ],
     },
@@ -25,7 +25,7 @@ export default {
       title: 'OKYFIT in Zahlen',
       facts: [
         { value: '186K', label: 'Menschen folgen Idael auf Instagram.' },
-        { value: '5', label: 'Workout Stile, von HIIT bis Latin Dance.' },
+        { value: '5', label: 'Workoutstile, von HIIT bis Latin Dance.' },
         { value: '45', label: 'Minuten dauert das längste Workout.' },
         { value: '7', label: 'Tage gratis testen, bei jedem Plan.' },
       ],
@@ -44,7 +44,7 @@ export default {
         training: 'Drei Pläne, fünf Workouts, live alle zwei Wochen mit Elevate und Peak.',
         events: 'Challenges, Meetups und Abende, an denen alle zusammenkommen.',
         shop: 'Sportbekleidung, getragen und getestet vom Team.',
-        coaches: 'Idael und neue Coaches, die zuerst mit uns trainieren.',
+        coaches: 'Heute Idael, bald neue Coaches, die zuerst mit uns trainieren.',
       },
     },
     plans: {
@@ -56,7 +56,7 @@ export default {
     programs: {
       title: 'Fünf Workouts,|30 bis 45 Minuten.',
       lead: 'Von HIIT bis Latin Dance. Jedes Workout hat ein Video, das du so oft machst, wie du willst.',
-      all: 'Alle Programme',
+      all: 'Alle Workouts',
     },
     events: {
       title: 'Als Nächstes',
@@ -92,7 +92,7 @@ export default {
       answer: 'With OKYFIT',
       items: [
         { problem: 'You never find time for the gym.', answer: 'Workouts of 30 to 45 minutes, at home, whenever it suits you.' },
-        { problem: 'On your own, the motivation fades.', answer: 'Every two weeks you train live with Idael and the team. People notice when you are missing.' },
+        { problem: 'On your own, the motivation fades.', answer: 'With Elevate and Peak you train live with Idael and the team every two weeks. People notice when you are missing.' },
         { problem: 'At the gym nobody knows your name.', answer: 'A community that trains online and meets at events in Zürich and Adliswil.' },
       ],
     },
@@ -119,7 +119,7 @@ export default {
         training: 'Three plans, five workouts, live every two weeks with Elevate and Peak.',
         events: 'Challenges, meetups and evenings where everyone comes together.',
         shop: 'Sportswear, worn and tested by the team.',
-        coaches: 'Idael and new coaches who train with us first.',
+        coaches: 'Idael today, soon new coaches who train with us first.',
       },
     },
     plans: {
@@ -131,7 +131,7 @@ export default {
     programs: {
       title: 'Five workouts,|30 to 45 minutes.',
       lead: 'From HIIT to Latin Dance. Every workout is a video you can repeat as often as you like.',
-      all: 'All programmes',
+      all: 'All workouts',
     },
     events: {
       title: 'Coming up',

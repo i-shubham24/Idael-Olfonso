@@ -38,13 +38,13 @@ const en = {
     login: 'Login',
     account: 'Account',
     cta: 'Start free trial',
-    announce: ['Free shipping in Switzerland from CHF 100', '30 days to return', 'Pay with TWINT'],
+    announce: ['Free shipping in CH and LI from CHF 100', '30 days to return', 'Pay with TWINT'],
     pillars: {
       team: 'Community online and in person',
-      training: 'Plans and programmes',
+      training: 'Plans and workouts',
       events: 'Challenges, meetups, events',
       shop: 'Sportswear and gear',
-      coaches: 'Idael and new coaches',
+      coaches: 'Idael, with new coaches to come',
     },
   },
 
@@ -101,6 +101,7 @@ const en = {
   },
 
   booking: {
+    busy: 'Too many requests. Please try again in a minute.',
     steps: ['Your goal', 'Date and time', 'Your details'],
     goalTitle: 'What is your goal?',
     goalHint: 'Pick the closest one. You can tell us more on the call.',

@@ -26,7 +26,7 @@ export default {
       cta: 'Set ansehen',
     },
     promise: [
-      { title: 'Gratisversand', text: 'In der Schweiz ab CHF 100' },
+      { title: 'Gratisversand', text: 'In der Schweiz und in Liechtenstein ab CHF 100' },
       { title: '30 Tage Rückgabe', text: 'Ungetragen, mit Etikett' },
       { title: 'TWINT und Karte', text: 'Sicher über Stripe' },
       { title: 'Vom Team getestet', text: 'Getragen in jedem Training' },
@@ -138,7 +138,7 @@ export default {
       cta: 'See the set',
     },
     promise: [
-      { title: 'Free shipping', text: 'In Switzerland from CHF 100' },
+      { title: 'Free shipping', text: 'In Switzerland and Liechtenstein from CHF 100' },
       { title: '30 days to return', text: 'Unworn, with tags' },
       { title: 'TWINT and card', text: 'Secure through Stripe' },
       { title: 'Tested by the team', text: 'Worn in every session' },

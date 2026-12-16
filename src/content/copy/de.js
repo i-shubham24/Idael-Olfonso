@@ -39,13 +39,13 @@ const de = {
     login: 'Login',
     account: 'Konto',
     cta: 'Gratis testen',
-    announce: ['Gratisversand in der Schweiz ab CHF 100', '30 Tage Rückgabe', 'Bezahlen mit TWINT'],
+    announce: ['Gratisversand in CH und FL ab CHF 100', '30 Tage Rückgabe', 'Bezahlen mit TWINT'],
     pillars: {
       team: 'Community online und vor Ort',
-      training: 'Pläne und Programme',
+      training: 'Pläne und Workouts',
       events: 'Challenges, Meetups, Events',
       shop: 'Sportbekleidung und Ausrüstung',
-      coaches: 'Idael und neue Coaches',
+      coaches: 'Idael, bald mit neuen Coaches',
     },
   },
 
@@ -102,6 +102,7 @@ const de = {
   },
 
   booking: {
+    busy: 'Zu viele Anfragen. Bitte versuch es in einer Minute nochmals.',
     steps: ['Dein Ziel', 'Datum und Zeit', 'Deine Angaben'],
     goalTitle: 'Was ist dein Ziel?',
     goalHint: 'Wähl das Nächstliegende. Mehr erzählst du uns im Gespräch.',

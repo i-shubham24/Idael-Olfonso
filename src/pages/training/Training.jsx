@@ -47,20 +47,25 @@ function Plans() {
   const p = useArea('training').plans
   return (
     <section id="plans" className="shell scroll-mt-24 py-16 md:py-24" aria-labelledby="plans-title">
-      <div className="mb-14 grid gap-6 md:mb-20 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-6">
-          <Title id="plans-title" className="t-display text-[clamp(3.2rem,7vw,6.5rem)]">
-            {p.title}
-          </Title>
-        </div>
-        <div className="lg:col-span-4 lg:col-start-9">
-          <p className="t-lead text-ivory/75">{p.lead}</p>
-        </div>
+      {/* Phones and tablets: title above the plan cards. From lg it sits in the table's empty first column. */}
+      <div className="mb-10 md:mb-14 lg:hidden">
+        <Title className="t-display text-[clamp(3rem,8vw,5rem)]">{p.title}</Title>
+        <p className="t-lead mt-5 max-w-[32ch] text-ivory/75">{p.lead}</p>
+        <p className="mt-3 text-sm text-stone">{p.trial(trialDays)}</p>
       </div>
       <Reveal>
-        <PlanTable />
+        <PlanTable
+          intro={
+            <>
+              <Title id="plans-title" className="t-display text-[clamp(3rem,4.4vw,4.6rem)]">
+                {p.title}
+              </Title>
+              <p className="t-lead mt-6 max-w-[22ch] text-ivory/75">{p.lead}</p>
+              <p className="mt-4 max-w-[30ch] text-sm text-stone">{p.trial(trialDays)}</p>
+            </>
+          }
+        />
       </Reveal>
-      <p className="mt-8 text-sm text-stone lg:pl-[28%]">{p.trial(trialDays)}</p>
     </section>
   )
 }

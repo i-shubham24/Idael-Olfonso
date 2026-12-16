@@ -4,9 +4,9 @@ export default {
     title: 'Training',
     hero: {
       title: 'Trainiere|mit dem Team',
-      lead: 'Fünf Workouts auf Abruf, jede Woche neue Videos und alle zwei Wochen live mit dem Team. Starte mit 7 Tagen gratis.',
+      lead: 'Fünf Workouts auf Abruf, in Elevate und Peak alle zwei Wochen live mit dem Team. Starte mit 7 Tagen gratis.',
       cta: 'Gratis testen',
-      programs: 'Programme ansehen',
+      programs: 'Workouts ansehen',
     },
     plans: {
       title: 'Wähl deinen Plan.',
@@ -21,14 +21,13 @@ export default {
       extras: 'Dazu',
       live: 'Livetraining alle zwei Wochen, 45 Min',
       coaching: 'Persönliches Livecoaching, 1 pro Monat',
-      blog: 'Zugang zum Blog',
       programCount: (n) => `${n} ${n === 1 ? 'Workout' : 'Workouts'}`,
       compare: 'Pläne im Vergleich',
     },
     programs: {
       title: 'Fünf Workouts, 30 bis 45 Min.',
       lead: 'Von intensiv bis ruhig, von Kraft bis Rhythmus. Jedes Workout ist auf deinem Bildschirm, wann es dir passt.',
-      more: 'Zum Programm',
+      more: 'Zum Workout',
       level: { 1: 'Alle Levels', 2: 'Mit etwas Erfahrung' },
     },
     how: {
@@ -36,9 +35,9 @@ export default {
       steps: [
         { title: 'Plan wählen', text: 'Ignite, Elevate oder Peak. Du kannst später wechseln.' },
         { title: '7 Tage gratis', text: 'Probier alles aus. Erst danach wird monatlich abgerechnet.' },
-        { title: 'Jede Woche neue Videos', text: 'Neue Workouts auf Abruf, 30 bis 45 Minuten lang.' },
-        { title: 'Alle zwei Wochen live', text: 'Trainiere live mit dem Team und stell deine Fragen direkt.' },
-        { title: 'Ein Plan vom Coach', text: 'Ein Kalender nach deinem Ziel, damit du immer weisst, was als Nächstes kommt.' },
+        { title: 'Workouts auf Abruf', text: 'Fünf Workouts von 30 bis 45 Minuten, wann und wo es dir passt.' },
+        { title: 'Alle zwei Wochen live', text: 'In Elevate und Peak trainierst du live mit dem Team und stellst deine Fragen direkt.' },
+        { title: 'Persönliches Coaching', text: 'In Peak einmal im Monat live mit Idael, abgestimmt auf dein Ziel.' },
         { title: 'Schritt für Schritt', text: 'Die Workouts werden anspruchsvoller, wenn du stärker wirst.' },
       ],
       founder:
@@ -57,7 +56,7 @@ export default {
       ],
     },
     program: {
-      back: 'Alle Programme',
+      back: 'Alle Workouts',
       minutes: 'Minuten',
       level: 'Level',
       family: 'Reihe',
@@ -68,8 +67,15 @@ export default {
       includedIn: 'Enthalten in',
       start: 'Gratis testen',
       plansCta: 'Alle Pläne vergleichen',
-      others: 'Weitere Programme',
+      others: 'Weitere Workouts',
       min: 'Min',
+      about: 'Das Workout',
+      timeline: 'Ablauf',
+      main: 'Hauptteil',
+      popular: 'Empfohlen',
+      trial: (d) => `${d} Tage gratis, danach`,
+      levels: 'von 2',
+      to: 'bis',
     },
     details: {
       'hiit-full-body': {
@@ -98,7 +104,7 @@ export default {
       },
       'latin-dance': {
         blocks: ['Aufwärmen', 'Choreografie', 'Straffen', 'Runterfahren'],
-        text: 'Lateinamerikanische Musik, Choreografie und Übungen zum Straffen in einer Einheit. Du tanzt 45 Minuten, kommst ins Schwitzen und trainierst nebenbei deine Koordination. Tanzerfahrung brauchst du keine.',
+        text: 'Lateinamerikanische Musik, Choreografie und Übungen zum Straffen in einer Einheit. 45 Minuten Tanz und Training, du kommst ins Schwitzen und trainierst nebenbei deine Koordination. Tanzerfahrung brauchst du keine.',
         suits: ['du Training mit Spass verbinden willst', 'du deine Koordination verbessern möchtest', 'Musik dich bewegt'],
         need: 'Etwas Platz und gute Laune.',
       },
@@ -108,9 +114,9 @@ export default {
     title: 'Training',
     hero: {
       title: 'Train with|the team',
-      lead: 'Five workout styles, new videos every week and live with the team every two weeks. Start with 7 days free.',
+      lead: 'Five workouts on demand, and with Elevate and Peak live with the team every two weeks. Start with 7 days free.',
       cta: 'Start free trial',
-      programs: 'See the programmes',
+      programs: 'See the workouts',
     },
     plans: {
       title: 'Choose your plan.',
@@ -125,14 +131,13 @@ export default {
       extras: 'Plus',
       live: 'Live training every two weeks, 45 min',
       coaching: 'Personal live coaching, 1 a month',
-      blog: 'Access to the blog',
       programCount: (n) => `${n} ${n === 1 ? 'workout' : 'workouts'}`,
       compare: 'Plans compared',
     },
     programs: {
       title: 'Five workouts, 30 to 45 min.',
       lead: 'From intense to calm, from strength to rhythm. Every workout is on your screen, whenever it suits you.',
-      more: 'See the programme',
+      more: 'See the workout',
       level: { 1: 'All levels', 2: 'Some experience' },
     },
     how: {
@@ -140,9 +145,9 @@ export default {
       steps: [
         { title: 'Choose a plan', text: 'Ignite, Elevate or Peak. You can switch later.' },
         { title: '7 days free', text: 'Try everything. Monthly billing only starts after that.' },
-        { title: 'New videos every week', text: 'New workouts on demand, 30 to 45 minutes long.' },
-        { title: 'Live every two weeks', text: 'Train live with the team and ask your questions directly.' },
-        { title: 'A plan from your coach', text: 'A calendar built on your goal, so you always know what comes next.' },
+        { title: 'Workouts on demand', text: 'Five workouts of 30 to 45 minutes, whenever and wherever suits you.' },
+        { title: 'Live every two weeks', text: 'With Elevate and Peak you train live with the team and ask your questions directly.' },
+        { title: 'Personal coaching', text: 'With Peak, once a month live with Idael, tuned to your goal.' },
         { title: 'Step by step', text: 'The workouts get harder as you get stronger.' },
       ],
       founder:
@@ -161,7 +166,7 @@ export default {
       ],
     },
     program: {
-      back: 'All programmes',
+      back: 'All workouts',
       minutes: 'Minutes',
       level: 'Level',
       family: 'Series',
@@ -172,8 +177,15 @@ export default {
       includedIn: 'Included in',
       start: 'Start free trial',
       plansCta: 'Compare all plans',
-      others: 'More programmes',
+      others: 'More workouts',
       min: 'min',
+      about: 'The workout',
+      timeline: 'Timeline',
+      main: 'Main block',
+      popular: 'Recommended',
+      trial: (d) => `${d} days free, then`,
+      levels: 'of 2',
+      to: 'to',
     },
     details: {
       'hiit-full-body': {
@@ -202,7 +214,7 @@ export default {
       },
       'latin-dance': {
         blocks: ['Warm up', 'Choreography', 'Toning', 'Cool down'],
-        text: 'Latin music, choreography and toning exercises in one session. You dance for 45 minutes, work up a sweat and train your coordination along the way. No dance experience needed.',
+        text: 'Latin music, choreography and toning exercises in one session. 45 minutes of dance and toning: you work up a sweat and train your coordination along the way. No dance experience needed.',
         suits: ['you want training to be fun', 'you want better coordination', 'music moves you'],
         need: 'A little space and a good mood.',
       },

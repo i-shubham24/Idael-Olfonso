@@ -50,7 +50,7 @@ export const events = [
     },
     agenda: {
       de: ['Aufwärmen', '60 Minuten Latin Dance Workout', 'Dehnen', 'Musik und Drinks'],
-      en: ['Warm up', '60 minutes Latin Dance Workout', 'Cool down', 'Music and drinks'],
+      en: ['Warm up', '60 minutes Latin Dance Workout', 'Stretch', 'Music and drinks'],
     },
   },
   {

@@ -22,7 +22,7 @@ export default {
       },
       {
         title: 'Heute ist es ein Team',
-        text: 'Aus den Workouts wurde eine Community. Wer mittrainiert, trifft sich an Events, trägt die gleichen Kleider und lernt neue Coaches kennen.',
+        text: 'Aus den Workouts wurde eine Community. Wer mittrainiert, trifft sich an Events, trägt die gleichen Kleider und trainiert zusammen weiter.',
       },
     ],
     slogan: 'Stronger together',
@@ -70,7 +70,7 @@ export default {
       },
       {
         title: 'Today it is a team',
-        text: 'The workouts grew into a community. People who train along meet at events, wear the same kit and get to know new coaches.',
+        text: 'The workouts grew into a community. People who train along meet at events, wear the same kit and keep training together.',
       },
     ],
     slogan: 'Stronger together',
