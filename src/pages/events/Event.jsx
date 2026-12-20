@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { ArrowLeft, CalendarPlus, MapPin } from '@phosphor-icons/react'
+import { ArrowLeft, MapPin } from '@phosphor-icons/react'
+import CalendarLink from '../../components/CalendarLink'
 import { eventBySlug } from '../../content/catalog/community'
 import { useArea, useL } from '../../lib/i18n'
 import { useStore } from '../../lib/store'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
-import { buildIcs, downloadIcs } from '../../lib/ics'
 import { TLink } from '../../lib/transition'
 import Button from '../../components/Button'
 import Img from '../../components/Img'
@@ -41,19 +41,13 @@ function EventPage({ event }) {
   const days = spanDays(event)
   const others = upcomingEvents().filter((ev) => ev.slug !== event.slug)
 
-  const addToCalendar = () => {
-    const start = eventDate(event.start)
-    const end = eventDate(event.end)
-    downloadIcs(
-      `okyfit-${event.slug}.ics`,
-      buildIcs({
-        title: `OKYFIT · ${name}`,
-        start,
-        minutes: Math.max(30, Math.round((end - start) / 60000)),
-        location: L(event.place),
-        description: L(event.summary),
-      }),
-    )
+  const start = eventDate(event.start)
+  const entry = {
+    title: `OKYFIT · ${name}`,
+    start,
+    minutes: Math.max(30, Math.round((eventDate(event.end) - start) / 60000)),
+    location: L(event.place),
+    description: L(event.summary),
   }
 
   return (
@@ -113,7 +107,7 @@ function EventPage({ event }) {
 
         <div className="order-first lg:order-none lg:col-span-5 lg:col-start-8">
           <div className="lg:sticky lg:top-28">
-            <Ticket event={event} onCalendar={addToCalendar} />
+            <Ticket event={event} entry={entry} />
           </div>
         </div>
       </section>
@@ -147,7 +141,7 @@ function EventPage({ event }) {
   The ticket: facts on top, a torn line with two square notches, then the
   action. Paid: quantity and "add to bag". Free: the sign up form.
 */
-function Ticket({ event, onCalendar }) {
+function Ticket({ event, entry }) {
   const e = useArea('events')
   const d = e.detail
   const L = useL()
@@ -215,13 +209,9 @@ function Ticket({ event, onCalendar }) {
           <Rsvp event={event} />
         )}
 
-        <button
-          type="button"
-          onClick={onCalendar}
-          className="t-label mt-6 inline-flex items-center gap-2 text-stone underline-offset-4 transition-colors hover:text-ivory hover:underline"
-        >
-          <CalendarPlus size={15} aria-hidden="true" /> {d.calendar}
-        </button>
+        <CalendarLink entry={entry} className="mt-6 text-stone hover:text-ivory">
+          {d.calendar}
+        </CalendarLink>
       </div>
     </div>
   )

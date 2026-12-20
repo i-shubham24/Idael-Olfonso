@@ -20,6 +20,9 @@ import { products, colours, isBuyable } from '../src/content/catalog/products.js
 import { plans, programs, trialDays } from '../src/content/catalog/training.js'
 import { events, coaches } from '../src/content/catalog/community.js'
 import trainingCopy from '../src/content/copy/areas/training.js'
+import liveCopy from '../src/content/copy/areas/live.js'
+import { liveSessions } from '../src/content/catalog/live.js'
+import { DEFAULT_LANG, HREFLANG, LANGS, OG_LOCALE, prefixRoute } from '../src/lib/langs.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const ROOT_DIR = path.resolve(path.dirname(__filename), '..')
@@ -44,6 +47,8 @@ const abs = (p) => (p.startsWith('http') ? p : `${BASE_URL}${p}`)
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const de = (v) => (v && typeof v === 'object' ? v.de : v)
 const en = (v) => (v && typeof v === 'object' ? v.en : v)
+/** A catalogue value in one language, like pick() in src/lib/i18n.jsx. */
+const inLangOf = (lang) => (v) => (v && typeof v === 'object' && !Array.isArray(v) ? (v[lang] ?? v.en ?? v.de) : v)
 const DEFAULT_IMAGE = '/media/okyfit/class-dance.jpg'
 
 const ORG = {
@@ -90,9 +95,8 @@ const SHIPPING = {
   },
 }
 
-/* German lives at /, English at /en. Both get their own address, so search engines index both. */
-const LANGS = ['de', 'en']
-const prefix = (lang, route) => (lang === 'en' ? (route === '/' ? '/en' : `/en${route}`) : route)
+/* Spanish lives at /, German at /de, English at /en (src/lib/langs.js). Each gets its own address, so search engines index all three. */
+const prefix = (lang, route) => prefixRoute(route, lang)
 
 function crumbs(list, lang) {
   return {
@@ -107,7 +111,53 @@ function page(route, { title, description, image = DEFAULT_IMAGE, trail = [], sc
 
 /* Fixed words of the prerendered pages, per language. */
 const W = {
+  es: {
+    liveTitle: 'OKYFIT Live | Entrenos en directo por Webex',
+    liveDesc: 'Todas las fechas en las que Idael Alfonso entrena en directo por Webex, en hora suiza. Incluido en Elevate y Peak.',
+    homeDesc: 'OKYFIT es la comunidad fitness de Idael Alfonso: entrenamiento online, workouts en directo, eventos en Zúrich y ropa deportiva. Pruébalo gratis 7 días.',
+    pillars: {
+      team: 'Entrena online y en persona, con gente que te impulsa.',
+      training: 'Tres planes, cinco estilos de workout, en directo cada dos semanas.',
+      events: 'Retos, quedadas y noches en las que todo el equipo se junta.',
+      shop: 'Ropa deportiva, usada y probada por el equipo.',
+      coaches: 'Coaches elegidos a mano, con el fundador Idael Alfonso al frente.',
+    },
+    teamTitle: 'OKYFIT Team | Entrena online y en persona',
+    teamDesc: 'La comunidad OKYFIT: entrena online, únete a las sesiones en directo y suda en equipo en Adliswil y Zúrich.',
+    trial: `Pruébalo gratis ${trialDays} días`,
+    trainingTitle: `OKYFIT Training | Planes y workouts, ${trialDays} días gratis`,
+    trainingDesc: `Ignite, Elevate y Peak: workouts de HIIT a Latin Dance, sesiones en directo cada dos semanas. ${trialDays} días gratis, cancelas cuando quieras.`,
+    perMonth: 'al mes',
+    min: 'min',
+    minutes: 'minutos',
+    questions: 'Preguntas',
+    eventsTitle: 'OKYFIT Events | Retos, quedadas y noches',
+    eventsDesc: 'Retos, workouts al aire libre y noches de Latin Dance con la comunidad OKYFIT en Adliswil y Zúrich.',
+    shopTitle: 'OKYFIT Shop | Ropa deportiva y accesorios',
+    shopDesc: 'Leggings, sujetadores deportivos, tops y ropa de equipo de OKYFIT. Envío a toda Suiza, gratis desde CHF 100, 30 días para devolver.',
+    coachesTitle: 'OKYFIT Coaches | Red de coaches',
+    coachesDesc: 'Los coaches de OKYFIT, con el fundador Idael Alfonso al frente. ¿Eres coach? Únete a la red.',
+    apply: 'Hazte coach',
+    applyDesc: '¿Eres coach y quieres formar parte de OKYFIT? Cuéntanos sobre ti.',
+    about: 'Sobre OKYFIT',
+    aboutCrumb: 'Nosotros',
+    aboutDesc: 'Cómo el entrenamiento de Idael Alfonso se convirtió en la comunidad OKYFIT: Team, Training, Events, Shop y Coaches.',
+    contact: 'Contacto',
+    contactDesc: `Escríbenos o reserva una llamada gratis con un coach. ${contact.email}`,
+    privacy: ['Privacidad', 'Cómo trata OKYFIT los datos personales, según la LPD suiza y el RGPD.'],
+    imprint: ['Aviso legal', 'Aviso legal de OKYFIT.'],
+    terms: ['Condiciones', 'Condiciones generales de la tienda, los planes y los eventos de OKYFIT.'],
+    shipping: ['Envíos y devoluciones', 'Envío con Swiss Post a toda Suiza y Liechtenstein, gratis desde CHF 100. 30 días para devolver.'],
+    shippingCrumb: 'Envíos',
+    bag: ['Cesta', 'Tu cesta en OKYFIT.'],
+    wishlist: ['Lista de deseos', 'Tu lista de deseos en OKYFIT.'],
+    checkout: ['Caja', 'Paga de forma segura con TWINT, tarjeta, Apple Pay o Google Pay.'],
+    account: ['Acceso', 'Acceso para miembros.'],
+    members: ['Mi OKYFIT', 'Área de miembros de OKYFIT.'],
+  },
   de: {
+    liveTitle: 'OKYFIT Live | Livetrainings auf Webex',
+    liveDesc: 'Alle Termine, an denen Idael Alfonso live auf Webex trainiert, in Schweizer Zeit. In Elevate und Peak inklusive.',
     homeDesc: 'OKYFIT ist die Fitness Community von Idael Alfonso: Online Training, Live Workouts, Events in Zürich und Sportbekleidung. 7 Tage gratis testen.',
     pillars: {
       team: 'Online und vor Ort trainieren, mit Menschen, die dich mitziehen.',
@@ -145,10 +195,13 @@ const W = {
     shippingCrumb: 'Versand',
     bag: ['Warenkorb', 'Dein Warenkorb bei OKYFIT.'],
     wishlist: ['Merkliste', 'Deine Merkliste bei OKYFIT.'],
-    checkout: ['Kasse', 'Sicher bezahlen mit TWINT, Karte, Apple Pay, Google Pay oder PostFinance.'],
+    checkout: ['Kasse', 'Sicher bezahlen mit TWINT, Karte, Apple Pay oder Google Pay.'],
     account: ['Login', 'Login für Mitglieder.'],
+    members: ['Mein OKYFIT', 'Mitgliederbereich von OKYFIT.'],
   },
   en: {
+    liveTitle: 'OKYFIT Live | Live training on Webex',
+    liveDesc: 'Every date when Idael Alfonso trains live on Webex, in Swiss time. Included in Elevate and Peak.',
     homeDesc: "OKYFIT is Idael Alfonso's fitness community: online training, live workouts, events in Zurich and sportswear. Try it free for 7 days.",
     pillars: {
       team: 'Train online and in person, with people who keep you going.',
@@ -186,8 +239,9 @@ const W = {
     shippingCrumb: 'Shipping',
     bag: ['Bag', 'Your bag at OKYFIT.'],
     wishlist: ['Wishlist', 'Your wishlist at OKYFIT.'],
-    checkout: ['Checkout', 'Pay securely with TWINT, card, Apple Pay, Google Pay or PostFinance.'],
+    checkout: ['Checkout', 'Pay securely with TWINT, card, Apple Pay or Google Pay.'],
     account: ['Login', 'Member login.'],
+    members: ['My OKYFIT', 'OKYFIT members area.'],
   },
 }
 // German texts, also used by llms.txt.
@@ -196,14 +250,14 @@ const pillarText = W.de.pillars
 /* ---------- the routes, built once per language ---------- */
 function routes(lang) {
   const w = W[lang]
-  const L = lang === 'en' ? en : de
+  const L = inLangOf(lang)
   const P = (route) => prefix(lang, route)
-  const inLang = lang === 'en' ? 'en' : 'de-CH'
+  const inLang = HREFLANG[lang]
   return [
     page('/', {
       title: 'OKYFIT | Stronger together',
       description: w.homeDesc,
-      schemas: [ORG, { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: brand.name, url: `${BASE_URL}/`, inLanguage: ['de-CH', 'en'], publisher: { '@id': ORG['@id'] } }],
+      schemas: [ORG, { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: brand.name, url: `${BASE_URL}/`, inLanguage: LANGS.map((l) => HREFLANG[l]), publisher: { '@id': ORG['@id'] } }],
       text: `<h1>OKYFIT. Stronger together.</h1><ul>${Object.entries(w.pillars)
         .map(([k, v]) => `<li><a href="${P(`/${k}`)}">OKYFIT ${k[0].toUpperCase() + k.slice(1)}</a>: ${esc(v)}</li>`)
         .join('')}</ul>`,
@@ -385,6 +439,34 @@ function routes(lang) {
       trail: [['Coaches', '/coaches'], [w.apply, '/coaches/apply']],
       text: `<h1>${w.apply}</h1>`,
     }),
+    page('/live', {
+      title: w.liveTitle,
+      description: w.liveDesc,
+      image: '/media/okyfit/idael-mat.jpg',
+      trail: [['Training', '/training'], ['Live', '/live']],
+      // One Event per session that has not started yet, online on Webex.
+      schemas: liveSessions
+        .filter((x) => Date.parse(zurich(x.start)) > Date.now())
+        .map((x) => {
+          const name = `OKYFIT Live: ${L(x.title) || liveCopy[lang].types[x.type]}`
+          const end = new Date(Date.parse(zurich(x.start)) + x.minutes * 60000)
+          return {
+            '@type': 'Event',
+            name,
+            startDate: zurich(x.start),
+            endDate: zurich(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich', dateStyle: 'short', timeStyle: 'short' }).format(end).replace(' ', 'T')),
+            eventStatus: 'https://schema.org/EventScheduled',
+            eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+            location: { '@type': 'VirtualLocation', url: abs(P('/live')) },
+            organizer: { '@id': ORG['@id'] },
+            performer: { '@type': 'Person', name: brand.founder },
+            inLanguage: inLang,
+          }
+        }),
+      text: `<h1>OKYFIT Live</h1><p>${esc(w.liveDesc)}</p><ul>${liveSessions
+        .map((x) => `<li>${x.start.replace('T', ' ')}, ${x.minutes} ${w.min}: ${esc(liveCopy[lang].types[x.type])}</li>`)
+        .join('')}</ul>`,
+    }),
     page('/about', {
       title: `${w.about} | Stronger together`,
       description: w.aboutDesc,
@@ -409,7 +491,7 @@ function routes(lang) {
       }),
     ),
     // Private pages: own title, but kept out of search and the sitemap.
-    ...['bag', 'wishlist', 'checkout', 'account'].map((k) => page(`/${k}`, { title: `${w[k][0]} | OKYFIT`, description: w[k][1], index: false })),
+    ...['bag', 'wishlist', 'checkout', 'account', 'members'].map((k) => page(`/${k}`, { title: `${w[k][0]} | OKYFIT`, description: w[k][1], index: false })),
   ].map((r) => ({ ...r, lang, base: r.route, route: P(r.route) }))
 }
 
@@ -428,20 +510,20 @@ function setMeta(html, r) {
   swap(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${url}" />`)
   swap(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${title}" />`)
   swap(/<meta\s+property="og:description"[\s\S]*?\/>/i, `<meta property="og:description" content="${desc}" />`)
+  swap(/<meta\s+property="og:image:alt"[^>]*>/i, `<meta property="og:image:alt" content="${title}" />`)
   swap(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${url}" />`)
   swap(/<meta\s+property="og:image"\s[^>]*>/i, `<meta property="og:image" content="${image}" />`)
   if (r.route.startsWith('/shop/')) html = html.replace('<meta property="og:type" content="website" />', '<meta property="og:type" content="product" />')
   if (!r.index) html = html.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow" />')
 
-  // Language of the page, and the address of the same page in the other language.
-  html = html.replace(/<html lang="[^"]*"/, `<html lang="${r.lang === 'en' ? 'en' : 'de-CH'}"`)
-  if (r.lang === 'en') {
-    html = html.replace('<meta property="og:locale" content="de_CH" />', '<meta property="og:locale" content="en_GB" />')
-    html = html.replace('<meta property="og:locale:alternate" content="en_GB" />', '<meta property="og:locale:alternate" content="de_CH" />')
-  }
+  // Language of the page, and the address of the same page in the other languages.
+  html = html.replace(/<html lang="[^"]*"/, `<html lang="${HREFLANG[r.lang]}"`)
+  html = html.replace(/\s*<meta property="og:locale(?::alternate)?" content="[^"]*" \/>/g, '')
+  const locales = [`<meta property="og:locale" content="${OG_LOCALE[r.lang]}" />`, ...LANGS.filter((l) => l !== r.lang).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`)]
+  html = html.replace('</head>', `    ${locales.join('\n    ')}\n  </head>`)
   if (r.index) {
-    const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${l === 'en' ? 'en' : 'de-CH'}" href="${abs(prefix(l, r.base))}" />`)
-    alt.push(`<link rel="alternate" hreflang="x-default" href="${abs(r.base)}" />`)
+    const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${abs(prefix(l, r.base))}" />`)
+    alt.push(`<link rel="alternate" hreflang="x-default" href="${abs(prefix(DEFAULT_LANG, r.base))}" />`)
     html = html.replace('</head>', `    ${alt.join('\n    ')}\n  </head>`)
   }
 
@@ -464,7 +546,7 @@ function sitemap() {
   const today = new Date().toISOString().slice(0, 10)
   const urls = ROUTES.filter((r) => r.index).map((r) => {
     const priority = r.base === '/' ? '1.0' : r.base.split('/').length === 2 ? '0.8' : '0.6'
-    const alt = LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l === 'en' ? 'en' : 'de-CH'}" href="${abs(prefix(l, r.base))}"/>`).join('')
+    const alt = [...LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${abs(prefix(l, r.base))}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${abs(prefix(DEFAULT_LANG, r.base))}"/>`].join('')
     return `  <url><loc>${abs(r.route)}</loc>${alt}<lastmod>${today}</lastmod><priority>${priority}</priority></url>`
   })
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`
@@ -475,7 +557,7 @@ function sitemap() {
   private ones (bag, checkout, login, the API) stay out for everyone.
 */
 function robots() {
-  const closed = ['/checkout', '/bag', '/wishlist', '/account', '/en/checkout', '/en/bag', '/en/wishlist', '/en/account', '/api/']
+  const closed = [...LANGS.flatMap((l) => ['/checkout', '/bag', '/wishlist', '/account', '/members'].map((r) => prefix(l, r))), '/api/']
   const block = (agent) => `User-agent: ${agent}\nAllow: /\n${closed.map((c) => `Disallow: ${c}`).join('\n')}\n`
   const ai = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot']
   return `${block('*')}\n# AI assistants and answer engines: allowed, so OKYFIT can be found and quoted correctly.\n${ai.map(block).join('\n')}\nSitemap: ${BASE_URL}/sitemap.xml\n`
@@ -486,7 +568,8 @@ function robots() {
   from the same catalogue as the site, so prices and dates never drift.
 */
 function llms() {
-  const line = (url, name, text) => `- [${name}](${BASE_URL}${url}): ${text}`
+  // The summary is in German, so its links open the German pages.
+  const line = (url, name, text) => `- [${name}](${BASE_URL}${prefix('de', url)}): ${text}`
   return `# ${brand.name}
 
 > OKYFIT ist die Fitness Community von Personal Trainer Idael Alfonso aus Adliswil (Kanton Zürich, Schweiz). Slogan: Stronger together. Online Training, Live Workouts, Events, Sportbekleidung und ein Netzwerk von Coaches. Sprachen: Deutsch, Englisch, Spanisch. Kontakt: ${contact.email}, Instagram ${contact.instagramHandle}.
@@ -517,7 +600,8 @@ ${coaches.map((c) => line(`/coaches/${c.slug}`, c.name, `${de(c.role)}, ${c.city
 ${FAQ.map((f) => `- ${f.q} ${f.a}`).join('\n')}
 
 ## Mehr
-- English version of the whole site: ${BASE_URL}/en
+- Versión en español (Standard): ${BASE_URL}/
+- English version of the whole site: ${BASE_URL}${prefix('en', '/')}
 ${line('/about', 'Über OKYFIT', 'Wie aus dem Training von Idael Alfonso die OKYFIT Community wurde.')}
 ${line('/contact', 'Kontakt', 'E-Mail, WhatsApp, Instagram und ein kostenloses Gespräch mit einem Coach.')}
 ${line('/shipping', 'Versand und Rückgabe', 'Versand in der Schweiz und Liechtenstein, Rückgabe innert 30 Tagen.')}
@@ -535,7 +619,7 @@ function merchantFeed() {
       <g:item_group_id>${esc(p.sku)}</g:item_group_id>
       <g:title>${esc(`OKYFIT ${p.name} ${colours[c]?.name?.de || c}`)}</g:title>
       <g:description>${esc(de(p.text))}</g:description>
-      <g:link>${BASE_URL}/shop/${p.slug}?colour=${c}</g:link>
+      <g:link>${BASE_URL}${prefix('de', `/shop/${p.slug}`)}?colour=${c}</g:link>
       <g:image_link>${abs(images[0])}</g:image_link>
 ${images
   .slice(1, 6)
@@ -559,7 +643,7 @@ ${images
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
     <title>OKYFIT Shop</title>
-    <link>${BASE_URL}/shop</link>
+    <link>${BASE_URL}${prefix('de', '/shop')}</link>
     <description>Sportbekleidung von OKYFIT. Stronger together.</description>
 ${items.join('\n')}
   </channel>

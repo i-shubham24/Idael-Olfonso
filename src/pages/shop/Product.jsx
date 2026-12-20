@@ -4,7 +4,7 @@ import { useLocation, useParams } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
 import { ArrowCounterClockwise, Check, Plus, Ruler, Storefront, Truck, X } from '@phosphor-icons/react'
 import { categories, colours, productBySlug, isBuyable } from '../../content/catalog/products'
-import { useArea, useContent, useL } from '../../lib/i18n'
+import { intlLocale, useArea, useContent, useL } from '../../lib/i18n'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { useStore } from '../../lib/store'
 import { useLenis } from '../../lib/scroll'
@@ -50,7 +50,7 @@ function ProductView({ product }) {
   const category = categories.find((c) => c.id === product.category)
 
   const [from, to] = deliveryWindow(shop.delivery[0].days)
-  const fmt = (d) => new Intl.DateTimeFormat(lang === 'de' ? 'de-CH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(d)
+  const fmt = (d) => new Intl.DateTimeFormat(intlLocale(lang), { weekday: 'short', day: 'numeric', month: 'short' }).format(d)
 
   // Phones: a slim bag bar slides up once the main button has scrolled away.
   useEffect(() => {

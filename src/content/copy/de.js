@@ -31,6 +31,8 @@ const de = {
     events: 'Events',
     shop: 'Shop',
     coaches: 'Coaches',
+    live: 'Live',
+    workouts: 'Meine Workouts',
     about: 'Über uns',
     contact: 'Kontakt',
     wishlist: 'Wunschliste',
@@ -39,6 +41,7 @@ const de = {
     login: 'Login',
     account: 'Konto',
     cta: 'Gratis testen',
+    plans: 'Pläne ansehen',
     announce: ['Gratisversand in CH und FL ab CHF 100', '30 Tage Rückgabe', 'Bezahlen mit TWINT'],
     pillars: {
       team: 'Community online und vor Ort',
@@ -46,6 +49,7 @@ const de = {
       events: 'Challenges, Meetups, Events',
       shop: 'Sportbekleidung und Ausrüstung',
       coaches: 'Idael, bald mit neuen Coaches',
+      live: 'Livetermine auf Webex',
     },
   },
 
@@ -66,6 +70,7 @@ const de = {
     kicker: 'OKYFIT',
     title: 'Stronger together.',
     intro: 'Sieben Tage gratis. Trainiere mit dem Team, online und vor Ort.',
+    introMember: 'Schön, dass du dabei bist. Trainiere weiter, online und vor Ort.',
     explore: 'OKYFIT',
     help: 'Hilfe',
     contact: 'Kontakt',
@@ -177,7 +182,7 @@ const de = {
     confirmedText: 'Du erhältst eine E-Mail mit den Details und eine Erinnerung am Vortag.',
     summary: { session: 'Termin', goal: 'Ziel', when: 'Wann', where: 'Wo', status: 'Status' },
     awaiting: 'Wartet auf Bestätigung',
-    addToCalendar: 'Zum Kalender hinzufügen',
+    addToCalendar: 'In Google Kalender eintragen',
     backHome: 'Zurück zur Startseite',
     whatsapp: 'Lieber reden? Schreib uns',
     personal: 'Jede Anfrage liest ein Coach.',
@@ -245,6 +250,17 @@ const de = {
     home: 'Zurück zur Startseite',
     shop: 'Zum Shop',
   },
+
+  // Words for signed in members with a plan (free trial buttons turn into these).
+  member: {
+    yourPlan: 'Dein Plan',
+    current: 'Aktueller Plan',
+    switchTo: (name) => `Zu ${name} wechseln`,
+    watch: 'Jetzt ansehen',
+    inYourPlan: 'In deinem Plan',
+  },
+
+  contactWays: { email: 'E-Mail', message: 'Schreib uns', country: 'Schweiz' },
 
   routes: {
     team: 'Team',

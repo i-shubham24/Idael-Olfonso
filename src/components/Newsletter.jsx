@@ -63,7 +63,7 @@ export default function Newsletter() {
 
   // Open once, by time or by scroll. Never over the calendar.
   useEffect(() => {
-    if (/^\/(checkout|bag|contact|account)/.test(pathname) || !mayShow()) return
+    if (/^\/(checkout|bag|contact|account|members)/.test(pathname) || !mayShow()) return
     let fired = false
     const show = () => {
       if (fired) return

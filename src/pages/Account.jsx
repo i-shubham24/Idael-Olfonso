@@ -5,6 +5,7 @@ import { useArea, useContent, useLocalize } from '../lib/i18n'
 import { TLink } from '../lib/transition'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { EMAIL_RE } from '../lib/checkout'
+import { MEMBERS_DEMO, setDemoMember } from '../lib/member'
 import { newsletterRateLimiter, sanitizeObject, validateHoneypot, validateSubmissionTiming } from '../lib/security'
 import Button from '../components/Button'
 import Img from '../components/Img'
@@ -79,6 +80,18 @@ export default function Account() {
               </h1>
               <p className="t-lead mt-5 text-stone">{a.sentText(email.trim())}</p>
               {!import.meta.env.VITE_LOGIN_API && <p className="mt-6 rounded-[2px] bg-sand p-3 text-sm text-stone">{a.demo}</p>}
+              {MEMBERS_DEMO && (
+                <Button
+                  size="lg"
+                  className="mt-6"
+                  onClick={() => {
+                    setDemoMember('elevate', email.trim())
+                    navigate(localize('/members'))
+                  }}
+                >
+                  {a.demoEnter} <ArrowRight size={14} aria-hidden="true" />
+                </Button>
+              )}
             </div>
           ) : (
             <form onSubmit={submit} noValidate>
@@ -118,6 +131,11 @@ export default function Account() {
                 {a.noAccount}{' '}
                 <TLink to="/training#plans" className="text-ivory underline underline-offset-4">
                   {a.join}
+                </TLink>
+              </p>
+              <p className="mt-3 text-sm">
+                <TLink to="/live" className="inline-flex items-center gap-2 text-ivory underline underline-offset-4">
+                  {a.live} <ArrowRight size={13} aria-hidden="true" />
                 </TLink>
               </p>
             </form>

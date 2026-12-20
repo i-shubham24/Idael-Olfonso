@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
-import { useParams } from 'react-router'
-import { Broadcast, Check, Lock, User } from '@phosphor-icons/react'
+import { useNavigate, useParams } from 'react-router'
+import { Broadcast, Check, Lock, Play, User } from '@phosphor-icons/react'
 import { planById, plans, programs, trialDays } from '../../content/catalog/training'
-import { useArea, useContent, useL } from '../../lib/i18n'
+import { intlLocale, useArea, useContent, useL, useLocalize } from '../../lib/i18n'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { checkoutRateLimiter, sanitizeObject, validateHoneypot } from '../../lib/security'
 import { DEMO, EMAIL_RE, LIVE, createSubscription } from '../../lib/checkout'
 import { TLink } from '../../lib/transition'
+import { MEMBERS_DEMO, setDemoMember, usePlan } from '../../lib/member'
 import { Mark } from '../../components/Logo'
 import Button from '../../components/Button'
 import { PayMarks, Price } from '../../components/shop/parts'
@@ -39,11 +40,13 @@ function PlanView({ plan }) {
   const [hp, setHp] = useState('')
   const [errors, setErrors] = useState({})
   const [state, setState] = useState('idle')
+  // Already a member: this page switches plans instead of starting a free week.
+  const { plan: mine } = usePlan()
 
   const startDate = new Date(Date.now() + trialDays * 864e5)
-  const fmt = new Intl.DateTimeFormat(lang === 'de' ? 'de-CH' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(startDate)
+  const fmt = new Intl.DateTimeFormat(intlLocale(lang), { day: 'numeric', month: 'long', year: 'numeric' }).format(startDate)
   const included = programs.filter((pr) => plan.programs.includes(pr.slug))
-  const today = new Intl.DateTimeFormat(lang === 'de' ? 'de-CH' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
+  const today = new Intl.DateTimeFormat(intlLocale(lang), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
   const featuredLabel = useArea('training').plans.featured
 
   const submit = async (e) => {
@@ -141,16 +144,26 @@ function PlanView({ plan }) {
 
         <div className="lg:col-span-5">
           <div className="rounded-[2px] bg-white p-6 text-[#0a0a0b] md:p-9 lg:sticky lg:top-24">
-            {state === 'done' ? (
+            {mine ? (
+              <MemberSwitch plan={plan} mine={mine} p={p} />
+            ) : state === 'done' ? (
               <div>
                 <p className="t-label inline-flex items-center gap-2">
                   <span className="h-2 w-2 bg-[#baff00]" aria-hidden="true" /> {plan.name}
                 </p>
                 <h1 className="t-display mt-5 text-[clamp(2.4rem,4vw,3.6rem)]">{p.started}</h1>
                 <p className="mt-4 text-[#0a0a0b]/70">{p.startedText}</p>
+                {plan.live && (
+                  <p className="mt-4 text-[#0a0a0b]/70">
+                    {p.liveNote}{' '}
+                    <TLink to="/live" className="text-[#0a0a0b] underline underline-offset-4">
+                      {p.liveLink}
+                    </TLink>
+                  </p>
+                )}
                 <p className="mt-6 rounded-[2px] bg-sand p-3 text-[0.8rem] text-[#0a0a0b]/60">{p.demo}</p>
-                <Button to="/team" size="lg" className="mt-8">
-                  {t.nav.team}
+                <Button to="/members" size="lg" className="mt-8" onClick={() => setDemoMember(plan.id, email.trim())}>
+                  {p.members}
                 </Button>
               </div>
             ) : (
@@ -303,6 +316,48 @@ function MemberCard({ plan, from, p, perMonth, tagline, featured }) {
           <span className="t-label mt-1.5 block text-white/45">{perMonth}</span>
         </p>
       </div>
+    </div>
+  )
+}
+
+/*
+  For members who already have a plan. Their own plan: nothing to buy. Another
+  plan: a switch, billed from the next payment, with no new free week.
+  Demo: the switch happens in this browser. Real version: Stripe updates the
+  subscription (customer portal or a small API), never the browser.
+*/
+function MemberSwitch({ plan, mine, p }) {
+  const { t } = useContent()
+  const navigate = useNavigate()
+  const localize = useLocalize()
+  const s = p.switch
+  const same = mine.id === plan.id
+  const go = () => {
+    setDemoMember(plan.id)
+    navigate(localize('/members'))
+  }
+  return (
+    <div>
+      <p className="t-label inline-flex items-center gap-2">
+        <span className="h-2 w-2 bg-[#baff00]" aria-hidden="true" /> {t.member.yourPlan}: {mine.name}
+      </p>
+      <h1 id="switch-title" className="t-display mt-5 text-[clamp(2.4rem,4vw,3.6rem)] leading-[1.02]">
+        {same ? s.same : s.title(plan.name)}
+      </h1>
+      <p className="mt-4 text-[#0a0a0b]/70">{same ? s.sameText : s.text(mine.name, plan.name)}</p>
+      {!same && <p className="mt-4 rounded-[2px] bg-sand p-3 text-[0.85rem] text-[#0a0a0b]/70">{s.noTrial}</p>}
+      {same ? (
+        <Button to="/members#workouts" size="xl" full className="mt-8">
+          <Play size={14} weight="fill" aria-hidden="true" /> {t.nav.workouts}
+        </Button>
+      ) : (
+        <>
+          <Button size="xl" full className="mt-8" onClick={go} disabled={!MEMBERS_DEMO}>
+            {s.cta(plan.name)}
+          </Button>
+          {MEMBERS_DEMO && <p className="mt-3 text-[0.8rem] text-[#0a0a0b]/50">{s.demo}</p>}
+        </>
+      )}
     </div>
   )
 }

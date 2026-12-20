@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence } from 'motion/react'
 import { useParams } from 'react-router'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight } from '@phosphor-icons/react'
-import { plans, programBySlug, programs, trialDays } from '../../content/catalog/training'
-import { useArea, useL } from '../../lib/i18n'
+import { ArrowRight, Play } from '@phosphor-icons/react'
+import { plans, programBySlug, programs } from '../../content/catalog/training'
+import { useArea, useContent, useL } from '../../lib/i18n'
+import { usePlan } from '../../lib/member'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { TLink } from '../../lib/transition'
 import PillarHero from '../../components/PillarHero'
@@ -12,6 +14,8 @@ import Img from '../../components/Img'
 import Title from '../../components/Title'
 import Reveal from '../../components/Reveal'
 import ProgramMedia from '../../components/training/ProgramMedia'
+import Player from '../../components/training/Player'
+import { PlanAction, YourPlanBadge, planFor } from '../../components/training/PlanButtons'
 import { Price } from '../../components/shop/parts'
 import NotFound from '../NotFound'
 
@@ -36,6 +40,12 @@ function ProgramPage({ program }) {
 
   const including = plans.filter((plan) => plan.programs.includes(program.slug))
   const others = programs.filter((p) => p.slug !== program.slug)
+  // Members: play it here when their plan has it, otherwise the plan that adds it.
+  const { t: shell } = useContent()
+  const { plan: mine } = usePlan()
+  const owned = Boolean(mine?.programs.includes(program.slug))
+  const upgrade = mine && !owned ? planFor(program.slug, mine) : null
+  const [playing, setPlaying] = useState(false)
 
   return (
     <>
@@ -48,9 +58,19 @@ function ProgramPage({ program }) {
         focus={program.focus}
         tall={false}
       >
-        <Button to="/training#plans" size="lg">
-          {pg.start}
-        </Button>
+        {owned ? (
+          <Button size="lg" onClick={() => setPlaying(true)}>
+            <Play size={14} weight="fill" aria-hidden="true" /> {shell.member.watch}
+          </Button>
+        ) : upgrade ? (
+          <Button to={`/checkout/plan/${upgrade.id}`} size="lg">
+            {shell.member.switchTo(upgrade.name)}
+          </Button>
+        ) : (
+          <Button to="/training#plans" size="lg">
+            {pg.start}
+          </Button>
+        )}
         <Button to="/training#programs" variant="ghost" size="lg">
           {pg.back}
         </Button>
@@ -123,31 +143,21 @@ function ProgramPage({ program }) {
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <h3 className="t-display text-[clamp(2.6rem,4vw,3.6rem)] leading-none">{plan.name}</h3>
-                  {plan.featured && (
+                  {plan.featured && !mine && (
                     <span className="t-label rounded-[2px] bg-[#0a0a0b] px-2.5 py-1.5 text-white">{pg.popular}</span>
                   )}
+                  <YourPlanBadge plan={plan} className={plan.featured ? '!bg-[#0a0a0b] !text-[#baff00]' : ''} />
                 </div>
                 <p className={`mt-5 max-w-[34ch] ${plan.featured ? 'text-[#0a0a0b]/75' : 'text-ivory/70'}`}>{L(plan.tagline)}</p>
               </div>
               <div>
-                <p className={`text-sm ${plan.featured ? 'text-[#0a0a0b]/60' : 'text-stone'}`}>{pg.trial(trialDays)}</p>
                 <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="t-display tabular text-[clamp(2.4rem,3.4vw,3rem)] leading-none">
                     <Price value={plan.price} />
                   </span>
                   <span className={`text-sm ${plan.featured ? 'text-[#0a0a0b]/60' : 'text-stone'}`}>{t.plans.perMonth}</span>
                 </p>
-                <Button
-                  to={`/checkout/plan/${plan.id}`}
-                  variant={plan.featured ? 'ink' : 'gold'}
-                  size="lg"
-                  full
-                  className="group mt-6"
-                  aria-label={`${pg.start}: ${plan.name}`}
-                >
-                  {pg.start}
-                  <ArrowRight size={14} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
-                </Button>
+                <PlanAction plan={plan} label={pg.choose(plan.name)} variant={plan.featured ? 'ink' : 'gold'} size="lg" className="mt-6" arrow onCurrent={plan.featured ? 'volt' : 'light'} />
               </div>
             </li>
           ))}
@@ -155,6 +165,8 @@ function ProgramPage({ program }) {
       </section>
 
       <Others programs={others} />
+
+      <AnimatePresence>{playing && <Player program={program} onClose={() => setPlaying(false)} />}</AnimatePresence>
     </>
   )
 }

@@ -4,10 +4,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 # AI assistants and answer engines: allowed, so OKYFIT can be found and quoted correctly.
@@ -17,10 +24,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: OAI-SearchBot
@@ -29,10 +43,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: ChatGPT-User
@@ -41,10 +62,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: ClaudeBot
@@ -53,10 +81,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: Claude-SearchBot
@@ -65,10 +100,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: Claude-User
@@ -77,10 +119,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: PerplexityBot
@@ -89,10 +138,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: Perplexity-User
@@ -101,10 +157,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: Google-Extended
@@ -113,10 +176,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: Applebot-Extended
@@ -125,10 +195,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 User-agent: Bingbot
@@ -137,10 +214,17 @@ Disallow: /checkout
 Disallow: /bag
 Disallow: /wishlist
 Disallow: /account
+Disallow: /members
+Disallow: /de/checkout
+Disallow: /de/bag
+Disallow: /de/wishlist
+Disallow: /de/account
+Disallow: /de/members
 Disallow: /en/checkout
 Disallow: /en/bag
 Disallow: /en/wishlist
 Disallow: /en/account
+Disallow: /en/members
 Disallow: /api/
 
 Sitemap: https://www.okyfit.com/sitemap.xml

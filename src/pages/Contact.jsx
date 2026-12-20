@@ -13,15 +13,15 @@ const TONES = ['bg-sand', 'bg-[#baff00] text-[#0a0a0b]', 'bg-sand', 'on-dark bg-
      width so the calendar and the times never get squeezed.
 */
 export default function Contact() {
-  const { t, contact, lang } = useContent()
-  const de = lang === 'de'
+  const { t, contact } = useContent()
+  const w = t.contactWays
   const [params] = useSearchParams()
   useDocumentTitle(t.routes.contact)
   const ways = [
-    { icon: EnvelopeSimple, label: de ? 'E-Mail' : 'Email', value: contact.email.replace('@', '@\u200b'), href: `mailto:${contact.email}` },
-    { icon: WhatsappLogo, label: 'WhatsApp', value: de ? 'Schreib uns' : 'Message us', href: `https://wa.me/${contact.whatsapp}` },
+    { icon: EnvelopeSimple, label: w.email, value: contact.email.replace('@', '@\u200b'), href: `mailto:${contact.email}` },
+    { icon: WhatsappLogo, label: 'WhatsApp', value: w.message, href: `https://wa.me/${contact.whatsapp}` },
     { icon: InstagramLogo, label: 'Instagram', value: contact.instagramHandle, href: contact.instagram },
-    { icon: MapPin, label: contact.city, value: de ? contact.place : contact.place.replace('Schweiz', 'Switzerland') },
+    { icon: MapPin, label: contact.city, value: contact.place.replace('Schweiz', w.country) },
   ]
 
   return (

@@ -3,11 +3,11 @@
 > OKYFIT ist die Fitness Community von Personal Trainer Idael Alfonso aus Adliswil (Kanton Zürich, Schweiz). Slogan: Stronger together. Online Training, Live Workouts, Events, Sportbekleidung und ein Netzwerk von Coaches. Sprachen: Deutsch, Englisch, Spanisch. Kontakt: hello@okyfit.com, Instagram @idael_fit.
 
 ## Die fünf Bereiche
-- [Team](https://www.okyfit.com/team): Online und vor Ort trainieren, mit Menschen, die dich mitziehen.
-- [Training](https://www.okyfit.com/training): Drei Pläne, fünf Workout Stile, live alle zwei Wochen.
-- [Events](https://www.okyfit.com/events): Challenges, Meetups und Abende, an denen alle zusammenkommen.
-- [Shop](https://www.okyfit.com/shop): Sportbekleidung, getragen und getestet vom Team.
-- [Coaches](https://www.okyfit.com/coaches): Handverlesene Trainer, angeführt von Gründer Idael Alfonso.
+- [Team](https://www.okyfit.com/de/team): Online und vor Ort trainieren, mit Menschen, die dich mitziehen.
+- [Training](https://www.okyfit.com/de/training): Drei Pläne, fünf Workout Stile, live alle zwei Wochen.
+- [Events](https://www.okyfit.com/de/events): Challenges, Meetups und Abende, an denen alle zusammenkommen.
+- [Shop](https://www.okyfit.com/de/shop): Sportbekleidung, getragen und getestet vom Team.
+- [Coaches](https://www.okyfit.com/de/coaches): Handverlesene Trainer, angeführt von Gründer Idael Alfonso.
 
 ## Pläne (monatlich, in CHF, 7 Tage gratis, monatlich kündbar)
 - Ignite: CHF 17 pro Monat. Zwei Workouts auf Abruf, in deinem Tempo. Der einfache Start.
@@ -15,35 +15,39 @@
 - Peak: CHF 167 pro Monat. Alles aus Elevate, plus einmal im Monat ein persönliches Livecoaching.
 
 ## Workouts
-- [HIIT Full Body](https://www.okyfit.com/training/hiit-full-body): 45 Minuten intensive Intervalle zur Musik, für den ganzen Körper und die Ausdauer. 45 Minuten.
-- [Abs & Core](https://www.okyfit.com/training/abs-core): 30 Minuten für Bauch, Rücken und Seiten. Für eine bessere Haltung. 30 Minuten.
-- [Legs & Glutes](https://www.okyfit.com/training/legs-glutes): Beine und Po gezielt kräftigen, mit und ohne Gewicht. 30 Minuten.
-- [Body Flow](https://www.okyfit.com/training/body-flow): Mobilität, Dehnung und ruhige Kraft. Für Beweglichkeit und Erholung. 30 Minuten.
-- [Latin Dance](https://www.okyfit.com/training/latin-dance): Tanzen zu lateinamerikanischer Musik, dazwischen Übungen zum Straffen. 45 Minuten.
+- [HIIT Full Body](https://www.okyfit.com/de/training/hiit-full-body): 45 Minuten intensive Intervalle zur Musik, für den ganzen Körper und die Ausdauer. 45 Minuten.
+- [Abs & Core](https://www.okyfit.com/de/training/abs-core): 30 Minuten für Bauch, Rücken und Seiten. Für eine bessere Haltung. 30 Minuten.
+- [Legs & Glutes](https://www.okyfit.com/de/training/legs-glutes): Beine und Po gezielt kräftigen, mit und ohne Gewicht. 30 Minuten.
+- [Body Flow](https://www.okyfit.com/de/training/body-flow): Mobilität, Dehnung und ruhige Kraft. Für Beweglichkeit und Erholung. 30 Minuten.
+- [Latin Dance](https://www.okyfit.com/de/training/latin-dance): Tanzen zu lateinamerikanischer Musik, dazwischen Übungen zum Straffen. 45 Minuten.
 
 ## Events
-- [Stronger Together Challenge](https://www.okyfit.com/events/stronger-together-challenge): 2027-01-11, Online, Start in Adliswil, Adliswil. Vier Wochen mit drei Workouts pro Woche, einem Wochenplan, einem Videocall jeden Sonntag und einem Finale im Team.
-- [Latin Dance Night](https://www.okyfit.com/events/latin-dance-night): 2027-01-23, Studio, Zürich, Zürich. Ein Latin Dance Workout mit Idael am Abend, danach Musik und Drinks mit der Community.
-- [Outdoor HIIT am Samstag](https://www.okyfit.com/events/saturday-outdoor-hiit): 2027-02-13, Draussen, Adliswil, Adliswil. Eine Stunde HIIT an der frischen Luft, offen für alle Levels. Kostenlos, bitte anmelden.
+- [Stronger Together Challenge](https://www.okyfit.com/de/events/stronger-together-challenge): 2027-01-11, Online, Start in Adliswil, Adliswil. Vier Wochen mit drei Workouts pro Woche, einem Wochenplan, einem Videocall jeden Sonntag und einem Finale im Team.
+- [Latin Dance Night](https://www.okyfit.com/de/events/latin-dance-night): 2027-01-23, Studio, Zürich, Zürich. Ein Latin Dance Workout mit Idael am Abend, danach Musik und Drinks mit der Community.
+- [Outdoor HIIT am Samstag](https://www.okyfit.com/de/events/saturday-outdoor-hiit): 2027-02-13, Draussen, Adliswil, Adliswil. Eine Stunde HIIT an der frischen Luft, offen für alle Levels. Kostenlos, bitte anmelden.
 
 ## Shop (Versand in der Schweiz)
-- [CurveLift Leggings](https://www.okyfit.com/shop/curvelift-leggings): Formt, hält, rutscht nicht. CHF 70.
-- [SoftSlip Bra](https://www.okyfit.com/shop/softslip-bra): Mittlerer Halt, ganz leicht an und aus. CHF 40.
-- [SoftMove Top](https://www.okyfit.com/shop/softmove-top): Fürs Training und für danach. CHF 40.
-- [Team Tracksuit](https://www.okyfit.com/shop/team-tracksuit): Das Outfit der Coaches.
+- [CurveLift Leggings](https://www.okyfit.com/de/shop/curvelift-leggings): Formt, hält, rutscht nicht. CHF 70.
+- [SoftSlip Bra](https://www.okyfit.com/de/shop/softslip-bra): Mittlerer Halt, ganz leicht an und aus. CHF 40.
+- [SoftMove Top](https://www.okyfit.com/de/shop/softmove-top): Fürs Training und für danach. CHF 40.
+- [Team Tracksuit](https://www.okyfit.com/de/shop/team-tracksuit): Das Outfit der Coaches.
 
 ## Coaches
-- [Idael Alfonso](https://www.okyfit.com/coaches/idael-alfonso): Gründer und Headcoach, Adliswil.
+- [Idael Alfonso](https://www.okyfit.com/de/coaches/idael-alfonso): Gründer und Headcoach, Adliswil.
 
 ## Häufige Fragen
+- Welcher Plan passt zu mir? Ignite, wenn du allein im eigenen Tempo trainieren willst. Elevate, wenn dich das Team live mitzieht. Peak, wenn du dazu einmal im Monat persönlich mit Idael an deinem Ziel arbeiten willst.
 - Kann ich jederzeit kündigen? Ja. Du kündigst auf den nächsten Monat, ohne Mindestlaufzeit. Kündigst du in den 7 Tagen gratis, zahlst du nichts.
+- Kann ich den Plan wechseln? Ja, jederzeit. Neue Inhalte sind sofort frei, der neue Preis gilt ab der nächsten Zahlung.
+- Was passiert, wenn ich kündige? Du trainierst bis zum Ende des bezahlten Monats weiter. Danach sind die Workouts gesperrt, bis du wieder einen Plan wählst.
 - Was brauche ich dafür? Ein Handy, Tablet oder Laptop mit Internet, eine Matte und etwas Platz. Für einzelne Workouts helfen leichte Hanteln.
 - Bin ich fit genug? Ja. Body Flow und Latin Dance passen für alle Levels, und jedes Workout zeigt einfachere Varianten.
 - Was ist das Livetraining? Alle zwei Wochen eine Einheit von 45 Minuten live mit dem Coach und dem Team, in Elevate und Peak inklusive.
 - Was ist das persönliche Livecoaching in Peak? Einmal im Monat eine Einheit nur für dich, live per Video, abgestimmt auf dein Ziel.
 
 ## Mehr
+- Versión en español (Standard): https://www.okyfit.com/
 - English version of the whole site: https://www.okyfit.com/en
-- [Über OKYFIT](https://www.okyfit.com/about): Wie aus dem Training von Idael Alfonso die OKYFIT Community wurde.
-- [Kontakt](https://www.okyfit.com/contact): E-Mail, WhatsApp, Instagram und ein kostenloses Gespräch mit einem Coach.
-- [Versand und Rückgabe](https://www.okyfit.com/shipping): Versand in der Schweiz und Liechtenstein, Rückgabe innert 30 Tagen.
+- [Über OKYFIT](https://www.okyfit.com/de/about): Wie aus dem Training von Idael Alfonso die OKYFIT Community wurde.
+- [Kontakt](https://www.okyfit.com/de/contact): E-Mail, WhatsApp, Instagram und ein kostenloses Gespräch mit einem Coach.
+- [Versand und Rückgabe](https://www.okyfit.com/de/shipping): Versand in der Schweiz und Liechtenstein, Rückgabe innert 30 Tagen.

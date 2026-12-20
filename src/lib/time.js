@@ -1,5 +1,5 @@
 import { timeZone } from '../content/site'
-import { currentLang } from './i18n'
+import { currentLang, intlLocale } from './i18n'
 
 const WEEKDAY_INDEX = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
 
@@ -35,7 +35,7 @@ export function addMinutes(hhmm, mins) {
   return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
 }
 
-const localeFor = (lang) => (lang === 'de' ? 'de-CH' : 'en-GB')
+const localeFor = (lang) => intlLocale(lang)
 
 /** "Friday 30 October" or "Freitag, 30. Oktober", in the current language. */
 export function formatDate(date, lang = currentLang()) {

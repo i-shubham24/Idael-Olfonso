@@ -4,6 +4,7 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { TLink } from '../lib/transition'
 import PillarHero from '../components/PillarHero'
 import Button from '../components/Button'
+import { TrialButton } from '../components/training/PlanButtons'
 import Img from '../components/Img'
 import Title from '../components/Title'
 import Reveal from '../components/Reveal'
@@ -30,10 +31,8 @@ export default function Team() {
 
   return (
     <>
-      <PillarHero pillar="team" title={tm.title} lead={tm.lead} image={media.classArmsUp} focus="50% 25%">
-        <Button to="/training#plans" size="lg">
-          {t.nav.cta}
-        </Button>
+      <PillarHero pillar="team" title={tm.title} lead={tm.lead} image={media.classArmsUp} focus="50% 20%">
+        <TrialButton label={t.nav.plans} />
         <Button to="/events" variant="ghost" size="lg">
           {tm.ctaEvents}
         </Button>

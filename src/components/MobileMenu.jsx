@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'motion/react'
-import { InstagramLogo, WhatsappLogo } from '@phosphor-icons/react'
+import { Play } from '@phosphor-icons/react'
 import { TLink } from '../lib/transition'
 import { useLenis } from '../lib/scroll'
-import { useContent } from '../lib/i18n'
+import { useArea, useContent } from '../lib/i18n'
+import { useMember } from '../lib/member'
 import { useFinePointer } from '../lib/media'
 import Img from './Img'
 import Logo from './Logo'
@@ -18,19 +19,25 @@ const curtain = [0.76, 0, 0.24, 1]
   words. On a mouse, the photo for the word you point at fades in behind it.
 */
 export default function MobileMenu({ onClose }) {
-  const { t, brand, contact, media } = useContent()
+  const { t, brand, media } = useContent()
   const lenis = useLenis()
   const fine = useFinePointer()
   const closeRef = useRef(null)
   const [hover, setHover] = useState(null)
+  const { status, member } = useMember()
+  const signedIn = status === 'in'
+  // Only someone with a plan gets the way to their workout videos.
+  const hasPlan = signedIn && Boolean(member?.plan)
+  const myOkyfit = useArea('members').kicker
 
-  // The five parts of OKYFIT, each with its photo behind the word on hover.
+  // The five parts of OKYFIT and the live dates, each with its photo behind the word on hover.
   const links = [
     { to: '/team', label: t.nav.team, note: t.nav.pillars.team, image: media.classArmsUp },
     { to: '/training', label: t.nav.training, note: t.nav.pillars.training, image: media.classStretch },
     { to: '/events', label: t.nav.events, note: t.nav.pillars.events, image: media.classDance },
     { to: '/shop', label: t.nav.shop, note: t.nav.pillars.shop, image: media.setModel },
     { to: '/coaches', label: t.nav.coaches, note: t.nav.pillars.coaches, image: media.idaelPortrait },
+    { to: '/live', label: t.nav.live, note: t.nav.pillars.live, image: media.idaelMat },
   ]
 
   useEffect(() => {
@@ -144,6 +151,23 @@ export default function MobileMenu({ onClose }) {
         </ul>
       </nav>
 
+      {hasPlan && (
+        <m.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease, delay: 0.85 }}
+          className="shell relative flex shrink-0 justify-center pb-5"
+        >
+          <TLink
+            to="/members#workouts"
+            onClick={onClose}
+            className="t-label inline-flex h-12 items-center gap-3 rounded-[2px] bg-[#baff00] px-6 text-[#0a0a0b] transition-colors hover:bg-[#a5e600]"
+          >
+            <Play size={14} weight="fill" aria-hidden="true" /> {t.nav.workouts}
+          </TLink>
+        </m.div>
+      )}
+
       <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -154,16 +178,8 @@ export default function MobileMenu({ onClose }) {
         <p className="flex gap-6">
           <TLink to="/about" onClick={onClose} className="hover:text-ivory">{t.nav.about}</TLink>
           <TLink to="/contact" onClick={onClose} className="hover:text-ivory">{t.nav.contact}</TLink>
-          <TLink to="/account" onClick={onClose} className="hover:text-ivory">{t.nav.login}</TLink>
+          <TLink to={signedIn ? '/members' : '/account'} onClick={onClose} className="hover:text-ivory">{signedIn ? myOkyfit : t.nav.login}</TLink>
         </p>
-        <div className="flex items-center gap-6">
-          <a href={contact.instagram} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-ivory">
-            <InstagramLogo size={18} aria-hidden="true" /> {contact.instagramHandle}
-          </a>
-          <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-ivory">
-            <WhatsappLogo size={18} aria-hidden="true" /> WhatsApp
-          </a>
-        </div>
       </m.div>
     </m.div>
   )

@@ -27,14 +27,6 @@ export default {
     ],
     slogan: 'Stronger together',
     sloganText: 'Mit anderen bleibst du leichter dran. Darum trainieren wir zusammen, online und vor Ort.',
-    pillarsTitle: 'Fünf Teile, ein Team',
-    pillarsText: {
-      team: 'Die Community. Online in den Livetrainings, vor Ort in Adliswil und Zürich.',
-      training: 'Drei Pläne und fünf Workouts, von 30 bis 45 Minuten. Starte mit 7 Tagen gratis.',
-      events: 'Challenges, Meetups und Abende, an denen das Team zusammenkommt.',
-      shop: 'Leggings, BH und Top aus einem weichen Stoff. Getragen vom Team.',
-      coaches: 'Idael leitet das Team. Neue Coaches wählen wir nach Wissen und Energie aus.',
-    },
     valuesTitle: 'Woran wir glauben',
     values: [
       { title: 'Gute Coaches', text: 'Wir wählen unsere Trainer für ihr Wissen aus, und genauso für die positive Energie, die sie mitbringen.' },
@@ -45,7 +37,7 @@ export default {
     founderTitle: 'Der Gründer',
     founderText: 'Idael hat ein Diplom in Personal Training der Swiss Academy of Fitness and Sports. Er bringt Fitness und Tanz zusammen und coacht das Team bis heute selbst.',
     founderCta: 'Idael kennenlernen',
-    trial: 'Gratis testen',
+    trial: 'Pläne ansehen',
     contact: 'Kontakt',
   },
   en: {
@@ -75,14 +67,6 @@ export default {
     ],
     slogan: 'Stronger together',
     sloganText: 'It is easier to keep going with others. That is why we train together, online and in person.',
-    pillarsTitle: 'Five parts, one team',
-    pillarsText: {
-      team: 'The community. Online in the live sessions, in person in Adliswil and Zürich.',
-      training: 'Three plans and five workouts, 30 to 45 minutes each. Start with 7 days free.',
-      events: 'Challenges, meetups and evenings when the team comes together.',
-      shop: 'Leggings, bra and top in one soft fabric. Worn by the team.',
-      coaches: 'Idael leads the team. New coaches are chosen for knowledge and energy.',
-    },
     valuesTitle: 'What we believe in',
     values: [
       { title: 'Good coaches', text: 'We choose our trainers for what they know, and just as much for the positive energy they bring.' },
@@ -93,7 +77,47 @@ export default {
     founderTitle: 'The founder',
     founderText: 'Idael holds a diploma in Personal Training from the Swiss Academy of Fitness and Sports. He brings fitness and dance together and still coaches the team himself.',
     founderCta: 'Meet Idael',
-    trial: 'Start free trial',
+    trial: 'See the plans',
     contact: 'Contact',
+  },
+  es: {
+    title: 'Nosotros',
+    kicker: 'La historia de OKYFIT',
+    headline: ['Un entrenador', 'se convirtió', 'en un equipo.'],
+    lead: 'OKYFIT empezó como el personal training de Idael Alfonso. Hoy también tiene planes de entreno, eventos, una tienda y coaches. La idea sigue siendo la misma: te haces más fuerte cuando entrenas con otros.',
+    facts: [
+      { label: 'Fundado por', value: 'Idael Alfonso' },
+      { label: 'Con sede en', value: 'Adliswil, Suiza' },
+      { label: 'Entreno', value: 'Online y en persona' },
+      { label: 'Idiomas', value: 'Español, alemán, inglés' },
+    ],
+    chapters: [
+      {
+        title: 'Empezó en el estudio',
+        text: 'Idael dirige programas en centros deportivos de Suiza. En sus clases une el fitness con la música, el baile y el temperamento latino.',
+      },
+      {
+        title: 'Luego llegó lo online',
+        text: 'Para que también pudiera entrenar gente fuera de Zúrich, llevó sus workouts online: HIIT, Body Flow y Latin Dance, en directo y a la carta.',
+      },
+      {
+        title: 'Hoy es un equipo',
+        text: 'Los workouts se convirtieron en una comunidad. Quien entrena con nosotros se ve en los eventos, lleva la misma ropa y sigue entrenando en equipo.',
+      },
+    ],
+    slogan: 'Stronger together',
+    sloganText: 'Con otros es más fácil no rendirse. Por eso entrenamos juntos, online y en persona.',
+    valuesTitle: 'En qué creemos',
+    values: [
+      { title: 'Buenos coaches', text: 'Elegimos a nuestros entrenadores por lo que saben, y también por la energía positiva que traen.' },
+      { title: 'Diversión con resultados', text: 'Entrenar puede ser un placer. Si te gusta venir, sigues, y si sigues, ves resultados.' },
+      { title: 'Entrena donde sea', text: 'Basta con una conexión a internet. Los workouts van cuando mejor encajan en tu día.' },
+      { title: 'Para todos los niveles', text: 'Cada workout muestra variantes más fáciles, para que empieces desde donde estás hoy.' },
+    ],
+    founderTitle: 'El fundador',
+    founderText: 'Idael tiene un diploma en Personal Training de la Swiss Academy of Fitness and Sports. Une el fitness y el baile, y sigue entrenando al equipo él mismo.',
+    founderCta: 'Conoce a Idael',
+    trial: 'Ver los planes',
+    contact: 'Contacto',
   },
 }

@@ -2,14 +2,14 @@
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
     <title>OKYFIT Shop</title>
-    <link>https://www.okyfit.com/shop</link>
+    <link>https://www.okyfit.com/de/shop</link>
     <description>Sportbekleidung von OKYFIT. Stronger together.</description>
     <item>
       <g:id>1001-black</g:id>
       <g:item_group_id>1001</g:item_group_id>
       <g:title>OKYFIT CurveLift Leggings Schwarz</g:title>
       <g:description>Leggings, die formen und heben und sich wie eine zweite Haut anfühlen. Der Stoff ist butterweich und dehnt sich mit jeder Bewegung. Der hohe Bund sitzt fest und rollt auch bei Sprüngen und harten Einheiten nicht herunter.</g:description>
-      <g:link>https://www.okyfit.com/shop/curvelift-leggings?colour=black</g:link>
+      <g:link>https://www.okyfit.com/de/shop/curvelift-leggings?colour=black</g:link>
       <g:image_link>https://www.okyfit.com/media/okyfit/shop-set-model.jpg</g:image_link>
       <g:additional_image_link>https://www.okyfit.com/media/okyfit/shop-bra-front.jpg</g:additional_image_link>
       <g:additional_image_link>https://www.okyfit.com/media/okyfit/shop-top-detail.jpg</g:additional_image_link>
@@ -31,7 +31,7 @@
       <g:item_group_id>1002</g:item_group_id>
       <g:title>OKYFIT SoftSlip Bra Schwarz</g:title>
       <g:description>Ein BH fürs Training mit mittlerem Halt, der sich mit deinem Körper bewegt. Sehr weich und flexibel, die Träger bilden im Rücken ein Y. Er lässt sich vor dem Training leicht anziehen und danach ebenso leicht ausziehen, auch nach einer harten Einheit.</g:description>
-      <g:link>https://www.okyfit.com/shop/softslip-bra?colour=black</g:link>
+      <g:link>https://www.okyfit.com/de/shop/softslip-bra?colour=black</g:link>
       <g:image_link>https://www.okyfit.com/media/okyfit/shop-bra-front.jpg</g:image_link>
       <g:additional_image_link>https://www.okyfit.com/media/okyfit/shop-bra-back.jpg</g:additional_image_link>
       <g:additional_image_link>https://www.okyfit.com/media/okyfit/shop-bra-on.jpg</g:additional_image_link>
@@ -53,7 +53,7 @@
       <g:item_group_id>1003</g:item_group_id>
       <g:title>OKYFIT SoftMove Top Schwarz</g:title>
       <g:description>Ein Top, das bequem sitzt und gut aussieht. Sehr weich und flexibel, so leicht an und aus wie der passende BH. Schlicht genug für den Alltag, gemacht fürs Training.</g:description>
-      <g:link>https://www.okyfit.com/shop/softmove-top?colour=black</g:link>
+      <g:link>https://www.okyfit.com/de/shop/softmove-top?colour=black</g:link>
       <g:image_link>https://www.okyfit.com/media/okyfit/shop-top-detail.jpg</g:image_link>
       <g:additional_image_link>https://www.okyfit.com/media/okyfit/shop-set-model.jpg</g:additional_image_link>
       <g:additional_image_link>https://www.okyfit.com/media/okyfit/shop-bra-on.jpg</g:additional_image_link>

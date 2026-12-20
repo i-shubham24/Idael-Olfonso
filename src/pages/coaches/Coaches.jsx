@@ -28,7 +28,7 @@ export default function Coaches() {
 
   return (
     <>
-      <PillarHero pillar="coaches" title={c.hero.title} lead={c.hero.lead} image={media.idaelGym} focus="50% 28%">
+      <PillarHero pillar="coaches" title={c.hero.title} lead={c.hero.lead} image={media.idaelGym} focus="50% 0%">
         <Button to="/coaches/apply" size="lg">
           {c.hero.apply}
         </Button>

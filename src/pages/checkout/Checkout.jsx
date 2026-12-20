@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
 import { CaretDown, Check, Lock, Package, Storefront, Truck } from '@phosphor-icons/react'
-import { localize as toLang, useArea, useContent, useLocalize } from '../../lib/i18n'
+import { intlLocale, localize as toLang, useArea, useContent, useLocalize } from '../../lib/i18n'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { useStore } from '../../lib/store'
 import { chf, deliveryWindow, priceBag } from '../../lib/pricing'
@@ -440,7 +440,7 @@ function Tile({ name, value, checked, onChange, children }) {
 function DeliveryTiles({ value, onChange, free }) {
   const c = useArea('checkout').delivery
   const { shop, lang } = useContent()
-  const fmt = (d) => new Intl.DateTimeFormat(lang === 'de' ? 'de-CH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(d)
+  const fmt = (d) => new Intl.DateTimeFormat(intlLocale(lang), { weekday: 'short', day: 'numeric', month: 'short' }).format(d)
   const icons = { economy: Truck, priority: Package, pickup: Storefront }
   return shop.delivery.map((d) => {
     const Icon = icons[d.id]
@@ -461,7 +461,7 @@ function DeliveryTiles({ value, onChange, free }) {
 }
 
 function MethodMark({ id }) {
-  const map = { twint: 'TWINT', card: 'VISA · MC', wallet: 'Pay', postfinance: 'PF' }
+  const map = { twint: 'TWINT', card: 'VISA · MC', wallet: 'Pay' }
   return <span className="t-label rounded-[2px] bg-[#0a0a0b] px-1.5 py-1 text-[0.58rem] text-white">{map[id]}</span>
 }
 

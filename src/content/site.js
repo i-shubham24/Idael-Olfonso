@@ -29,6 +29,9 @@ export const contact = {
   followers: '186K',
   place: '8134 Adliswil, Schweiz',
   city: 'Adliswil',
+  // PLACEHOLDER: Idael's Webex Personal Room, opened by "Join on Webex" on /live.
+  // Looks like https://<company>.webex.com/meet/<name>. Idael finds it in Webex under Meetings > Personal Room.
+  webexRoom: 'https://okyfit.webex.com/meet/idael',
 }
 
 // Times are always shown in Swiss time.
@@ -58,6 +61,7 @@ export const media = {
   idaelPortrait: `${M}idael-tracksuit-portrait.jpg`,
   idaelKettlebell: `${M}idael-kettlebell.jpg`,
   idaelGym: `${M}idael-tracksuit-gym.jpg`,
+  idaelGymPortrait: `${M}idael-gym-portrait.jpg`,
   idaelStretch: `${M}idael-stretch.jpg`,
   idaelMat: `${M}idael-mat.jpg`,
   idaelSmile: `${M}idael-laugh.jpg`,
@@ -92,7 +96,9 @@ export const shop = {
     { id: 'priority', price: 10, days: [1, 1] },
     { id: 'pickup', price: 0, days: [2, 4] },
   ],
-  payments: ['twint', 'visa', 'mastercard', 'applepay', 'googlepay', 'postfinance'],
+  // Only what Stripe takes in Switzerland. TWINT is for one-off payments (shop, tickets);
+  // plans renew monthly, so they take card, Apple Pay and Google Pay.
+  payments: ['twint', 'visa', 'mastercard', 'applepay', 'googlepay'],
 }
 
 /*

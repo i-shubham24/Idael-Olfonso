@@ -4,7 +4,7 @@
   Live mode: set VITE_STRIPE_PK (publishable key) here and STRIPE_SECRET_KEY
   on the server (see api/checkout.js). The checkout then creates a Stripe
   PaymentIntent for the bag, mounts Stripe's Payment Element (TWINT, cards,
-  Apple Pay, Google Pay, PostFinance, as enabled in the Stripe dashboard)
+  Apple Pay, Google Pay, as enabled in the Stripe dashboard)
   inside our own payment step, and Stripe returns the buyer to
   /checkout/success.
 

@@ -22,7 +22,7 @@ export function Mark({ className = '', title }) {
 
 /** The word OKYFIT, set wide. Size, colour and spacing come from the surrounding element. */
 export function Wordmark({ className = '' }) {
-  return <span className={`font-sans font-semibold uppercase [font-stretch:125%] tracking-[0.14em] ${className}`}>Okyfit</span>
+  return <span translate="no" className={`font-sans font-semibold uppercase [font-stretch:125%] tracking-[0.14em] ${className}`}>Okyfit</span>
 }
 
 /**

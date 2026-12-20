@@ -132,7 +132,7 @@ export default function Apply() {
             </ol>
 
             <div className="relative mt-10 hidden aspect-[16/10] overflow-hidden rounded-[2px] bg-graphite lg:block">
-              <Img parallax image={media.classStretch} alt="" width={900} sizes="34vw" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
+              <Img parallax image={media.classCore} alt="" width={900} sizes="34vw" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
             </div>
           </div>
         </div>

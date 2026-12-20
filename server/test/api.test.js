@@ -1,0 +1,273 @@
+import { after, before, describe, test } from 'node:test'
+import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
+import { buildApp } from '../src/app.js'
+import { loadConfig } from '../src/config.js'
+import { connectDb } from '../src/db.js'
+import { createMailer } from '../src/lib/mail.js'
+import { signStripePayload } from '../src/lib/stripe.js'
+import { programBySlug } from '../src/lib/plans.js'
+
+/*
+  Runs the real app against a real Mongo (TEST_MONGODB_URI, default a local
+  Docker one on 27018), with mail kept in an outbox and Stripe faked.
+*/
+const SITE = 'http://localhost:5174'
+const API = 'http://localhost:8787'
+const config = loadConfig({
+  SITE_URL: SITE,
+  API_URL: API,
+  MONGODB_URI: process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27018',
+  MONGODB_DB: `okyfit_test_${crypto.randomBytes(4).toString('hex')}`,
+  STRIPE_SECRET_KEY: 'sk_test_fake',
+  STRIPE_WEBHOOK_SECRET: 'whsec_test',
+  STRIPE_PRICE_ELEVATE: 'price_elevate',
+  STRIPE_PRICE_IGNITE: 'price_ignite',
+  BUNNY_LIBRARY_ID: '12345',
+  BUNNY_TOKEN_KEY: 'bunny-secret',
+  TRUST_PROXY: 'true',
+})
+
+// Fake Stripe: only what the webhook and the portal ask for.
+const stripeCalls = []
+const fakeStripe = async (path, params, opts) => {
+  stripeCalls.push(path)
+  if (path.startsWith('customers/')) return { id: path.split('/')[1], email: 'Ana@Example.com' }
+  if (path === 'billing_portal/sessions') return { url: `https://billing.stripe.com/p/session/${params.customer}` }
+  throw new Error(`unexpected stripe call ${path} ${JSON.stringify(opts)}`)
+}
+
+let app, db, mailer
+let ip = 0
+const nextIp = () => `10.1.${Math.floor(++ip / 250)}.${ip % 250}`
+// A fresh client address per call (via the proxy header), so the per-IP login limit does not leak between tests.
+const origin = {
+  get origin() {
+    return SITE
+  },
+  get 'x-forwarded-for'() {
+    return nextIp()
+  },
+}
+
+before(async () => {
+  db = await connectDb(config)
+  mailer = createMailer(config, { info() {} })
+  app = await buildApp({ config, db, mailer, stripe: fakeStripe, logger: false })
+})
+after(async () => {
+  await app?.close()
+  await db?.db.dropDatabase()
+  await db?.client.close()
+})
+
+const lastLinkToken = () => new URL(mailer.outbox.at(-1).text.match(/https?:\/\/\S+/)[0]).searchParams.get('token')
+const cookieOf = (res) => res.headers['set-cookie'] && String(res.headers['set-cookie']).split(';')[0]
+
+async function signIn(email, lang = 'en') {
+  // Tests sign the same person in many times; the 3-links-per-email limit is tested on its own.
+  await db.loginTokens.deleteMany({ email })
+  await app.inject({ method: 'POST', url: '/auth/link', headers: origin, payload: { email, lang } })
+  const token = lastLinkToken()
+  const res = await app.inject({ method: 'POST', url: '/auth/verify', headers: { origin: API }, payload: { token, lang } })
+  return cookieOf(res)
+}
+
+function webhook(event) {
+  const raw = JSON.stringify(event)
+  return app.inject({
+    method: 'POST',
+    url: '/stripe/webhook',
+    headers: { 'content-type': 'application/json', 'stripe-signature': signStripePayload(raw, 'whsec_test') },
+    payload: raw,
+  })
+}
+const subEvent = (id, created, status, price = 'price_elevate', type = 'customer.subscription.updated') => ({
+  id,
+  type,
+  created,
+  data: { object: { id: 'sub_1', customer: 'cus_1', status, cancel_at_period_end: false, items: { data: [{ price: { id: price }, current_period_end: created + 86400 * 30 }] } } },
+})
+
+describe('health', () => {
+  test('answers ok when Mongo answers', async () => {
+    const res = await app.inject('/health')
+    assert.equal(res.statusCode, 200)
+    assert.deepEqual(res.json(), { ok: true })
+  })
+})
+
+describe('login by email link', () => {
+  test('refuses a bad email', async () => {
+    const res = await app.inject({ method: 'POST', url: '/auth/link', headers: origin, payload: { email: 'nope' } })
+    assert.equal(res.statusCode, 400)
+  })
+
+  test('refuses requests from other sites', async () => {
+    const res = await app.inject({ method: 'POST', url: '/auth/link', headers: { origin: 'https://evil.example' }, payload: { email: 'a@b.ch' } })
+    assert.equal(res.statusCode, 403)
+    const none = await app.inject({ method: 'POST', url: '/auth/link', payload: { email: 'a@b.ch' } })
+    assert.equal(none.statusCode, 403)
+  })
+
+  test('honeypot: answers ok, sends nothing', async () => {
+    const before = mailer.outbox.length
+    const res = await app.inject({ method: 'POST', url: '/auth/link', headers: origin, payload: { email: 'bot@spam.ch', website: 'x' } })
+    assert.equal(res.statusCode, 200)
+    assert.equal(mailer.outbox.length, before)
+  })
+
+  test('rejects unknown fields and Mongo operators', async () => {
+    const res = await app.inject({ method: 'POST', url: '/auth/link', headers: origin, payload: { email: { $gt: '' } } })
+    assert.equal(res.statusCode, 400)
+  })
+
+  test('sends a link in the visitor language, stores only its hash', async () => {
+    const res = await app.inject({ method: 'POST', url: '/auth/link', headers: origin, payload: { email: ' Lu@Example.com ', lang: 'es' } })
+    assert.equal(res.statusCode, 200)
+    const mail = mailer.outbox.at(-1)
+    assert.equal(mail.to, 'lu@example.com')
+    assert.equal(mail.subject, 'Tu acceso a OKYFIT')
+    const token = lastLinkToken()
+    assert.ok(token.length >= 40)
+    assert.equal(await db.loginTokens.countDocuments({ hash: token }), 0)
+    assert.equal(await db.loginTokens.countDocuments({ email: 'lu@example.com' }), 1)
+  })
+
+  test('at most three links per email in the link lifetime', async () => {
+    const before = mailer.outbox.length
+    for (let i = 0; i < 4; i++) await app.inject({ method: 'POST', url: '/auth/link', headers: { origin: SITE, 'x-forwarded-for': `10.0.0.${i}` }, payload: { email: 'many@example.com' } })
+    assert.equal(mailer.outbox.length - before, 3)
+  })
+
+  test('opening the link does not sign in; pressing the button does, once', async () => {
+    await app.inject({ method: 'POST', url: '/auth/link', headers: origin, payload: { email: 'ana@example.com', lang: 'de' } })
+    const token = lastLinkToken()
+
+    const page = await app.inject(`/auth/verify?token=${token}&lang=de`)
+    assert.equal(page.statusCode, 200)
+    assert.match(page.body, /Anmelden/)
+    assert.equal(page.headers['set-cookie'], undefined)
+
+    const ok = await app.inject({ method: 'POST', url: '/auth/verify', headers: { origin: API }, payload: { token, lang: 'de' } })
+    assert.equal(ok.statusCode, 303)
+    assert.equal(ok.headers.location, `${SITE}/de/members`)
+    const set = String(ok.headers['set-cookie'])
+    assert.match(set, /okyfit_session=/)
+    assert.match(set, /HttpOnly/)
+    assert.match(set, /SameSite=Lax/)
+
+    const again = await app.inject({ method: 'POST', url: '/auth/verify', headers: { origin: API }, payload: { token, lang: 'de' } })
+    assert.equal(again.statusCode, 410)
+    const expired = await app.inject(`/auth/verify?token=${token}&lang=de`)
+    assert.match(expired.body, /abgelaufen/)
+  })
+
+  test('a form posted from another site cannot sign anyone in', async () => {
+    await app.inject({ method: 'POST', url: '/auth/link', headers: origin, payload: { email: 'csrf@example.com' } })
+    const res = await app.inject({ method: 'POST', url: '/auth/verify', headers: { origin: 'https://evil.example' }, payload: { token: lastLinkToken() } })
+    assert.equal(res.statusCode, 403)
+  })
+})
+
+describe('members', () => {
+  test('/me: 401 signed out, email and no plan when signed in', async () => {
+    assert.equal((await app.inject('/me')).statusCode, 401)
+    const cookie = await signIn('new@example.com')
+    const me = await app.inject({ url: '/me', headers: { cookie } })
+    assert.deepEqual(me.json(), { email: 'new@example.com', plan: null })
+  })
+
+  test('logout ends the session', async () => {
+    const cookie = await signIn('bye@example.com')
+    const out = await app.inject({ method: 'POST', url: '/auth/logout', headers: { ...origin, cookie } })
+    assert.equal(out.statusCode, 200)
+    assert.equal((await app.inject({ url: '/me', headers: { cookie } })).statusCode, 401)
+  })
+
+  test('the site may call the API with the cookie (CORS)', async () => {
+    const res = await app.inject({ method: 'OPTIONS', url: '/me', headers: { origin: SITE, 'access-control-request-method': 'GET' } })
+    assert.equal(res.headers['access-control-allow-origin'], SITE)
+    assert.equal(res.headers['access-control-allow-credentials'], 'true')
+    const evil = await app.inject({ method: 'OPTIONS', url: '/me', headers: { origin: 'https://evil.example', 'access-control-request-method': 'GET' } })
+    assert.notEqual(evil.headers['access-control-allow-origin'], 'https://evil.example')
+  })
+})
+
+describe('plan status from Stripe', () => {
+  test('refuses a wrong signature', async () => {
+    const res = await app.inject({ method: 'POST', url: '/stripe/webhook', headers: { 'content-type': 'application/json', 'stripe-signature': 't=1,v1=00' }, payload: '{}' })
+    assert.equal(res.statusCode, 400)
+  })
+
+  test('a new subscription gives the member the plan', async () => {
+    const res = await webhook(subEvent('evt_1', 1000, 'trialing', 'price_elevate', 'customer.subscription.created'))
+    assert.equal(res.statusCode, 200)
+    const cookie = await signIn('ana@example.com')
+    const me = await app.inject({ url: '/me', headers: { cookie } })
+    assert.deepEqual(me.json(), { email: 'ana@example.com', plan: 'elevate' })
+  })
+
+  test('the same event twice is handled once', async () => {
+    const res = await webhook(subEvent('evt_1', 1000, 'trialing'))
+    assert.equal(res.json().duplicate, true)
+  })
+
+  test('an older event never overwrites a newer one', async () => {
+    await webhook(subEvent('evt_3', 3000, 'active', 'price_ignite'))
+    await webhook(subEvent('evt_2', 2000, 'canceled'))
+    const m = await db.members.findOne({ email: 'ana@example.com' })
+    assert.equal(m.subscription.status, 'active')
+    assert.equal(m.subscription.plan, 'ignite')
+    assert.equal(m.stripeCustomerId, 'cus_1')
+  })
+
+  test('a cancelled subscription removes access', async () => {
+    await webhook(subEvent('evt_4', 4000, 'canceled', 'price_ignite', 'customer.subscription.deleted'))
+    const cookie = await signIn('ana@example.com')
+    assert.equal((await app.inject({ url: '/me', headers: { cookie } })).json().plan, null)
+  })
+
+  test('billing portal for members with a Stripe customer', async () => {
+    const cookie = await signIn('ana@example.com')
+    const res = await app.inject({ method: 'POST', url: '/billing/portal', headers: { ...origin, cookie } })
+    assert.equal(res.json().url, 'https://billing.stripe.com/p/session/cus_1')
+    const other = await signIn('new@example.com')
+    assert.equal((await app.inject({ method: 'POST', url: '/billing/portal', headers: { ...origin, cookie: other } })).statusCode, 409)
+  })
+})
+
+describe('workout videos', () => {
+  test('signed out 401, unknown workout 404', async () => {
+    assert.equal((await app.inject('/videos/abs-core')).statusCode, 401)
+    assert.equal((await app.inject('/videos/nope')).statusCode, 404)
+  })
+
+  test('a workout outside the plan is refused', async () => {
+    await webhook(subEvent('evt_5', 5000, 'active', 'price_ignite'))
+    const cookie = await signIn('ana@example.com')
+    // Ignite has HIIT Full Body and Latin Dance, not Abs & Core.
+    assert.equal((await app.inject({ url: '/videos/abs-core', headers: { cookie } })).statusCode, 403)
+    // In the plan, but the film is not uploaded yet.
+    assert.equal((await app.inject({ url: '/videos/latin-dance', headers: { cookie } })).statusCode, 503)
+  })
+
+  test('a workout in the plan gets a signed Bunny link', async () => {
+    const program = programBySlug('latin-dance')
+    program.bunnyId = 'vid-latin'
+    try {
+      const cookie = await signIn('ana@example.com')
+      const res = await app.inject({ url: '/videos/latin-dance', headers: { cookie } })
+      assert.equal(res.statusCode, 200)
+      const url = new URL(res.json().url)
+      assert.equal(url.origin + url.pathname, 'https://iframe.mediadelivery.net/embed/12345/vid-latin')
+      const expires = url.searchParams.get('expires')
+      const expected = crypto.createHash('sha256').update(`bunny-secret${'vid-latin'}${expires}`).digest('hex')
+      assert.equal(url.searchParams.get('token'), expected)
+      assert.ok(Number(expires) > Date.now() / 1000 + 60 * 60)
+      assert.equal(res.headers['cache-control'], 'no-store')
+    } finally {
+      program.bunnyId = ''
+    }
+  })
+})

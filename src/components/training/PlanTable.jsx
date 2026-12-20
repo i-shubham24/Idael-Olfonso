@@ -1,7 +1,9 @@
 import { Check } from '@phosphor-icons/react'
 import { plans, programs } from '../../content/catalog/training'
 import { useArea, useL } from '../../lib/i18n'
-import Button from '../Button'
+import { TLink } from '../../lib/transition'
+import { usePlan } from '../../lib/member'
+import { PlanAction, YourPlanBadge } from './PlanButtons'
 import { Price } from '../shop/parts'
 
 /* A filled check for included, a small empty square for not included. */
@@ -48,7 +50,17 @@ export default function PlanTable({ intro }) {
     { key: 'live', label: p.live, has: (plan) => plan.live },
     { key: 'coaching', label: p.coaching, has: (plan) => plan.coaching > 0 },
   ]
-  const col = (plan) => (plan.featured ? 'bg-sand' : '')
+  // The live rows lead to the live dates.
+  const extraLabel = (x) => (
+    <TLink to="/live" className="underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current">
+      {x.label}
+    </TLink>
+  )
+  // The pale column: the member's own plan, otherwise the recommended one.
+  const { plan: mine } = usePlan()
+  const lit = (plan) => (mine ? mine.id === plan.id : plan.featured)
+  const col = (plan) => (lit(plan) ? 'bg-sand' : '')
+  const badge = (plan) => !mine && plan.featured
 
   return (
     <>
@@ -62,7 +74,8 @@ export default function PlanTable({ intro }) {
               <th key={plan.id} scope="col" className={`rounded-t-[2px] px-7 pb-8 pt-7 text-left align-top font-normal ${col(plan)}`}>
                 <p className="flex h-7 items-center justify-between gap-3">
                   <span className="t-label">{plan.name}</span>
-                  {plan.featured && <span className="t-label rounded-[2px] bg-[#baff00] px-2 py-1 text-[#0a0a0b]">{p.featured}</span>}
+                  {badge(plan) && <span className="t-label rounded-[2px] bg-[#baff00] px-2 py-1 text-[#0a0a0b]">{p.featured}</span>}
+                  <YourPlanBadge plan={plan} />
                 </p>
                 <div className="mt-8">
                   <BigPrice plan={plan} p={p} />
@@ -107,7 +120,7 @@ export default function PlanTable({ intro }) {
           {extras.map((x) => (
             <tr key={x.key}>
               <th scope="row" className="max-w-[24ch] py-3 pr-6 text-left text-[0.95rem] font-normal">
-                {x.label}
+                {extraLabel(x)}
               </th>
               {plans.map((plan) => (
                 <td key={plan.id} className={`px-7 py-3 ${col(plan)}`}>
@@ -122,9 +135,7 @@ export default function PlanTable({ intro }) {
             <td />
             {plans.map((plan) => (
               <td key={plan.id} className={`rounded-b-[2px] px-7 pb-7 pt-8 ${col(plan)}`}>
-                <Button to={`/checkout/plan/${plan.id}`} full variant={plan.featured ? 'gold' : 'ghost'} aria-label={`${p.cta}: ${plan.name}`}>
-                  {p.cta}
-                </Button>
+                <PlanAction plan={plan} label={p.choose(plan.name)} variant={plan.featured ? 'gold' : 'ghost'} />
               </td>
             ))}
           </tr>
@@ -134,10 +145,11 @@ export default function PlanTable({ intro }) {
       {/* Phones and tablets: plan by plan. */}
       <ul className="grid gap-4 md:grid-cols-2 lg:hidden">
         {plans.map((plan) => (
-          <li key={plan.id} className={`rounded-[2px] p-6 ${plan.featured ? 'bg-sand' : 'border border-ivory/10'}`}>
+          <li key={plan.id} className={`rounded-[2px] p-6 ${lit(plan) ? 'bg-sand' : 'border border-ivory/10'}`}>
             <p className="flex flex-wrap items-center justify-between gap-2">
               <span className="t-label">{plan.name}</span>
-              {plan.featured && <span className="t-label rounded-[2px] bg-ivory px-2 py-1 text-onyx">{p.featured}</span>}
+              {badge(plan) && <span className="t-label rounded-[2px] bg-ivory px-2 py-1 text-onyx">{p.featured}</span>}
+              <YourPlanBadge plan={plan} />
             </p>
             <div className="mt-6">
               <BigPrice plan={plan} p={p} />
@@ -158,14 +170,12 @@ export default function PlanTable({ intro }) {
                 return (
                   <li key={x.key} className={`flex items-center gap-3 text-[0.9rem] ${on ? '' : 'text-ivory/35'}`}>
                     <Mark on={on} labels={p} />
-                    <span>{x.label}</span>
+                    <span>{extraLabel(x)}</span>
                   </li>
                 )
               })}
             </ul>
-            <Button to={`/checkout/plan/${plan.id}`} full className="mt-7" variant={plan.featured ? 'gold' : 'ghost'} aria-label={`${p.cta}: ${plan.name}`}>
-              {p.cta}
-            </Button>
+            <PlanAction plan={plan} label={p.choose(plan.name)} variant={plan.featured ? 'gold' : 'ghost'} className="mt-7" />
           </li>
         ))}
       </ul>
