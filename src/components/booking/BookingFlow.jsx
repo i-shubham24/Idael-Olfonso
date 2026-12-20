@@ -45,7 +45,7 @@ function Field({ id, label, error, hint, children }) {
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-[#e08a78]">
+        <p id={`${id}-error`} className="text-sm text-[#c0392b]">
           {error}
         </p>
       )}
@@ -55,7 +55,7 @@ function Field({ id, label, error, hint, children }) {
 
 const inputCls = (error) =>
   `h-14 w-full rounded-[2px] px-4 text-ivory placeholder:text-stone/70 transition-colors border ${
-    error ? 'bg-[#2e1c18] border-[#e08a78]' : 'bg-onyx hover:bg-graphite focus:bg-graphite border-line focus:border-gold outline-none'
+    error ? 'border-[#c0392b] bg-[#c0392b]/[0.04] focus:border-[#c0392b] outline-none' : 'bg-onyx hover:bg-graphite focus:bg-graphite border-line focus:border-gold outline-none'
   }`
 
 function OptionBlock({ id, name, value, checked, onChange, disabled, children, className = '' }) {
@@ -508,10 +508,15 @@ function validate(f, type, errors) {
   return e
 }
 
-function DetailsStep({ type, form, setForm, errors, onBack, onSubmit, submitting }) {
+function DetailsStep({ type, form, setForm, errors, setErrors, onBack, onSubmit, submitting }) {
   const { t } = useContent()
   const b = t.booking
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
+  const set = (k) => (e) => {
+    const next = { ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }
+    setForm(next)
+    // A field marked wrong loses its message as soon as what is typed is valid.
+    if (errors[k] && !validate(next, type, b.errors)[k]) setErrors((all) => ({ ...all, [k]: undefined }))
+  }
   const described = (k, hint) => (errors[k] ? `${k}-error` : hint ? `${k}-hint` : undefined)
   return (
     <form noValidate onSubmit={onSubmit}>
@@ -592,7 +597,7 @@ function DetailsStep({ type, form, setForm, errors, onBack, onSubmit, submitting
               ))}
             </div>
             {errors.place && (
-              <p id="place-error" className="mt-2 text-sm text-[#e08a78]">
+              <p id="place-error" className="mt-2 text-sm text-[#c0392b]">
                 {errors.place}
               </p>
             )}
@@ -629,7 +634,7 @@ function DetailsStep({ type, form, setForm, errors, onBack, onSubmit, submitting
             <span className="text-ivory/80">{b.consent}</span>
           </label>
           {errors.consent && (
-            <p id="consent-error" className="mt-2 text-sm text-[#e08a78]">
+            <p id="consent-error" className="mt-2 text-sm text-[#c0392b]">
               {errors.consent}
             </p>
           )}
@@ -963,6 +968,7 @@ export default function BookingFlow({ heading = 'h2', title, intro, initialType 
                 form={form}
                 setForm={setForm}
                 errors={errors}
+                setErrors={setErrors}
                 onBack={() => go(1)}
                 onSubmit={onSubmit}
                 submitting={submitting}

@@ -257,11 +257,11 @@ export default function Newsletter() {
                       aria-invalid={status === 'error'}
                       aria-describedby={status === 'error' || status === 'failed' ? 'news-msg' : undefined}
                       className={`mt-6 h-12 w-full rounded-[2px] px-5 text-center outline-none focus-visible:outline-none text-ivory placeholder:text-stone/80 transition-colors ${
-                        status === 'error' ? 'bg-[#2e1c18]' : 'bg-graphite hover:bg-line focus:bg-line'
+                        status === 'error' ? 'border border-[#c0392b] bg-[#c0392b]/[0.04]' : 'bg-graphite hover:bg-line focus:bg-line'
                       }`}
                     />
                     {(status === 'error' || status === 'failed') && (
-                      <p id="news-msg" className="mt-3 text-sm text-[#e08a78]">
+                      <p id="news-msg" className="mt-3 text-sm text-[#c0392b]">
                         {status === 'error' ? n.error : n.failed}
                       </p>
                     )}

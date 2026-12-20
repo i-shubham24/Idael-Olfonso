@@ -120,7 +120,7 @@ export default function Account() {
     { error: a.error, password: a.errorPassword, wrong: a.wrong, locked: a.locked, failed: a.failed, google: a.googleFailed }[state] || null
 
   return (
-    <section className="relative grid min-h-svh lg:grid-cols-2" aria-labelledby="account-title">
+    <section className="relative grid min-h-svh lg:h-svh lg:min-h-[540px] lg:grid-cols-2" aria-labelledby="account-title">
       <button
         type="button"
         onClick={back}
@@ -157,7 +157,7 @@ export default function Account() {
         </ul>
       </m.div>
 
-      <div className="flex items-center pb-16 pt-24 lg:py-16">
+      <div className="flex items-center pb-3 pt-[3.75rem] lg:py-[3svh]">
         <div className="shell max-w-[560px] lg:ml-[8vw] lg:mr-auto">
           {!MEMBERS_DEMO && status === 'in' && state === 'idle' ? (
             <div>
@@ -190,17 +190,17 @@ export default function Account() {
           ) : (
             // Keyed by the view, so the heading rises again when switching between log in and sign up.
             <div key={mode}>
-              <h1 id="account-title" className="t-display text-[clamp(3.4rem,7vw,6rem)]">
+              <h1 id="account-title" className="t-display text-[clamp(2.8rem,min(7vw,11svh),6rem)]">
                 <Rise delay={mode === 'login' && state !== 'google' ? 0.3 : 0} still={still}>
                   {title}
                 </Rise>
               </h1>
               <FadeUp delay={0.45} still={still}>
-                <p className="t-lead mt-4 text-stone">{mode === 'signup' ? a.signupLead : mode === 'forgot' ? a.forgotLead : a.lead}</p>
+                <p className="t-lead mt-[1.5svh] text-stone">{mode === 'signup' ? a.signupLead : mode === 'forgot' ? a.forgotLead : a.lead}</p>
               </FadeUp>
 
               {mode !== 'forgot' && (
-                <FadeUp delay={0.55} still={still} className="mt-9">
+                <FadeUp delay={0.55} still={still} className="mt-[3.5svh]">
                   {MEMBERS_DEMO ? (
                     <Button variant="ghost-ink" size="xl" full onClick={enterDemo}>
                       <GoogleLogo size={18} weight="bold" aria-hidden="true" /> {a.google}
@@ -210,7 +210,7 @@ export default function Account() {
                       <GoogleLogo size={18} weight="bold" aria-hidden="true" /> {a.google}
                     </Button>
                   )}
-                  <p className="t-label mt-7 flex items-center gap-4 text-[#0a0a0b]/45" aria-hidden="true">
+                  <p className="t-label mt-[2.5svh] flex items-center gap-4 text-[#0a0a0b]/45" aria-hidden="true">
                     <span className="h-px flex-1 bg-[#0a0a0b]/12" />
                     {a.or}
                     <span className="h-px flex-1 bg-[#0a0a0b]/12" />
@@ -218,7 +218,7 @@ export default function Account() {
                 </FadeUp>
               )}
 
-              <form onSubmit={submit} noValidate className={mode === 'forgot' ? 'mt-10' : 'mt-4'}>
+              <form onSubmit={submit} noValidate className={mode === 'forgot' ? 'mt-[4svh]' : 'mt-[2svh]'}>
                 <FadeUp delay={0.65} still={still}>
                   <div className="relative">
                     <input
@@ -241,7 +241,7 @@ export default function Account() {
                   </div>
 
                   {mode !== 'forgot' && (
-                    <div className="relative mt-5">
+                    <div className="relative mt-[1.8svh]">
                       <input
                         id="f-password"
                         type={showPw ? 'text' : 'password'}
@@ -272,25 +272,29 @@ export default function Account() {
                     </div>
                   )}
 
-                  <p id="login-msg" role={message ? 'alert' : undefined} className={`mt-2 min-h-5 text-sm ${message ? 'text-[#c0392b]' : 'text-stone'}`}>
-                    {message || (mode === 'signup' ? a.passwordHint : '')}
-                  </p>
-                  {mode === 'login' && (
-                    <button type="button" onClick={() => switchTo('forgot')} className="mt-1 text-sm text-ivory underline underline-offset-4">
-                      {a.forgot}
-                    </button>
-                  )}
+                  {/* The message and "Forgot password?" share one line, so the page fits one screen. */}
+                  <div className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+                    <p id="login-msg" role={message ? 'alert' : undefined} className={`min-h-5 min-w-0 flex-1 text-sm ${message ? 'text-[#c0392b]' : 'text-stone'}`}>
+                      {message || (mode === 'signup' ? a.passwordHint : '')}
+                    </p>
+                    {mode === 'login' && (
+                      <button type="button" onClick={() => switchTo('forgot')} className="text-sm text-ivory underline underline-offset-4">
+                        {a.forgot}
+                      </button>
+                    )}
+                  </div>
                 </FadeUp>
                 <input type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} className="hidden" aria-hidden="true" />
                 <FadeUp delay={0.8} still={still}>
-                  <Button type="submit" size="xl" full className="mt-6" disabled={state === 'sending'}>
+                  <Button type="submit" size="xl" full className="mt-[2.5svh]" disabled={state === 'sending'}>
                     {mode === 'signup' ? a.signupCta : mode === 'forgot' ? a.forgotCta : a.cta} <ArrowRight size={14} aria-hidden="true" />
                   </Button>
                 </FadeUp>
               </form>
 
               <FadeUp delay={0.95} still={still}>
-                <p className="mt-10 border-t border-ivory/10 pt-6 text-sm text-stone">
+                <div className="mt-[3svh] flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-ivory/10 pt-[2.5svh] text-sm">
+                <p className="text-stone">
                   {mode === 'login' ? (
                     <>
                       {a.newHere}{' '}
@@ -311,11 +315,12 @@ export default function Account() {
                     </button>
                   )}
                 </p>
-                <p className="mt-3 text-sm">
+                <p>
                   <TLink to="/live" className="inline-flex items-center gap-2 text-ivory underline underline-offset-4">
                     {a.live} <ArrowRight size={13} aria-hidden="true" />
                   </TLink>
                 </p>
+                </div>
               </FadeUp>
             </div>
           )}
