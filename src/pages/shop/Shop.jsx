@@ -101,7 +101,7 @@ export default function Shop() {
 
         {/* Filters as square chips. */}
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <fieldset className="flex items-center gap-1.5">
+          <fieldset className="flex flex-wrap items-center gap-1.5">
             <legend className="t-label float-left mr-2 text-stone">{s.size}</legend>
             {SIZES.map((sz) => (
               <Chip key={sz} on={size === sz} onClick={() => set('size', size === sz ? null : sz)}>
@@ -109,7 +109,7 @@ export default function Shop() {
               </Chip>
             ))}
           </fieldset>
-          <fieldset className="flex items-center gap-1.5">
+          <fieldset className="flex flex-wrap items-center gap-1.5">
             <legend className="t-label float-left mr-2 text-stone">{s.colour}</legend>
             {colourIds.map((id) => (
               <button
@@ -134,7 +134,7 @@ export default function Shop() {
             </button>
           )}
 
-          <div className="ml-auto flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4 sm:ml-auto">
             <p className="t-label tabular text-stone" aria-live="polite">
               {s.count(list.length)}
             </p>

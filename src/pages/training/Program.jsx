@@ -121,7 +121,7 @@ function ProgramPage({ program }) {
               }`}
             >
               <div>
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                   <h3 className="t-display text-[clamp(2.6rem,4vw,3.6rem)] leading-none">{plan.name}</h3>
                   {plan.featured && (
                     <span className="t-label rounded-[2px] bg-[#0a0a0b] px-2.5 py-1.5 text-white">{pg.popular}</span>
@@ -131,7 +131,7 @@ function ProgramPage({ program }) {
               </div>
               <div>
                 <p className={`text-sm ${plan.featured ? 'text-[#0a0a0b]/60' : 'text-stone'}`}>{pg.trial(trialDays)}</p>
-                <p className="mt-1 flex items-baseline gap-2">
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="t-display tabular text-[clamp(2.4rem,3.4vw,3rem)] leading-none">
                     <Price value={plan.price} />
                   </span>
@@ -294,7 +294,7 @@ function Session({ program, names }) {
           {program.blocks.map((m, i) => (
             <li
               key={i}
-              className={`grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-t border-white/12 py-5 transition-opacity duration-500 last:border-b md:grid-cols-[10rem_1fr_auto] md:py-7 ${
+              className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-t border-white/12 py-5 transition-opacity duration-500 last:border-b md:grid-cols-[10rem_1fr_auto] md:py-7 ${
                 active === -1 || i <= active ? 'opacity-100' : 'opacity-35'
               }`}
             >

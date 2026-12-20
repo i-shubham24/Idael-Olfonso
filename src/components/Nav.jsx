@@ -161,7 +161,7 @@ export default function Nav() {
             style={{ transform: 'scaleX(0)' }}
             aria-hidden="true"
           />
-          <nav className="shell grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[4.5rem]" aria-label={t.nav.main}>
+          <nav className="shell grid h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 md:h-[4.5rem]" aria-label={t.nav.main}>
             <div className="flex items-center gap-0 sm:gap-2 md:gap-4">
               {checkout ? (
                 <TLink to="/bag" className="t-label inline-flex h-10 items-center text-ivory/70 hover:text-ivory">
@@ -192,7 +192,7 @@ export default function Nav() {
               <Logo nameClass="max-[359px]:hidden" />
             </TLink>
 
-            <div className="-mr-2.5 flex items-center justify-end gap-0.5 sm:gap-1">
+            <div className="-mr-2.5 flex min-w-0 items-center justify-end gap-0.5 sm:gap-1">
               {!checkout && (
                 <TLink to="/wishlist" className={`${iconBtn} max-sm:hidden`} aria-label={`${t.nav.wishlist}${wish.length ? `, ${wish.length}` : ''}`}>
                   <Heart size={20} weight={wish.length ? 'fill' : 'regular'} aria-hidden="true" />

@@ -599,11 +599,11 @@ function Plans() {
             const rule = dark ? 'border-white/15' : 'border-[#0a0a0b]/10'
             return (
               <Reveal as="li" key={plan.id} delay={i * 0.08} className={`flex min-w-0 flex-col rounded-[2px] p-6 md:p-8 ${dark ? 'on-dark bg-[#0a0a0b] text-white' : 'bg-sand text-[#0a0a0b]'}`}>
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="t-label">{plan.name}</span>
                   {dark && <span className="t-label rounded-[2px] bg-[#baff00] px-2 py-1 text-[#0a0a0b]">{tp.featured}</span>}
                 </div>
-                <p className="mt-6 flex items-baseline gap-2">
+                <p className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="t-label opacity-60">CHF</span>
                   <span className="t-display tabular text-[clamp(3.4rem,5vw,4.6rem)] leading-none">{plan.price}</span>
                   <span className="t-label opacity-60">{tp.perMonth}</span>

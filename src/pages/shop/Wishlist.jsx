@@ -16,7 +16,7 @@ export default function Wishlist() {
   return (
     <section className="shell min-h-[70svh] pb-16 pt-24 md:pb-24 md:pt-28" aria-labelledby="wish-title">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ivory/10 pb-6">
-        <h1 id="wish-title" className="t-display text-[clamp(3.2rem,7vw,6.5rem)]">
+        <h1 id="wish-title" className="t-display text-[clamp(2.4rem,7vw,6.5rem)]">
           {w.title}
           <sup className="t-label tabular ml-3 align-super text-sm text-stone">{String(list.length).padStart(2, '0')}</sup>
         </h1>

@@ -240,7 +240,7 @@ function PlanView({ plan }) {
 
 function Step({ dot, label, text, value, strong, last }) {
   return (
-    <li className="relative grid grid-cols-[1.25rem_1fr_auto] gap-x-3 pb-6 last:pb-0">
+    <li className="relative grid grid-cols-[1.25rem_minmax(0,1fr)_auto] gap-x-3 pb-6 last:pb-0">
       {!last && <span className="absolute bottom-0 left-[0.3rem] top-4 w-px bg-[#0a0a0b]/12" aria-hidden="true" />}
       <span className={`relative mt-1.5 h-2.5 w-2.5 rounded-[1px] ${dot}`} aria-hidden="true" />
       <span>

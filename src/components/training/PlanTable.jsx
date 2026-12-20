@@ -135,7 +135,7 @@ export default function PlanTable({ intro }) {
       <ul className="grid gap-4 md:grid-cols-2 lg:hidden">
         {plans.map((plan) => (
           <li key={plan.id} className={`rounded-[2px] p-6 ${plan.featured ? 'bg-sand' : 'border border-ivory/10'}`}>
-            <p className="flex items-center justify-between">
+            <p className="flex flex-wrap items-center justify-between gap-2">
               <span className="t-label">{plan.name}</span>
               {plan.featured && <span className="t-label rounded-[2px] bg-ivory px-2 py-1 text-onyx">{p.featured}</span>}
             </p>

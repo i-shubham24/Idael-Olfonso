@@ -167,7 +167,7 @@ function Ticket({ event, onCalendar }) {
           <span className="tabular">{event.slug.slice(0, 3).toUpperCase()}{event.start.slice(5, 10).replace('-', '')}</span>
         </p>
         <DateBlock iso={event.start} className="mt-6" />
-        <dl className="mt-8 grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-3 text-[0.95rem]">
+        <dl className="mt-8 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 text-[0.95rem] max-[319px]:grid-cols-1 max-[319px]:gap-y-1">
           <dt className="t-label pt-1 text-stone">{d.when}</dt>
           <dd translate="no">
             {days > 1
@@ -197,7 +197,7 @@ function Ticket({ event, onCalendar }) {
       <div className="p-6 md:p-8">
         {paid ? (
           <div className="grid gap-5">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <Qty value={qty} onChange={(n) => setQty(Math.max(1, Math.min(max, n)))} max={max} labels={{ qty: d.qty, less: d.less, more: d.more }} />
               <p className="text-right">
                 <span className="t-label block text-stone">{d.total}</span>

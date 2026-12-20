@@ -77,7 +77,7 @@ function ProductView({ product }) {
   return (
     <>
       <section className="shell pb-16 pt-20 md:pt-24" aria-labelledby="product-title">
-        <nav className="t-label mb-6 flex items-center gap-2 text-stone" aria-label="Breadcrumb">
+        <nav className="t-label mb-6 flex flex-wrap items-center gap-2 text-stone" aria-label="Breadcrumb">
           <TLink to="/shop" className="hover:text-ivory">{s.breadcrumb}</TLink>
           <span aria-hidden="true">/</span>
           <TLink to={`/shop?c=${product.category}`} className="hover:text-ivory">{L(category.name)}</TLink>
@@ -132,7 +132,7 @@ function ProductView({ product }) {
 
               {/* Size */}
               <div className="mt-7">
-                <div className="mb-3 flex items-center justify-between">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <p className="t-label" id="size-label">
                     {s.size}
                     {size && <span className="text-stone">: {size}</span>}
@@ -431,7 +431,7 @@ function Notify({ product }) {
       <label className="t-label mb-2 block" htmlFor="notify-email">
         {p.notify}
       </label>
-      <div className="flex gap-1.5">
+      <div className="flex flex-col gap-1.5 min-[400px]:flex-row">
         <input
           id="notify-email"
           type="email"
@@ -444,7 +444,7 @@ function Notify({ product }) {
         />
         <input type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} className="hidden" aria-hidden="true" />
         <Button type="submit" size="xl">
-          {p.notify.split(' ')[0]}
+          {p.notifyCta}
         </Button>
       </div>
       <p className="mt-2 text-sm text-stone">{p.notifyHint}</p>

@@ -38,10 +38,22 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Nothing may ever widen the page on a phone (a white strip on the right). */
+    overflow-x: clip;
+    /* A word longer than its line breaks instead of pushing the page wider (long German words). */
+    overflow-wrap: break-word;
     /* Native bits (scrollbars, autofill, any control) follow the dark theme and the gold accent. */
     color-scheme: dark;
     accent-color: var(--color-gold);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+    A grid without its own columns gets one column as wide as the screen,
+    not as wide as its longest word. Any grid-cols-* class overrides this.
+  */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   input,
