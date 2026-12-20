@@ -2,6 +2,17 @@
 export default {
   de: {
     title: 'Shop',
+    faq: {
+      title: 'Fragen',
+      items: [
+        { q: 'Wohin liefert OKYFIT?', a: 'In die Schweiz und nach Liechtenstein. Oder du holst deine Bestellung in Adliswil ab, nach Absprache.' },
+        { q: 'Wie lange dauert der Versand?', a: 'Economy 2 bis 3 Werktage für CHF 7, Priority am nächsten Werktag für CHF 10. Ab CHF 100 ist der Versand gratis.' },
+        { q: 'Kann ich meine Sendung verfolgen?', a: 'Ja. Sobald dein Paket unterwegs ist, bekommst du eine E-Mail mit der Sendungsnummer und dem Link zur Verfolgung.' },
+        { q: 'Kann ich zurückgeben?', a: 'Ja. Schick ungetragene Teile mit Etikett innert 30 Tagen zurück. Wir erstatten den Preis auf dein Zahlungsmittel.' },
+        { q: 'Wie kann ich bezahlen?', a: 'Mit TWINT, Karte, Apple Pay oder Google Pay, sicher über Stripe.' },
+        { q: 'Bekomme ich eine Rechnung?', a: 'Ja. Die Bestätigung per E-Mail enthält den Link zu Bestellung und Rechnung, die du drucken oder als PDF speichern kannst.' },
+      ],
+    },
     lead: 'Sportbekleidung, die mittrainiert. Getragen vom Team, in Adliswil verpackt.',
     count: (n) => `${n} ${n === 1 ? 'Artikel' : 'Artikel'}`,
     all: 'Alle',
@@ -115,6 +126,17 @@ export default {
   },
   en: {
     title: 'Shop',
+    faq: {
+      title: 'Questions',
+      items: [
+        { q: 'Where does OKYFIT deliver?', a: 'To Switzerland and Liechtenstein. Or pick up your order in Adliswil, by arrangement.' },
+        { q: 'How long does delivery take?', a: 'Economy 2 to 3 working days for CHF 7, Priority next working day for CHF 10. Free from CHF 100.' },
+        { q: 'Can I track my parcel?', a: 'Yes. As soon as your parcel is on its way you get an email with the tracking number and link.' },
+        { q: 'Can I return items?', a: 'Yes. Send unworn items back within 30 days with the tags on. We refund the price to your payment method.' },
+        { q: 'How can I pay?', a: 'With TWINT, card, Apple Pay or Google Pay, securely through Stripe.' },
+        { q: 'Do I get an invoice?', a: 'Yes. The confirmation email links to your order and invoice, which you can print or save as a PDF.' },
+      ],
+    },
     lead: 'Sportswear that trains with you. Worn by the team, packed in Adliswil.',
     count: (n) => `${n} ${n === 1 ? 'piece' : 'pieces'}`,
     all: 'All',
@@ -228,6 +250,17 @@ export default {
   },
   es: {
     title: 'Shop',
+    faq: {
+      title: 'Preguntas',
+      items: [
+        { q: '¿A dónde envía OKYFIT?', a: 'A Suiza y Liechtenstein. También puedes recoger tu pedido en Adliswil, previo acuerdo.' },
+        { q: '¿Cuánto tarda el envío?', a: 'Economy de 2 a 3 días laborables por CHF 7, Priority al siguiente día laborable por CHF 10. Gratis desde CHF 100.' },
+        { q: '¿Puedo seguir mi paquete?', a: 'Sí. En cuanto tu paquete sale, recibes un email con el número de seguimiento y el enlace.' },
+        { q: '¿Puedo devolver un artículo?', a: 'Sí. Devuelve las prendas sin usar y con etiqueta en un plazo de 30 días. Te reembolsamos el precio en tu medio de pago.' },
+        { q: '¿Cómo puedo pagar?', a: 'Con TWINT, tarjeta, Apple Pay o Google Pay, de forma segura con Stripe.' },
+        { q: '¿Recibo factura?', a: 'Sí. El email de confirmación incluye el enlace a tu pedido y factura, que puedes imprimir o guardar en PDF.' },
+      ],
+    },
     lead: 'Ropa deportiva que entrena contigo. La lleva el equipo, empaquetada en Adliswil.',
     count: (n) => `${n} ${n === 1 ? 'artículo' : 'artículos'}`,
     all: 'Todo',

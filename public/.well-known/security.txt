@@ -1,7 +1,7 @@
 # Security contact for OKYFIT (RFC 9116). Found a weakness? Please write to us
 # before making it public; we answer within a few working days.
 # PLACEHOLDER: replace the address with a dedicated one if the client sets one up.
-Contact: mailto:hello@okyfit.com
+Contact: mailto:idaelfit@gmail.com
 Expires: 2027-12-16T00:00:00.000Z
 Preferred-Languages: de, en
 Canonical: https://www.okyfit.com/.well-known/security.txt

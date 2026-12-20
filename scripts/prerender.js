@@ -15,12 +15,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { brand, contact, shop } from '../src/content/site.js'
+import { availability, brand, contact, local, shop } from '../src/content/site.js'
 import { products, colours, isBuyable } from '../src/content/catalog/products.js'
 import { plans, programs, trialDays } from '../src/content/catalog/training.js'
 import { events, coaches } from '../src/content/catalog/community.js'
 import trainingCopy from '../src/content/copy/areas/training.js'
 import liveCopy from '../src/content/copy/areas/live.js'
+import shopCopy from '../src/content/copy/areas/shop.js'
+import checkoutCopy from '../src/content/copy/areas/checkout.js'
 import { liveSessions } from '../src/content/catalog/live.js'
 import { DEFAULT_LANG, HREFLANG, LANGS, OG_LOCALE, prefixRoute } from '../src/lib/langs.js'
 
@@ -62,17 +64,38 @@ const ORG = {
   address: { '@type': 'PostalAddress', addressLocality: 'Adliswil', postalCode: '8134', addressCountry: 'CH' },
   sameAs: [contact.instagram],
   founder: { '@id': `${BASE_URL}/coaches/idael-alfonso#person` },
-  description: 'OKYFIT ist die Fitness Community von Personal Trainer Idael Alfonso aus Adliswil: Online Training mit drei Plänen, Live Workouts, Events in Adliswil und Zürich, Sportbekleidung und ein Netzwerk von Coaches.',
-  areaServed: { '@type': 'Country', name: 'Schweiz' },
   knowsLanguage: ['de', 'en', 'es'],
   contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: contact.email, availableLanguage: ['German', 'English', 'Spanish'] },
 }
 
-/* The training questions, per language, for the FAQ rich result and for answer engines. */
-const FAQ = trainingCopy.de.faq.items
-const faqSchema = (lang) => ({
+/* The organisation in one language: its description and where it trains. */
+const areaServed = (lang) => [...local.areaServed.map((name) => ({ '@type': 'City', name })), { '@type': 'Country', name: checkoutCopy[lang].delivery.countries.CH }]
+const org = (lang) => ({ ...ORG, description: W[lang].homeDesc, areaServed: areaServed(lang) })
+
+/*
+  Where people train in person, for Google's local results and map answers.
+  Hours are the times coaches can be booked (availability in site.js).
+*/
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const place = (lang) => ({
+  '@type': 'SportsActivityLocation',
+  '@id': `${BASE_URL}/#place`,
+  name: `${brand.name} ${local.city}`,
+  url: `${BASE_URL}/`,
+  image: `${BASE_URL}${DEFAULT_IMAGE}`,
+  email: contact.email,
+  parentOrganization: { '@id': ORG['@id'] },
+  address: { '@type': 'PostalAddress', streetAddress: local.street || undefined, postalCode: local.postalCode, addressLocality: local.city, addressRegion: local.region, addressCountry: local.country },
+  geo: { '@type': 'GeoCoordinates', latitude: local.geo.lat, longitude: local.geo.lng },
+  areaServed: areaServed(lang),
+  openingHoursSpecification: availability.week.map((w) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${DAYS[w.day]}`, opens: w.from, closes: w.to })),
+  sameAs: [contact.instagram],
+})
+
+/* Questions and answers, for the FAQ rich result and for answer engines. Same words as on the page. */
+const faqSchema = (items) => ({
   '@type': 'FAQPage',
-  mainEntity: trainingCopy[lang].faq.items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 })
 
 /* Swiss local time to an ISO date with offset (winter +01:00, summer +02:00, close enough for listings). */
@@ -244,8 +267,6 @@ const W = {
     members: ['My OKYFIT', 'OKYFIT members area.'],
   },
 }
-// German texts, also used by llms.txt.
-const pillarText = W.de.pillars
 
 /* ---------- the routes, built once per language ---------- */
 function routes(lang) {
@@ -257,7 +278,7 @@ function routes(lang) {
     page('/', {
       title: 'OKYFIT | Stronger together',
       description: w.homeDesc,
-      schemas: [ORG, { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: brand.name, url: `${BASE_URL}/`, inLanguage: LANGS.map((l) => HREFLANG[l]), publisher: { '@id': ORG['@id'] } }],
+      schemas: [org(lang), place(lang), { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: brand.name, url: `${BASE_URL}/`, inLanguage: LANGS.map((l) => HREFLANG[l]), publisher: { '@id': ORG['@id'] } }],
       text: `<h1>OKYFIT. Stronger together.</h1><ul>${Object.entries(w.pillars)
         .map(([k, v]) => `<li><a href="${P(`/${k}`)}">OKYFIT ${k[0].toUpperCase() + k.slice(1)}</a>: ${esc(v)}</li>`)
         .join('')}</ul>`,
@@ -267,6 +288,7 @@ function routes(lang) {
       description: w.teamDesc,
       image: '/media/okyfit/class-arms-up.jpg',
       trail: [['Team', '/team']],
+      schemas: [place(lang)],
       text: `<h1>OKYFIT Team</h1><p>${esc(w.pillars.team)}</p><p><a href="${P('/training')}#plans">${esc(w.trial)}</a></p>`,
     }),
     page('/training', {
@@ -275,7 +297,7 @@ function routes(lang) {
       image: '/media/okyfit/class-stretch.jpg',
       trail: [['Training', '/training']],
       schemas: [
-        faqSchema(lang),
+        faqSchema(trainingCopy[lang].faq.items),
         ...plans.map((p) => ({
           '@type': 'Offer',
           name: `OKYFIT ${p.name}`,
@@ -359,6 +381,7 @@ function routes(lang) {
           '@type': 'ItemList',
           itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(P(`/shop/${p.slug}`)), name: p.name })),
         },
+        faqSchema(shopCopy[lang].faq.items),
       ],
       text: `<h1>OKYFIT Shop</h1><ul>${products.map((p) => `<li><a href="${P(`/shop/${p.slug}`)}">${esc(p.name)}</a>${p.price ? `, CHF ${p.price}` : ''}</li>`).join('')}</ul>`,
     }),
@@ -444,8 +467,10 @@ function routes(lang) {
       description: w.liveDesc,
       image: '/media/okyfit/idael-mat.jpg',
       trail: [['Training', '/training'], ['Live', '/live']],
-      // One Event per session that has not started yet, online on Webex.
-      schemas: liveSessions
+      // One Event per session that has not started yet, online on Webex, and the questions on the page.
+      schemas: [
+        faqSchema(liveCopy[lang].faq.items),
+        ...liveSessions
         .filter((x) => Date.parse(zurich(x.start)) > Date.now())
         .map((x) => {
           const name = `OKYFIT Live: ${L(x.title) || liveCopy[lang].types[x.type]}`
@@ -463,6 +488,7 @@ function routes(lang) {
             inLanguage: inLang,
           }
         }),
+      ],
       text: `<h1>OKYFIT Live</h1><p>${esc(w.liveDesc)}</p><ul>${liveSessions
         .map((x) => `<li>${x.start.replace('T', ' ')}, ${x.minutes} ${w.min}: ${esc(liveCopy[lang].types[x.type])}</li>`)
         .join('')}</ul>`,
@@ -472,7 +498,7 @@ function routes(lang) {
       description: w.aboutDesc,
       image: '/media/okyfit/idael-tracksuit-portrait.jpg',
       trail: [[w.aboutCrumb, '/about']],
-      schemas: [ORG],
+      schemas: [org(lang)],
       text: `<h1>${w.about}</h1>`,
     }),
     page('/contact', {
@@ -480,6 +506,7 @@ function routes(lang) {
       description: w.contactDesc,
       image: '/media/okyfit/idael-tracksuit-laugh.jpg',
       trail: [[w.contact, '/contact']],
+      schemas: [place(lang)],
       text: `<h1>${w.contact}</h1><p><a href="mailto:${contact.email}">${contact.email}</a></p>`,
     }),
     ...['privacy', 'imprint', 'terms', 'shipping'].map((k) =>
@@ -564,47 +591,85 @@ function robots() {
 }
 
 /*
-  llms.txt (llmstxt.org): a plain summary of OKYFIT for AI assistants, built
-  from the same catalogue as the site, so prices and dates never drift.
+  llms.txt and llms-full.txt (llmstxt.org): a plain summary of OKYFIT for AI
+  assistants and answer engines, built from the same catalogue and copy as
+  the site, so prices, dates and answers never drift. In English, the
+  language models read best; every link has its Spanish and German twin.
 */
-function llms() {
-  // The summary is in German, so its links open the German pages.
-  const line = (url, name, text) => `- [${name}](${BASE_URL}${prefix('de', url)}): ${text}`
+const enLink = (url, name, text) => `- [${name}](${BASE_URL}${prefix('en', url)}): ${text}`
+const langLinks = `Languages: Spanish (default) ${BASE_URL}/, German ${BASE_URL}${prefix('de', '/')}, English ${BASE_URL}${prefix('en', '/')}. Every page exists in all three.`
+/* "Studio, Zürich" stays as it is; "Outdoors" becomes "Outdoors, Adliswil". */
+const where = (e) => (en(e.place).includes(e.city) ? en(e.place) : `${en(e.place)}, ${e.city}`)
+const qa = (items) => items.map((f) => `### ${f.q}\n${f.a}`).join('\n\n')
+
+function llmsHead() {
+  const w = W.en
   return `# ${brand.name}
 
-> OKYFIT ist die Fitness Community von Personal Trainer Idael Alfonso aus Adliswil (Kanton Zürich, Schweiz). Slogan: Stronger together. Online Training, Live Workouts, Events, Sportbekleidung und ein Netzwerk von Coaches. Sprachen: Deutsch, Englisch, Spanisch. Kontakt: ${contact.email}, Instagram ${contact.instagramHandle}.
+> OKYFIT is the fitness community of personal trainer ${brand.founder} from ${local.city} (canton of Zurich, Switzerland). Slogan: Stronger together. Online training with monthly plans, live workouts on Webex, events in ${local.areaServed.join(' and ')}, sportswear and a network of coaches. Prices in CHF. Contact: ${contact.email}, Instagram ${contact.instagramHandle}.
 
-## Die fünf Bereiche
-${line('/team', 'Team', pillarText.team)}
-${line('/training', 'Training', pillarText.training)}
-${line('/events', 'Events', pillarText.events)}
-${line('/shop', 'Shop', pillarText.shop)}
-${line('/coaches', 'Coaches', pillarText.coaches)}
+${langLinks}
 
-## Pläne (monatlich, in CHF, ${trialDays} Tage gratis, monatlich kündbar)
-${plans.map((p) => `- ${p.name}: CHF ${p.price} pro Monat. ${de(p.tagline)}`).join('\n')}
+## Areas
+${enLink('/team', 'Team', w.pillars.team)}
+${enLink('/training', 'Training', w.pillars.training)}
+${enLink('/live', 'Live', w.liveDesc)}
+${enLink('/events', 'Events', w.pillars.events)}
+${enLink('/shop', 'Shop', w.pillars.shop)}
+${enLink('/coaches', 'Coaches', w.pillars.coaches)}
 
+## Plans (monthly, CHF, ${trialDays} days free, cancel any month)
+${plans.map((p) => `- ${p.name}: CHF ${p.price} a month. ${en(p.tagline)}`).join('\n')}
+`
+}
+
+function llms() {
+  return `${llmsHead()}
 ## Workouts
-${programs.map((p) => line(`/training/${p.slug}`, p.name, `${de(p.summary)} ${p.minutes} Minuten.`)).join('\n')}
+${programs.map((p) => enLink(`/training/${p.slug}`, p.name, en(p.summary))).join('\n')}
 
 ## Events
-${events.map((e) => line(`/events/${e.slug}`, de(e.name), `${e.start.slice(0, 10)}, ${de(e.place)}, ${e.city}. ${de(e.summary)}`)).join('\n')}
+${events.map((e) => enLink(`/events/${e.slug}`, en(e.name), `${e.start.slice(0, 10)}, ${where(e)}. ${e.price ? `CHF ${e.price}.` : 'Free.'}`)).join('\n')}
 
-## Shop (Versand in der Schweiz)
-${products.map((p) => line(`/shop/${p.slug}`, p.name, `${de(p.tagline)}${p.price ? ` CHF ${p.price}.` : ''}`)).join('\n')}
+## Optional
+- [Full details with every answer](${BASE_URL}/llms-full.txt): plans, live sessions, shop, delivery, returns, events, coaches and frequent questions.
+${enLink('/about', W.en.about, W.en.aboutDesc)}
+${enLink('/contact', W.en.contact, W.en.contactDesc)}
+${enLink('/shipping', W.en.shipping[0], W.en.shipping[1])}
+`
+}
+
+function llmsFull() {
+  const L = inLangOf('en')
+  const delivery = checkoutCopy.en.delivery.methods
+  return `${llmsHead()}
+## Workouts
+${programs.map((p) => `### ${p.name}\n${en(p.summary)} Length: ${p.minutes} minutes. Included in: ${plans.filter((pl) => pl.programs?.includes?.(p.slug)).map((pl) => pl.name).join(', ') || 'see the plans'}.\n${BASE_URL}${prefix('en', `/training/${p.slug}`)}`).join('\n\n')}
+
+## Training questions
+${qa(trainingCopy.en.faq.items)}
+
+## Live sessions (Swiss time)
+${liveSessions.map((x) => `- ${x.start.replace('T', ' ')}, ${x.minutes} minutes: ${L(x.title) || liveCopy.en.types[x.type]}. For ${x.plans.map((id) => plans.find((p) => p.id === id)?.name).join(', ')}.`).join('\n')}
+
+## Live questions
+${qa(liveCopy.en.faq.items)}
+
+## Events
+${events.map((e) => `### ${en(e.name)}\n${e.start.replace('T', ' ')}, ${where(e)}. ${e.price ? `CHF ${e.price} a ticket.` : 'Free, sign up on the page.'} ${en(e.summary)}\n${BASE_URL}${prefix('en', `/events/${e.slug}`)}`).join('\n\n')}
+
+## Shop
+Delivery to Switzerland and Liechtenstein: ${shop.delivery.map((d) => `${delivery[d.id]?.name ?? d.id} CHF ${d.price}`).join(', ')}. Free from CHF ${shop.freeShippingFrom}. Returns within ${shop.returnDays} days.
+${products.map((p) => enLink(`/shop/${p.slug}`, p.name, `${en(p.tagline)}${p.price ? ` CHF ${p.price}.` : ''} Sizes ${p.sizes.join(', ')}.`)).join('\n')}
+
+## Shop questions
+${qa(shopCopy.en.faq.items)}
 
 ## Coaches
-${coaches.map((c) => line(`/coaches/${c.slug}`, c.name, `${de(c.role)}, ${c.city}.`)).join('\n')}
+${coaches.map((c) => enLink(`/coaches/${c.slug}`, c.name, `${en(c.role)}, ${c.city}.`)).join('\n')}
 
-## Häufige Fragen
-${FAQ.map((f) => `- ${f.q} ${f.a}`).join('\n')}
-
-## Mehr
-- Versión en español (Standard): ${BASE_URL}/
-- English version of the whole site: ${BASE_URL}${prefix('en', '/')}
-${line('/about', 'Über OKYFIT', 'Wie aus dem Training von Idael Alfonso die OKYFIT Community wurde.')}
-${line('/contact', 'Kontakt', 'E-Mail, WhatsApp, Instagram und ein kostenloses Gespräch mit einem Coach.')}
-${line('/shipping', 'Versand und Rückgabe', 'Versand in der Schweiz und Liechtenstein, Rückgabe innert 30 Tagen.')}
+## Contact
+${contact.email}. Free first call with a coach: ${BASE_URL}${prefix('en', '/contact')}
 `
 }
 
@@ -671,14 +736,15 @@ export function runPrerender() {
   write(path.join(DIST_DIR, 'sitemap.xml'), sitemap())
   write(path.join(DIST_DIR, 'robots.txt'), robots())
   write(path.join(DIST_DIR, 'llms.txt'), llms())
+  write(path.join(DIST_DIR, 'llms-full.txt'), llmsFull())
   const feed = merchantFeed()
   write(path.join(DIST_DIR, 'google-merchant.xml'), feed)
   write(path.join(DIST_DIR, 'feeds', 'google-merchant.xml'), feed)
   // Same files in public/ so the dev server serves current copies too.
-  for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt', 'google-merchant.xml', 'feeds/google-merchant.xml']) {
+  for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt', 'llms-full.txt', 'google-merchant.xml', 'feeds/google-merchant.xml']) {
     write(path.join(ROOT_DIR, 'public', f), fs.readFileSync(path.join(DIST_DIR, f), 'utf8'))
   }
-  console.log(`[prerender] ${ROUTES.length} pages, sitemap, robots.txt, llms.txt and Merchant feed written for ${BASE_URL}`)
+  console.log(`[prerender] ${ROUTES.length} pages, sitemap, robots.txt, llms.txt, llms-full.txt and Merchant feed written for ${BASE_URL}`)
 }
 
 if (process.argv[1] === __filename) runPrerender()

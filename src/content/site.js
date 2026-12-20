@@ -21,11 +21,13 @@ export const brand = {
   legalName: 'OKYFIT, Idael Alfonso',
 }
 
-// PLACEHOLDER: confirm every contact detail with the client (old site: idaelfit@gmail.com, 8134 Adliswil).
+// Contact details as on the current okyfit.com: email and Adliswil. The old site shows no phone
+// or WhatsApp, so both stay empty and every phone and WhatsApp link is hidden until a number is set.
 export const contact = {
-  phone: '+41 79 000 00 00',
-  whatsapp: '41790000000',
-  email: 'hello@okyfit.com',
+  phone: '',
+  // Digits only, with the country code, e.g. 41791234567.
+  whatsapp: '',
+  email: 'idaelfit@gmail.com',
   instagram: 'https://www.instagram.com/idael_fit/',
   instagramHandle: '@idael_fit',
   followers: '186K',
@@ -36,6 +38,19 @@ export const contact = {
   // Demo only. With the members API (VITE_MEMBERS_API) leave this empty: the room then
   // comes from the server (WEBEX_ROOM_URL), only for members, so it is not in the site's code.
   webexRoom: 'https://okyfit.webex.com/meet/idael',
+}
+
+// PLACEHOLDER: where people train with OKYFIT in person, for Google and map
+// search (Schema.org data on the home, team and contact pages). Confirm the
+// street and the studio or meeting point; the coordinates are Adliswil's centre until then.
+export const local = {
+  street: '',
+  postalCode: '8134',
+  city: 'Adliswil',
+  region: 'ZH',
+  country: 'CH',
+  geo: { lat: 47.3097, lng: 8.5249 },
+  areaServed: ['Adliswil', 'Zürich'],
 }
 
 // Times are always shown in Swiss time.

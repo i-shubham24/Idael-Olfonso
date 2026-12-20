@@ -1,0 +1,136 @@
+# OKYFIT
+
+> OKYFIT is the fitness community of personal trainer Idael Alfonso from Adliswil (canton of Zurich, Switzerland). Slogan: Stronger together. Online training with monthly plans, live workouts on Webex, events in Adliswil and Zürich, sportswear and a network of coaches. Prices in CHF. Contact: idaelfit@gmail.com, Instagram @idael_fit.
+
+Languages: Spanish (default) https://www.okyfit.com/, German https://www.okyfit.com/de, English https://www.okyfit.com/en. Every page exists in all three.
+
+## Areas
+- [Team](https://www.okyfit.com/en/team): Train online and in person, with people who keep you going.
+- [Training](https://www.okyfit.com/en/training): Three plans, five workout styles, live every two weeks.
+- [Live](https://www.okyfit.com/en/live): Every date when Idael Alfonso trains live on Webex, in Swiss time. Included in Elevate and Peak.
+- [Events](https://www.okyfit.com/en/events): Challenges, meetups and evenings where everyone comes together.
+- [Shop](https://www.okyfit.com/en/shop): Sportswear, worn and tested by the team.
+- [Coaches](https://www.okyfit.com/en/coaches): Hand-picked coaches, led by founder Idael Alfonso.
+
+## Plans (monthly, CHF, 7 days free, cancel any month)
+- Ignite: CHF 17 a month. Two online workouts at your own pace. The easy start.
+- Elevate: CHF 47 a month. All five workouts and live with the team every two weeks.
+- Peak: CHF 167 a month. Everything in Elevate, plus one personal live coaching session a month.
+
+## Workouts
+### HIIT Full Body
+45 minutes of hard intervals to music, for your whole body and your stamina. Length: 45 minutes. Included in: Ignite, Elevate, Peak.
+https://www.okyfit.com/en/training/hiit-full-body
+
+### Abs & Core
+30 minutes for abs, back and sides. For better posture. Length: 30 minutes. Included in: Elevate, Peak.
+https://www.okyfit.com/en/training/abs-core
+
+### Legs & Glutes
+Targeted strength for legs and glutes, with and without weights. Length: 30 minutes. Included in: Elevate, Peak.
+https://www.okyfit.com/en/training/legs-glutes
+
+### Body Flow
+Mobility, stretching and calm strength. For range of motion and recovery. Length: 30 minutes. Included in: Elevate, Peak.
+https://www.okyfit.com/en/training/body-flow
+
+### Latin Dance
+Dancing to Latin music, with toning exercises in between. Length: 45 minutes. Included in: Ignite, Elevate, Peak.
+https://www.okyfit.com/en/training/latin-dance
+
+## Training questions
+### Which plan suits me?
+Ignite if you want to train alone at your own pace. Elevate if you want the team to pull you along live. Peak if you also want to work on your goal with Idael one to one, once a month.
+
+### Can I cancel any time?
+Yes. You cancel for the next month, with no minimum term. Cancel within the 7 free days and you pay nothing.
+
+### Can I switch plans?
+Yes, any time. New content opens right away, the new price applies from your next payment.
+
+### What happens when I cancel?
+You keep training until the end of the month you paid for. After that the workouts are locked until you choose a plan again.
+
+### What do I need?
+A phone, tablet or laptop with internet, a mat and a little space. Light dumbbells help for some workouts.
+
+### Am I fit enough?
+Yes. Body Flow and Latin Dance suit every level, and every workout shows easier options.
+
+### What is the live training?
+Every two weeks a 45 minute session live with the coach and the team, included in Elevate and Peak.
+
+### What is the personal live coaching in Peak?
+Once a month a session just for you, live by video, built around your goal.
+
+## Live sessions (Swiss time)
+- 2027-01-07 19:00, 45 minutes: Live training with the team. For Elevate, Peak.
+- 2027-01-14 18:00, 45 minutes: Personal live coaching. For Peak.
+- 2027-01-21 19:00, 45 minutes: Live training with the team. For Elevate, Peak.
+
+## Live questions
+### How often is OKYFIT live?
+Every two weeks Idael trains live with the team for 45 minutes. Peak adds a personal live coaching session once a month.
+
+### Which plans include live training?
+Elevate and Peak. Ignite includes two on demand workouts but no live training.
+
+### How do I join a live session?
+Sign in and open the Live page. The button turns on 15 minutes before the start and opens Idael’s Webex room.
+
+### Do I need to install anything?
+No. Webex runs in your browser. On a phone or tablet the Webex app works best.
+
+### Will others see me?
+Only if you want. The camera is optional, and with a microphone you can ask questions directly.
+
+### Will I get a reminder?
+Yes. Members get an email the day before and 15 minutes before the start.
+
+### Which time zone are the dates in?
+All times are Swiss time.
+
+## Events
+### Stronger Together Challenge
+2027-01-11 07:00, Online, start in Adliswil. CHF 29 a ticket. Four weeks with three workouts a week, a weekly plan, a video call every Sunday and a finale with the team.
+https://www.okyfit.com/en/events/stronger-together-challenge
+
+### Latin Dance Night
+2027-01-23 19:00, Studio, Zürich. CHF 25 a ticket. An evening Latin Dance workout with Idael, then music and drinks with the community.
+https://www.okyfit.com/en/events/latin-dance-night
+
+### Saturday Outdoor HIIT
+2027-02-13 09:30, Outdoors, Adliswil. Free, sign up on the page. One hour of HIIT in the fresh air, open to every level. Free, please sign up.
+https://www.okyfit.com/en/events/saturday-outdoor-hiit
+
+## Shop
+Delivery to Switzerland and Liechtenstein: Swiss Post Economy CHF 7, Swiss Post Priority CHF 10, Pick up in Adliswil CHF 0. Free from CHF 100. Returns within 30 days.
+- [CurveLift Leggings](https://www.okyfit.com/en/shop/curvelift-leggings): Shapes, holds, never slips. CHF 70. Sizes XS, S, M, L, XL.
+- [SoftSlip Bra](https://www.okyfit.com/en/shop/softslip-bra): Medium support, easy on and off. CHF 40. Sizes XS, S, M, L, XL.
+- [SoftMove Top](https://www.okyfit.com/en/shop/softmove-top): For training and for after. CHF 40. Sizes XS, S, M, L, XL.
+- [Team Tracksuit](https://www.okyfit.com/en/shop/team-tracksuit): What the coaches wear. Sizes S, M, L, XL.
+
+## Shop questions
+### Where does OKYFIT deliver?
+To Switzerland and Liechtenstein. Or pick up your order in Adliswil, by arrangement.
+
+### How long does delivery take?
+Economy 2 to 3 working days for CHF 7, Priority next working day for CHF 10. Free from CHF 100.
+
+### Can I track my parcel?
+Yes. As soon as your parcel is on its way you get an email with the tracking number and link.
+
+### Can I return items?
+Yes. Send unworn items back within 30 days with the tags on. We refund the price to your payment method.
+
+### How can I pay?
+With TWINT, card, Apple Pay or Google Pay, securely through Stripe.
+
+### Do I get an invoice?
+Yes. The confirmation email links to your order and invoice, which you can print or save as a PDF.
+
+## Coaches
+- [Idael Alfonso](https://www.okyfit.com/en/coaches/idael-alfonso): Founder and head coach, Adliswil.
+
+## Contact
+idaelfit@gmail.com. Free first call with a coach: https://www.okyfit.com/en/contact

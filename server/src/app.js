@@ -21,9 +21,26 @@ import { orderActions } from './lib/orders.js'
   The OKYFIT API. Built from its parts so tests can pass a test database,
   a mail outbox and a fake Stripe.
 */
+/**
+ * A request URL as it may appear in logs: query values are hidden, because
+ * order page keys, sign-in tokens, newsletter keys and Google codes travel
+ * there. "/orders/OKY-1?key=abc" becomes "/orders/OKY-1?key=…".
+ */
+export function logUrl(url) {
+  const at = String(url).indexOf('?')
+  if (at < 0) return url
+  const names = String(url).slice(at + 1).split('&').map((p) => p.split('=')[0]).filter(Boolean)
+  return `${String(url).slice(0, at)}?${names.map((n) => `${n}=…`).join('&')}`
+}
+
 export async function buildApp({ config, db, mailer, stripe, now, fetch: fetchImpl, logger = true }) {
   const app = Fastify({
-    logger,
+    logger: logger && {
+      ...(typeof logger === 'object' ? logger : {}),
+      serializers: {
+        req: (req) => ({ method: req.method, url: logUrl(req.url), host: req.host, remoteAddress: req.ip }),
+      },
+    },
     trustProxy: config.trustProxy,
     bodyLimit: 64 * 1024,
     // Request bodies may never carry Mongo operators or prototype tricks.
@@ -62,6 +79,8 @@ export async function buildApp({ config, db, mailer, stripe, now, fetch: fetchIm
 
   app.addHook('onSend', async (req, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff')
+    // Nothing on the API belongs in search results (order pages, admin, sign in).
+    reply.header('X-Robots-Tag', 'noindex, nofollow')
     reply.header('X-Frame-Options', 'DENY')
     reply.header('Referrer-Policy', 'strict-origin-when-cross-origin')
     if (config.production) reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
@@ -73,6 +92,8 @@ export async function buildApp({ config, db, mailer, stripe, now, fetch: fetchIm
     // Never show internals to the browser.
     reply.code(status).send({ error: status >= 500 ? 'server' : err.code === 'FST_ERR_VALIDATION' ? 'invalid' : err.message })
   })
+
+  app.get('/robots.txt', async (req, reply) => reply.type('text/plain; charset=utf-8').send('User-agent: *\nDisallow: /\n'))
 
   app.get('/health', async () => {
     await db.db.command({ ping: 1 })

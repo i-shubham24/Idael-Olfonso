@@ -1,7 +1,7 @@
 import { after, before, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
-import { buildApp } from '../src/app.js'
+import { buildApp, logUrl } from '../src/app.js'
 import { loadConfig } from '../src/config.js'
 import { connectDb } from '../src/db.js'
 import { createMailer } from '../src/lib/mail.js'
@@ -108,6 +108,22 @@ describe('health', () => {
     const res = await app.inject('/health')
     assert.equal(res.statusCode, 200)
     assert.deepEqual(res.json(), { ok: true })
+  })
+})
+
+describe('logs and search engines', () => {
+  test('secret values in links never reach the logs', () => {
+    assert.equal(logUrl('/orders/OKY-1?key=s3cret&lang=es'), '/orders/OKY-1?key=…&lang=…')
+    assert.equal(logUrl('/auth/google/callback?code=abc&state=xyz'), '/auth/google/callback?code=…&state=…')
+    assert.equal(logUrl('/health'), '/health')
+  })
+
+  test('the API asks search engines to stay away', async () => {
+    const res = await app.inject('/health')
+    assert.equal(res.headers['x-robots-tag'], 'noindex, nofollow')
+    const robots = await app.inject('/robots.txt')
+    assert.equal(robots.statusCode, 200)
+    assert.match(robots.body, /Disallow: \//)
   })
 })
 

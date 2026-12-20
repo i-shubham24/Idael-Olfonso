@@ -904,14 +904,16 @@ export default function BookingFlow({ heading = 'h2', title, intro, initialType 
             <p className="max-w-[24ch] text-sm text-ivory/75">{b.personal}</p>
           </div>
 
-          <a
-            href={`https://wa.me/${contact.whatsapp}?text=${waText}`}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-6 inline-flex items-center gap-3 text-ivory/70 transition-colors hover:text-ivory"
-          >
-            <WhatsappLogo size={20} aria-hidden="true" /> {b.whatsapp}
-          </a>
+          {contact.whatsapp && (
+            <a
+              href={`https://wa.me/${contact.whatsapp}?text=${waText}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex items-center gap-3 text-ivory/70 transition-colors hover:text-ivory"
+            >
+              <WhatsappLogo size={20} aria-hidden="true" /> {b.whatsapp}
+            </a>
+          )}
         </div>
       </aside>
 

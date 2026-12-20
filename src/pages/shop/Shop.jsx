@@ -11,6 +11,7 @@ import ProductCard from '../../components/shop/ProductCard'
 import Img from '../../components/Img'
 import Reveal from '../../components/Reveal'
 import Button from '../../components/Button'
+import Faq from '../../components/training/Faq'
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL']
 const ease = [0.16, 1, 0.3, 1]
@@ -178,6 +179,7 @@ export default function Shop() {
 
       <Collection />
       <Promise />
+      <Faq title={s.faq.title} items={s.faq.items} />
     </>
   )
 }

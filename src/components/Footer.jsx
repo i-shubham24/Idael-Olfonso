@@ -142,9 +142,11 @@ export default function Footer() {
             <a className={colLink} href={contact.instagram} target="_blank" rel="noreferrer">
               <InstagramLogo size={16} aria-hidden="true" /> Instagram
             </a>
-            <a className={colLink} href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer">
-              <WhatsappLogo size={16} aria-hidden="true" /> WhatsApp
-            </a>
+            {contact.whatsapp && (
+              <a className={colLink} href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer">
+                <WhatsappLogo size={16} aria-hidden="true" /> WhatsApp
+              </a>
+            )}
             <p className="basis-full text-sm text-ivory/50 sm:mt-3">{contact.place.replace('Schweiz', t.contactWays.country)}</p>
           </FooterColumn>
         </div>

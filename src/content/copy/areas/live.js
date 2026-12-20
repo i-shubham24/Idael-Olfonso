@@ -10,6 +10,18 @@
 export default {
   de: {
     title: 'Live',
+    faq: {
+      title: 'Fragen',
+      items: [
+        { q: 'Wie oft ist OKYFIT live?', a: 'Alle zwei Wochen trainiert Idael 45 Minuten live mit dem Team. Mit Peak kommt einmal im Monat ein persönliches Livecoaching dazu.' },
+        { q: 'Welche Pläne enthalten das Livetraining?', a: 'Elevate und Peak. Ignite enthält zwei Workouts auf Abruf, aber kein Livetraining.' },
+        { q: 'Wie komme ich in die Live Einheit?', a: 'Melde dich an und öffne die Live Seite. 15 Minuten vor Beginn wird der Knopf aktiv und öffnet Idaels Webex Raum.' },
+        { q: 'Muss ich etwas installieren?', a: 'Nein. Webex läuft im Browser. Auf Handy oder Tablet geht es mit der Webex App am besten.' },
+        { q: 'Sehen mich die anderen?', a: 'Nur wenn du willst. Die Kamera ist freiwillig, mit Mikrofon kannst du direkt Fragen stellen.' },
+        { q: 'Werde ich erinnert?', a: 'Ja. Mitglieder bekommen am Tag davor und 15 Minuten vor Beginn eine E-Mail.' },
+        { q: 'In welcher Zeitzone sind die Termine?', a: 'Alle Zeiten sind Schweizer Zeit.' },
+      ],
+    },
     kicker: 'OKYFIT Live',
     hero: {
       title: 'Live mit|Idael',
@@ -68,6 +80,18 @@ export default {
   },
   en: {
     title: 'Live',
+    faq: {
+      title: 'Questions',
+      items: [
+        { q: 'How often is OKYFIT live?', a: 'Every two weeks Idael trains live with the team for 45 minutes. Peak adds a personal live coaching session once a month.' },
+        { q: 'Which plans include live training?', a: 'Elevate and Peak. Ignite includes two on demand workouts but no live training.' },
+        { q: 'How do I join a live session?', a: 'Sign in and open the Live page. The button turns on 15 minutes before the start and opens Idael’s Webex room.' },
+        { q: 'Do I need to install anything?', a: 'No. Webex runs in your browser. On a phone or tablet the Webex app works best.' },
+        { q: 'Will others see me?', a: 'Only if you want. The camera is optional, and with a microphone you can ask questions directly.' },
+        { q: 'Will I get a reminder?', a: 'Yes. Members get an email the day before and 15 minutes before the start.' },
+        { q: 'Which time zone are the dates in?', a: 'All times are Swiss time.' },
+      ],
+    },
     kicker: 'OKYFIT Live',
     hero: {
       title: 'Live with|Idael',
@@ -126,6 +150,18 @@ export default {
   },
   es: {
     title: 'Live',
+    faq: {
+      title: 'Preguntas',
+      items: [
+        { q: '¿Cada cuánto hay clases en directo?', a: 'Cada dos semanas Idael entrena en directo con el equipo durante 45 minutos. Con Peak tienes además un coaching personal en directo una vez al mes.' },
+        { q: '¿Qué planes incluyen el entrenamiento en directo?', a: 'Elevate y Peak. Ignite incluye dos entrenamientos a la carta, pero no el directo.' },
+        { q: '¿Cómo entro en una sesión en directo?', a: 'Inicia sesión y abre la página Live. El botón se activa 15 minutos antes del inicio y abre la sala de Webex de Idael.' },
+        { q: '¿Tengo que instalar algo?', a: 'No. Webex funciona en el navegador. En el móvil o la tableta va mejor con la app de Webex.' },
+        { q: '¿Me verán los demás?', a: 'Solo si quieres. La cámara es opcional y con micrófono puedes hacer preguntas directamente.' },
+        { q: '¿Me avisáis antes?', a: 'Sí. Los miembros reciben un email el día antes y 15 minutos antes del inicio.' },
+        { q: '¿En qué zona horaria están las fechas?', a: 'Todas las horas son en hora suiza.' },
+      ],
+    },
     kicker: 'OKYFIT Live',
     hero: {
       title: 'En directo|con Idael',

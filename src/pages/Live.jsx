@@ -12,6 +12,7 @@ import PillarHero from '../components/PillarHero'
 import Button from '../components/Button'
 import Title from '../components/Title'
 import Reveal from '../components/Reveal'
+import Faq from '../components/training/Faq'
 
 /*
   /live: the dates when Idael trains live on Webex.
@@ -192,6 +193,8 @@ export default function Live() {
           </ol>
         </div>
       </section>
+
+      <Faq title={l.faq.title} items={l.faq.items} />
 
       <section className="shell py-14 md:py-20" aria-labelledby="live-plans">
         <div className="grid gap-6 md:grid-cols-12 md:items-end">
