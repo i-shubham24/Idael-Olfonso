@@ -1,3 +1,4 @@
+import { endpoint } from '../lib/member'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
@@ -140,7 +141,7 @@ export default function Newsletter() {
     }
     setStatus('sending')
     try {
-      const api = import.meta.env.VITE_NEWSLETTER_API
+      const api = endpoint(import.meta.env.VITE_NEWSLETTER_API, '/forms/newsletter')
       if (api) {
         const payload = sanitizeObject({ email: value, lang })
         const res = await fetch(api, {

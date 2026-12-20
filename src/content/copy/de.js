@@ -99,7 +99,7 @@ const de = {
     privacy: 'Du kannst dich jederzeit abmelden.',
     privacyLink: 'Datenschutz',
     done: 'Danke.',
-    doneText: 'Du bist auf der Liste. Schau in dein Postfach.',
+    doneText: 'Bitte bestätige mit dem Link, den wir dir gerade gemailt haben.',
     error: 'Bitte gib eine E-Mail-Adresse wie name@beispiel.ch ein.',
     failed: 'Etwas ist schiefgelaufen. Bitte versuch es nochmals.',
     close: 'Schliessen',

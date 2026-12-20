@@ -9,12 +9,19 @@ import { stripeClient } from './lib/stripe.js'
 import authRoutes from './routes/auth.js'
 import stripeRoutes from './routes/stripe.js'
 import videoRoutes from './routes/videos.js'
+import liveRoutes from './routes/live.js'
+import googleRoutes from './routes/google.js'
+import checkoutRoutes from './routes/checkout.js'
+import orderRoutes from './routes/orders.js'
+import formRoutes from './routes/forms.js'
+import adminRoutes from './routes/admin.js'
+import { orderActions } from './lib/orders.js'
 
 /*
   The OKYFIT API. Built from its parts so tests can pass a test database,
   a mail outbox and a fake Stripe.
 */
-export async function buildApp({ config, db, mailer, stripe, logger = true }) {
+export async function buildApp({ config, db, mailer, stripe, now, fetch: fetchImpl, logger = true }) {
   const app = Fastify({
     logger,
     trustProxy: config.trustProxy,
@@ -29,6 +36,7 @@ export async function buildApp({ config, db, mailer, stripe, logger = true }) {
   app.decorate('mailer', mailer || createMailer(config, app.log))
   app.decorate('stripe', stripe || stripeClient(config))
   app.decorate('session', sessions(app))
+  app.decorate('orders', orderActions({ config, db, mailer: app.mailer, log: app.log }))
 
   await app.register(cookie)
   await app.register(formbody, { bodyLimit: 4 * 1024 })
@@ -46,6 +54,8 @@ export async function buildApp({ config, db, mailer, stripe, logger = true }) {
   app.addHook('onRequest', async (req, reply) => {
     if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return
     if (req.url.startsWith('/stripe/webhook')) return
+    // Mail apps' one-click unsubscribe posts with no Origin; it only ever unsubscribes, and needs the key from the email.
+    if (req.url.startsWith('/newsletter/unsubscribe?')) return
     const origin = req.headers.origin
     if (!origin || !allowed.has(origin)) return reply.code(403).send({ error: 'origin' })
   })
@@ -72,5 +82,11 @@ export async function buildApp({ config, db, mailer, stripe, logger = true }) {
   await app.register(authRoutes)
   await app.register(stripeRoutes)
   await app.register(videoRoutes)
+  await app.register(liveRoutes, { now })
+  await app.register(googleRoutes, { fetch: fetchImpl })
+  await app.register(checkoutRoutes)
+  await app.register(orderRoutes)
+  await app.register(formRoutes, { now })
+  await app.register(adminRoutes)
   return app
 }

@@ -2,10 +2,10 @@
   Words for /live: the dates when Idael trains live on Webex, and the button
   that opens his Webex Personal Room.
 
-  Note for Idael (not shown to visitors): the page is public until the
-  members area exists. Keep the Personal Room locked in Webex, so guests
-  wait in the lobby and you let members in; or send subscribers a meeting
-  password. Once members log in, this page moves behind the login.
+  Note for Idael (not shown to visitors): with the members API on, only
+  signed-in members whose plan includes the session get the room link, from
+  the server, while the session is open. Keep the Personal Room locked in
+  Webex anyway, so a forwarded link still waits in the lobby.
 */
 export default {
   de: {
@@ -26,6 +26,10 @@ export default {
       live: 'Jetzt live',
       open: 'Der Raum ist offen. Komm rein, Idael lässt dich gleich herein.',
       join: 'Auf Webex beitreten',
+      signIn: 'Anmelden und beitreten',
+      upgrade: (plans) => `Live ist in ${plans} dabei`,
+      opening: 'Raum wird geöffnet',
+      failed: 'Der Raum lässt sich gerade nicht öffnen. Lade die Seite neu.',
       next: 'Nächster Termin',
       startsIn: 'Beginnt in',
       units: { days: 'Tg.', hours: 'Std.', minutes: 'Min.' },
@@ -80,6 +84,10 @@ export default {
       live: 'Live now',
       open: 'The room is open. Come in, Idael will let you in shortly.',
       join: 'Join on Webex',
+      signIn: 'Sign in to join',
+      upgrade: (plans) => `Live is part of ${plans}`,
+      opening: 'Opening the room',
+      failed: 'The room will not open just now. Reload the page.',
       next: 'Next session',
       startsIn: 'Starts in',
       units: { days: 'd', hours: 'h', minutes: 'min' },
@@ -134,6 +142,10 @@ export default {
       live: 'En directo',
       open: 'La sala está abierta. Entra, Idael te dejará pasar enseguida.',
       join: 'Entrar en Webex',
+      signIn: 'Inicia sesión para entrar',
+      upgrade: (plans) => `El directo está en ${plans}`,
+      opening: 'Abriendo la sala',
+      failed: 'Ahora mismo la sala no se abre. Recarga la página.',
       next: 'Próxima sesión',
       startsIn: 'Empieza en',
       units: { days: 'd', hours: 'h', minutes: 'min' },

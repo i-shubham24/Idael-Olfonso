@@ -1,3 +1,4 @@
+import { endpoint } from '../../lib/member'
 import { useId, useRef, useState } from 'react'
 import { Check } from '@phosphor-icons/react'
 import { useArea, useContent } from '../../lib/i18n'
@@ -10,7 +11,8 @@ import Button from '../Button'
   Same protections as the other forms: honeypot, minimum fill time,
   sanitising and a small rate limit (3 sends a minute per page).
 */
-const API = import.meta.env.VITE_RSVP_API
+// Its own backend (VITE_RSVP_API, which gets /rsvp), or the members API.
+const API = endpoint(import.meta.env.VITE_RSVP_API && `${import.meta.env.VITE_RSVP_API.replace(/\/$/, '')}/rsvp`, '/forms/rsvp')
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const sent = []
 function allowed() {
@@ -56,7 +58,7 @@ export default function Rsvp({ event, onDone }) {
     const payload = sanitizeObject({ event: event.slug, name: form.name, email: form.email, people: Number(form.people), lang })
     try {
       if (API) {
-        const res = await fetch(`${API.replace(/\/$/, '')}/rsvp`, {
+        const res = await fetch(API, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),

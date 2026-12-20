@@ -98,7 +98,7 @@ const es = {
     privacy: 'Puedes darte de baja cuando quieras.',
     privacyLink: 'Privacidad',
     done: 'Gracias.',
-    doneText: 'Ya estás en la lista. Revisa tu bandeja de entrada.',
+    doneText: 'Confírmalo con el enlace que te acabamos de enviar por email.',
     error: 'Escribe un email como name@example.com.',
     failed: 'Algo salió mal. Inténtalo de nuevo.',
     close: 'Cerrar',

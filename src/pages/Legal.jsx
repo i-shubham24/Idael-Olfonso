@@ -25,7 +25,7 @@ export default function Legal({ page }) {
         <div className="grid gap-3 rounded-[2px] bg-sand p-6 md:grid-cols-[1fr_2fr] md:gap-10 md:p-8">
           <dt className="font-serif text-2xl">{t.legal.contactTitle}</dt>
           <dd className="text-ivory/70">
-            {contact.email} · {contact.place}
+            {contact.email} · {contact.place.replace('Schweiz', t.contactWays.country)}
           </dd>
         </div>
       </dl>

@@ -17,6 +17,8 @@ export const brand = {
   name: 'OKYFIT',
   slogan: 'Stronger together',
   founder: 'Idael Alfonso',
+  // PLACEHOLDER: the seller name on invoices (sole trader or company name, as registered).
+  legalName: 'OKYFIT, Idael Alfonso',
 }
 
 // PLACEHOLDER: confirm every contact detail with the client (old site: idaelfit@gmail.com, 8134 Adliswil).
@@ -31,6 +33,8 @@ export const contact = {
   city: 'Adliswil',
   // PLACEHOLDER: Idael's Webex Personal Room, opened by "Join on Webex" on /live.
   // Looks like https://<company>.webex.com/meet/<name>. Idael finds it in Webex under Meetings > Personal Room.
+  // Demo only. With the members API (VITE_MEMBERS_API) leave this empty: the room then
+  // comes from the server (WEBEX_ROOM_URL), only for members, so it is not in the site's code.
   webexRoom: 'https://okyfit.webex.com/meet/idael',
 }
 

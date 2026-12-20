@@ -3,7 +3,7 @@ import { Outlet, createBrowserRouter, useLocation } from 'react-router'
 import { LazyMotion } from 'motion/react'
 import { ScrollProvider } from './lib/scroll'
 import { TransitionProvider } from './lib/transition'
-import { DEFAULT_LANG, LANGS, LocaleProvider, barePath } from './lib/i18n'
+import { DEFAULT_LANG, LANGS, LocaleProvider, barePath, langFromPath } from './lib/i18n'
 import { StoreProvider } from './lib/store'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
@@ -45,7 +45,12 @@ const loadMotion = () => import('./lib/motionFeatures').then((r) => r.default)
 */
 function RootLayout() {
   // The login page stands on its own: no header, footer, bag or newsletter.
-  const bare = barePath(useLocation().pathname) === '/account'
+  const { pathname } = useLocation()
+  const bare = barePath(pathname) === '/account'
+  // Header and footer are built afresh when the language changes. Browser page
+  // translation (Chrome, Edge) swaps text it has translated for its own copy,
+  // and React's later updates to that text never show: keyed, nothing stale stays.
+  const lang = langFromPath(pathname)
   // Fetch the main pages quietly once the first page has settled.
   useEffect(() => {
     const id = setTimeout(() => {
@@ -59,29 +64,29 @@ function RootLayout() {
 
   return (
     <LazyMotion features={loadMotion} strict>
-    <LocaleProvider>
-      <StoreProvider>
-        <ScrollProvider>
-          <TransitionProvider>
-            {!bare && <Nav />}
-            <main id="main" tabIndex={-1} className="relative z-[2] outline-none">
-              <Suspense fallback={<div className="min-h-[100svh]" />}>
-                <Outlet />
-              </Suspense>
-            </main>
-            {!bare && (
-              <>
-                <div className="relative z-[1]">
-                  <Footer />
-                </div>
-                <BagTray />
-                <Newsletter />
-              </>
-            )}
-          </TransitionProvider>
-        </ScrollProvider>
-      </StoreProvider>
-    </LocaleProvider>
+      <LocaleProvider>
+        <StoreProvider>
+          <ScrollProvider>
+            <TransitionProvider>
+              {!bare && <Nav key={lang} />}
+              <main id="main" tabIndex={-1} className="relative z-[2] outline-none">
+                <Suspense fallback={<div className="min-h-[100svh]" />}>
+                  <Outlet />
+                </Suspense>
+              </main>
+              {!bare && (
+                <>
+                  <div className="relative z-[1]">
+                    <Footer key={lang} />
+                  </div>
+                  <BagTray />
+                  <Newsletter />
+                </>
+              )}
+            </TransitionProvider>
+          </ScrollProvider>
+        </StoreProvider>
+      </LocaleProvider>
     </LazyMotion>
   )
 }

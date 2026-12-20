@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { planById } from '../content/catalog/training.js'
+import { langFromPath, prefixRoute } from './langs.js'
 
 /*
   Who is signed in, for the members area (/members).
@@ -10,15 +11,22 @@ import { planById } from '../content/catalog/training.js'
   one unlocks. Nothing here protects anything: anyone can open the browser
   tools and change it.
 
-  The real version keeps the same shape, so the page does not change:
-    - VITE_MEMBERS_API set: GET {api}/me with the httpOnly session cookie
-      answers { email, plan } (plan from the Stripe subscription), or 401.
-    - Videos come from a private host (Vimeo, Cloudflare Stream or Mux) as
-      short-lived signed links that the server only hands out for workouts
-      in the member's plan. A locked card in the browser is only the face of
-      that check, never the check itself.
+  With VITE_MEMBERS_API set (the Fastify server in server/), the same shape
+  comes from the API instead:
+    - GET {api}/me with the httpOnly session cookie answers { email, plan }
+      (plan from the Stripe subscription), or 401. Asked once per page load
+      and shared by every component.
+    - Videos are signed Bunny Stream links that the server only hands out
+      for workouts in the member's plan; the Webex room likewise. A locked
+      card in the browser is only the face of that check, never the check.
 */
-const API = import.meta.env.VITE_MEMBERS_API || ''
+export const API = (import.meta.env.VITE_MEMBERS_API || '').replace(/\/$/, '')
+
+/**
+ * Where a form posts: its own address when one is set (VITE_RSVP_API and so on),
+ * otherwise the members API's route, otherwise '' (demo: nothing is sent).
+ */
+export const endpoint = (own, path) => (own ? own.replace(/\/$/, '') : API ? `${API}${path}` : '')
 export const MEMBERS_DEMO = !API
 const KEY = 'okyfit-demo-member'
 const EVENT = 'okyfit-member'
@@ -53,14 +61,12 @@ export function signOutDemo() {
   window.dispatchEvent(new Event(EVENT))
 }
 
-/** Sign out. Demo: forget the member in this browser. Real: POST {api}/logout clears the session cookie. */
+/** Sign out. Demo: forget the member in this browser. Real: POST {api}/auth/logout ends the session, then home in the same language. */
 export async function signOut() {
   if (MEMBERS_DEMO) return signOutDemo()
-  try {
-    await fetch(`${API}/logout`, { method: 'POST', credentials: 'include' })
-  } finally {
-    window.location.assign('/')
-  }
+  await api('/auth/logout', { method: 'POST' })
+  meState = { status: 'out', member: null }
+  window.location.assign(prefixRoute('/', langFromPath(window.location.pathname)))
 }
 
 /** What a plan unlocks. No plan: nothing. */
@@ -75,33 +81,65 @@ export function access(planId) {
 }
 
 /**
+ * Call the members API with the session cookie. Answers { status, data }:
+ * status 0 when the API cannot be reached.
+ */
+export async function api(path, { method = 'GET', body } = {}) {
+  try {
+    const res = await fetch(`${API}${path}`, {
+      method,
+      credentials: 'include',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    const data = await res.json().catch(() => null)
+    return { status: res.status, data }
+  } catch {
+    return { status: 0, data: null }
+  }
+}
+
+// Real mode: one /me answer shared by every component on the page.
+let meState = null
+let meRequest = null
+function loadMe(force = false) {
+  if (meRequest && !force) return meRequest
+  meRequest = api('/me').then(({ status, data }) => {
+    meState =
+      status === 200 && data
+        ? { status: 'in', member: { email: data.email, plan: data.plan ?? null } }
+        : { status: 'out', member: null }
+    window.dispatchEvent(new Event(EVENT))
+    return meState
+  })
+  return meRequest
+}
+
+/** Ask the API again who is signed in (after paying, the plan arrives a moment later). */
+export function refreshMember() {
+  return MEMBERS_DEMO ? Promise.resolve(null) : loadMe(true)
+}
+
+/**
  * { status: 'loading' | 'out' | 'in', member: { email, plan } | null }
  * Updates when the demo member changes anywhere on the page.
  */
 export function useMember() {
   const read = useCallback(() => {
-    const m = MEMBERS_DEMO ? readDemo() : null
-    return { status: MEMBERS_DEMO ? (m ? 'in' : 'out') : 'loading', member: m }
+    if (!MEMBERS_DEMO) return meState ?? { status: 'loading', member: null }
+    const m = readDemo()
+    return { status: m ? 'in' : 'out', member: m }
   }, [])
   const [state, setState] = useState(read)
 
   useEffect(() => {
-    if (MEMBERS_DEMO) {
-      const update = () => setState(read())
-      window.addEventListener(EVENT, update)
-      window.addEventListener('storage', update)
-      return () => {
-        window.removeEventListener(EVENT, update)
-        window.removeEventListener('storage', update)
-      }
-    }
-    let live = true
-    fetch(`${API}/me`, { credentials: 'include' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((m) => live && setState(m ? { status: 'in', member: { email: m.email, plan: m.plan ?? null } } : { status: 'out', member: null }))
-      .catch(() => live && setState({ status: 'out', member: null }))
+    const update = () => setState(read())
+    window.addEventListener(EVENT, update)
+    window.addEventListener('storage', update)
+    if (!MEMBERS_DEMO) loadMe().then(update)
     return () => {
-      live = false
+      window.removeEventListener(EVENT, update)
+      window.removeEventListener('storage', update)
     }
   }, [read])
 

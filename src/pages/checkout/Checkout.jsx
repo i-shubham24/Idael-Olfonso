@@ -510,14 +510,14 @@ function StripePayment({ form, lines, totals, lang, snapshot, validate, onProble
           contact: { email: form.email.trim(), phone: form.phone.trim(), news: form.news },
           address: { first: form.first, last: form.last, street: form.street, extra: form.extra, zip: form.zip, city: form.city, country: form.country },
         })
-        const [{ clientSecret, order, total }, stripe] = await Promise.all([createPayment(payload), loadStripe()])
+        const [{ clientSecret, order, total, key: orderKey }, stripe] = await Promise.all([createPayment(payload), loadStripe()])
         if (cancelled) return
         if (Math.abs(total - totals.total) > 0.001) onProblem(c.errors.changed)
         const elements = stripe.elements({ clientSecret, appearance: stripeAppearance, locale: lang })
         const el = elements.create('payment', { layout: { type: 'tabs' }, defaultValues: { billingDetails: { email: form.email, name: `${form.first} ${form.last}` } } })
         el.mount(mount.current)
         el.on('ready', () => !cancelled && setReady(true))
-        ref.current = { stripe, elements, number: order }
+        ref.current = { stripe, elements, number: order, orderKey }
       } catch {
         if (!cancelled) onProblem(c.errors.failed)
       }
@@ -533,7 +533,7 @@ function StripePayment({ form, lines, totals, lang, snapshot, validate, onProble
     if (!validate() || !ref.current.stripe) return
     if (!checkoutRateLimiter.isAllowed()) return onProblem(c.errors.busy)
     setStatus('paying')
-    saveOrder(snapshot(ref.current.number, null))
+    saveOrder({ ...snapshot(ref.current.number, null), key: ref.current.orderKey })
     const { error } = await ref.current.stripe.confirmPayment({
       elements: ref.current.elements,
       confirmParams: { return_url: `${window.location.origin}${toLang(`/checkout/success?order=${ref.current.number}`, lang)}` },

@@ -65,6 +65,26 @@ export function loadConfig(env = process.env) {
       tokenKey: env.BUNNY_TOKEN_KEY || '',
       linkMinutes: Number(env.BUNNY_LINK_MINUTES || 240),
     },
+
+    // Who gets the team emails (new orders, plans, sign ups), and in which language.
+    team: {
+      emails: list(env.TEAM_EMAIL),
+      lang: ['de', 'en', 'es'].includes(env.TEAM_LANG) ? env.TEAM_LANG : 'de',
+    },
+    // Members with these emails see the admin page ({API_URL}/admin): orders, tracking, sign ups.
+    adminEmails: list(env.ADMIN_EMAILS).map((e) => e.toLowerCase()),
+    // Reminder emails for live sessions and events, checked every few minutes.
+    reminders: env.REMINDERS ? env.REMINDERS !== 'off' : production,
+
+    // Sign in with Google (Google Cloud > APIs & Services > Credentials > OAuth client, type Web).
+    // Redirect URI to register there: {API_URL}/auth/google/callback
+    google: {
+      clientId: env.GOOGLE_CLIENT_ID || '',
+      clientSecret: env.GOOGLE_CLIENT_SECRET || '',
+    },
+
+    // Idael's Webex Personal Room. Only members whose plan includes the open session get it.
+    webexRoom: env.WEBEX_ROOM_URL || '',
   }
 
   if (production) {

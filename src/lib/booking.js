@@ -1,6 +1,6 @@
-import { availability, sessionTypes } from '../content/site'
-import { clubDateParts, clubTimeToDate } from './ics'
-import { addMinutes, toMinutes } from './time'
+import { availability, sessionTypes } from '../content/site.js'
+import { clubDateParts, clubTimeToDate } from './ics.js'
+import { addMinutes, toMinutes } from './clock.js'
 
 /*
   Booking engine for /book.
@@ -11,7 +11,10 @@ import { addMinutes, toMinutes } from './time'
   the booking backend (for example a serverless function in front of the
   Cal.com API): GET {api}/slots?type=&from=&to= and POST {api}/bookings.
 */
-const API = import.meta.env.VITE_BOOKING_API
+// Its own backend, or the members API (server/src/routes/forms.js) when that is set.
+// `import.meta.env` is missing when the server imports this file for slotsOn.
+const env = import.meta.env || {}
+const API = env.VITE_BOOKING_API || (env.VITE_MEMBERS_API ? `${env.VITE_MEMBERS_API.replace(/\/$/, '')}/booking` : '')
 
 export const pad = (n) => String(n).padStart(2, '0')
 export const dateKey = ({ y, m, d }) => `${y}-${pad(m)}-${pad(d)}`
@@ -46,8 +49,12 @@ function hash(str) {
   return (h >>> 0) % 1000
 }
 
-/** Bookable start times for one session type on one date (demo availability). */
-export function slotsOn(type, key, now = new Date()) {
+/**
+ * Bookable start times for one session type on one date. With `taken` (a Set
+ * of ISO start times, from the server) those are left out; without it (demo)
+ * some slots are marked taken so the week looks real.
+ */
+export function slotsOn(type, key, now = new Date(), taken = null) {
   const parts = parseKey(key)
   const day = weekday(parts)
   const earliest = now.getTime() + availability.minNoticeHours * 3600000
@@ -58,7 +65,7 @@ export function slotsOn(type, key, now = new Date()) {
       const start = clubTimeToDate(parts, time)
       if (start.getTime() < earliest) continue
       // Demo only: roughly two in five slots are already taken.
-      if (hash(`${key} ${time}`) < 400) continue
+      if (taken ? taken.has(start.toISOString()) : hash(`${key} ${time}`) < 400) continue
       out.push({ time, start: start.toISOString() })
     }
   }

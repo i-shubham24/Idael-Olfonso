@@ -1,3 +1,4 @@
+import { endpoint } from '../../lib/member'
 import { useRef, useState } from 'react'
 import { ArrowLeft, Check } from '@phosphor-icons/react'
 import { useArea, useContent } from '../../lib/i18n'
@@ -17,7 +18,7 @@ import { Chips, Field, applyAllowed, describe, inputCls } from '../../components
   service or a serverless function that emails the team). Without it the
   form shows the thank you state and sends nothing (demo mode).
 */
-const API = import.meta.env.VITE_APPLY_API
+const API = endpoint(import.meta.env.VITE_APPLY_API, '/forms/apply')
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const PHONE = /^\+?[0-9 ()]{8,20}$/
 

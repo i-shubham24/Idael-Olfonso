@@ -747,7 +747,7 @@ function Done({ type, slot, form, goal, onHome }) {
 /* the whole flow */
 
 export default function BookingFlow({ heading = 'h2', title, intro, initialType = 'consultation', showHomeLink = false }) {
-  const { t, contact, sessionTypes, images } = useContent()
+  const { t, lang, contact, sessionTypes, images } = useContent()
   const b = t.booking
   const [step, setStep] = useState(0)
   const [goal, setGoal] = useState('')
@@ -819,6 +819,7 @@ export default function BookingFlow({ heading = 'h2', title, intro, initialType 
       place,
       goals: (form.goals ?? '').trim().slice(0, 1000),
       consent: !!form.consent,
+      lang,
     })
     const result = await createBooking(cleanPayload)
     setSubmitting(false)

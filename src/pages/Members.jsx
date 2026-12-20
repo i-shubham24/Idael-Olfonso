@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 import { AnimatePresence } from 'motion/react'
 import { ArrowRight, ArrowUpRight, CalendarBlank, Lock, Play, VideoCamera } from '@phosphor-icons/react'
 import { timeZone } from '../content/site'
 import { plans, programs } from '../content/catalog/training'
-import { MEMBERS_DEMO, access, setDemoMember, signOutDemo, useMember } from '../lib/member'
+import { MEMBERS_DEMO, access, api, refreshMember, setDemoMember, signOutDemo, useMember } from '../lib/member'
 import { liveState } from '../lib/live'
 import { intlLocale, useArea, useContent, useL } from '../lib/i18n'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -39,12 +40,22 @@ export default function Members() {
   // The member's own workouts first, then the locked ones.
   const ordered = [...open, ...programs.filter((p) => !a.programs.has(p.slug))]
 
+  const welcome = useWelcome(status, member)
+
   const lead = !signedIn ? w.out.lead : a.plan ? w.hero.lead(a.plan.name, open.length, programs.length) : w.hero.noPlan
 
   return (
     <>
-      <PillarHero pillar="training" id="members-title" kicker={w.kicker} title={signedIn ? w.hero.title : w.out.title} lead={lead} image={media.idaelYellow} focus="50% 6%">
-        {signedIn ? (
+      <PillarHero
+        pillar="training"
+        id="members-title"
+        kicker={w.kicker}
+        title={signedIn ? w.hero.title : w.out.title}
+        lead={lead}
+        image={media.idaelYellow}
+        focus="50% 6%"
+      >
+        {status === 'loading' ? null : signedIn ? (
           <>
             <Button href="#workouts" size="lg">
               {w.hero.workouts}
@@ -65,6 +76,12 @@ export default function Members() {
         )}
       </PillarHero>
 
+      {welcome && (
+        <p role="status" className="shell mt-6 rounded-[2px] bg-[#baff00] px-4 py-3 text-[0.95rem] text-[#0a0a0b]">
+          {w.welcome[welcome]}
+        </p>
+      )}
+
       {MEMBERS_DEMO && <DemoStrip w={w} current={signedIn ? member.plan : undefined} signedIn={signedIn} />}
 
       <section id="workouts" className="shell scroll-mt-20 py-12 md:py-16" aria-labelledby="workouts-title">
@@ -76,7 +93,14 @@ export default function Members() {
         </div>
         <ul className="mt-8 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {ordered.map((p) => (
-            <WorkoutCard key={p.slug} program={p} unlocked={a.programs.has(p.slug)} current={a.plan} w={w} onPlay={() => setPlaying(p)} />
+            <WorkoutCard
+              key={p.slug}
+              program={p}
+              unlocked={a.programs.has(p.slug)}
+              current={a.plan}
+              w={w}
+              onPlay={() => setPlaying(p)}
+            />
           ))}
         </ul>
       </section>
@@ -89,7 +113,11 @@ export default function Members() {
         </div>
       </section>
 
-      <AnimatePresence>{playing && <Player key={playing.slug} program={playing} onClose={() => setPlaying(null)} />}</AnimatePresence>
+      {signedIn && !MEMBERS_DEMO && <History w={w} />}
+
+      <AnimatePresence>
+        {playing && <Player key={playing.slug} program={playing} onClose={() => setPlaying(null)} />}
+      </AnimatePresence>
     </>
   )
 }
@@ -117,7 +145,11 @@ function DemoStrip({ w, current, signedIn }) {
             </button>
           ))}
           {signedIn && (
-            <button type="button" onClick={signOutDemo} className="t-label h-9 rounded-[2px] px-3 text-[#0a0a0b]/60 underline underline-offset-4 hover:text-[#0a0a0b]">
+            <button
+              type="button"
+              onClick={signOutDemo}
+              className="t-label h-9 rounded-[2px] px-3 text-[#0a0a0b]/60 underline underline-offset-4 hover:text-[#0a0a0b]"
+            >
               {w.demo.out}
             </button>
           )}
@@ -168,17 +200,166 @@ function WorkoutCard({ program, unlocked, current, w, onPlay }) {
           {program.minutes} {w.workouts.min}
         </span>
       </div>
-      <h3 className={`mt-4 font-serif text-[1.55rem] leading-tight ${unlocked ? '' : 'text-[#0a0a0b]/55'}`}>{program.name}</h3>
+      <h3 className={`mt-4 font-serif text-[1.55rem] leading-tight ${unlocked ? '' : 'text-[#0a0a0b]/55'}`}>
+        {program.name}
+      </h3>
       <p className="mt-1 text-[0.9rem] text-[#0a0a0b]/60">{L(program.summary)}</p>
       {!unlocked && target && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="text-[0.85rem] text-[#0a0a0b]/55">{w.workouts.includedIn(including.map((p) => p.name).join(', '))}</span>
+          <span className="text-[0.85rem] text-[#0a0a0b]/55">
+            {w.workouts.includedIn(including.map((p) => p.name).join(', '))}
+          </span>
           <Button to={`/checkout/plan/${target.id}`} variant="ghost-ink" size="sm">
             {w.workouts.upgrade(target.name)} <ArrowRight size={13} aria-hidden="true" />
           </Button>
         </div>
       )}
     </li>
+  )
+}
+
+/*
+  Back from Stripe (/members?welcome=1): the plan reaches us through Stripe's
+  webhook, a few seconds after the payment page. Asks /me again for about 30
+  seconds. Answers which welcome line to show, or null.
+*/
+function useWelcome(status, member) {
+  const { search } = useLocation()
+  const back = new URLSearchParams(search).has('welcome')
+  const [tries, setTries] = useState(0)
+  const waiting = !MEMBERS_DEMO && back && status === 'in' && !member?.plan
+  useEffect(() => {
+    if (!waiting || tries >= 12) return
+    const id = setTimeout(() => refreshMember().then(() => setTries((n) => n + 1)), 2500)
+    return () => clearTimeout(id)
+  }, [waiting, tries])
+  if (MEMBERS_DEMO || !back || status === 'loading') return null
+  if (status === 'out') return 'signIn'
+  if (!member?.plan) return tries >= 12 ? 'late' : 'wait'
+  return null
+}
+
+/* Change card, switch or cancel: Stripe's customer portal. Demo: a disabled button and a note. */
+function PortalButton({ w }) {
+  const [state, setState] = useState('idle')
+  const open = async () => {
+    setState('busy')
+    const res = await api('/billing/portal', { method: 'POST' })
+    if (res.status === 200 && res.data?.url) return window.location.assign(res.data.url)
+    setState('failed')
+  }
+  return (
+    <>
+      <Button
+        variant="ghost-ink"
+        size="md"
+        full
+        disabled={MEMBERS_DEMO || state === 'busy'}
+        onClick={MEMBERS_DEMO ? undefined : open}
+      >
+        {w.plan.manage}
+      </Button>
+      {MEMBERS_DEMO && <p className="mt-2 text-[0.78rem] text-[#0a0a0b]/50">{w.plan.demoManage}</p>}
+      {state === 'failed' && (
+        <p role="alert" className="mt-2 text-[0.78rem] text-[#c0392b]">
+          {w.plan.portalFailed}
+        </p>
+      )}
+    </>
+  )
+}
+
+/* Shop orders (with the order and invoice page) and the plan's Stripe invoices. */
+function History({ w }) {
+  const { lang } = useContent()
+  const h = w.history
+  const [data, setData] = useState(null)
+  useEffect(() => {
+    let live = true
+    api('/me/orders').then((res) => live && setData(res.status === 200 ? res.data : 'failed'))
+    return () => {
+      live = false
+    }
+  }, [])
+  const date = (d) => new Intl.DateTimeFormat(intlLocale(lang), { timeZone, dateStyle: 'medium' }).format(new Date(d))
+  const row = 'flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-[#0a0a0b]/10 py-4'
+  const link = 'inline-flex items-center gap-1 underline underline-offset-4 hover:text-[#0a0a0b]/60'
+
+  return (
+    <section id="orders" className="shell scroll-mt-24 pb-14 md:pb-20" aria-labelledby="orders-title">
+      <Title id="orders-title" className="t-display border-b border-[#0a0a0b]/10 pb-5 text-[clamp(2.2rem,4.5vw,3.6rem)]">
+        {h.title}
+      </Title>
+      {data === null ? null : data === 'failed' ? (
+        <p role="alert" className="mt-6 text-[#c0392b]">
+          {h.failed}
+        </p>
+      ) : (
+        <div className="mt-8 grid gap-10 md:grid-cols-2">
+          <div className="min-w-0">
+            <h3 className="t-label text-[#0a0a0b]/55">{h.orders}</h3>
+            {data.orders.length ? (
+              <ul className="mt-3">
+                {data.orders.map((o) => (
+                  <li key={o.number} className={row}>
+                    <span className="min-w-0">
+                      <span className="tabular block font-medium">{o.number}</span>
+                      <span className="block text-[0.85rem] text-[#0a0a0b]/60">
+                        {date(o.createdAt)} · {h.items(o.items)} · {chf(o.total, lang)}
+                      </span>
+                    </span>
+                    <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.9rem]">
+                      <span className="t-label rounded-[2px] bg-[#baff00] px-2 py-1 text-[#0a0a0b]">{h.status[o.status] ?? o.status}</span>
+                      {o.tracking && (
+                        <a href={o.tracking} target="_blank" rel="noreferrer" className={link}>
+                          {h.track} <ArrowUpRight size={13} aria-hidden="true" />
+                        </a>
+                      )}
+                      <a href={o.url} target="_blank" rel="noreferrer" className={link}>
+                        {h.open} <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-[#0a0a0b]/60">{h.noOrders}</p>
+            )}
+          </div>
+          <div className="min-w-0">
+            <h3 className="t-label text-[#0a0a0b]/55">{h.invoices}</h3>
+            {data.invoices.length ? (
+              <ul className="mt-3">
+                {data.invoices.map((i) => (
+                  <li key={i.number || i.paidAt} className={row}>
+                    <span className="min-w-0">
+                      <span className="tabular block font-medium">{i.number}</span>
+                      <span className="block text-[0.85rem] text-[#0a0a0b]/60">
+                        {date(i.paidAt)} · {chf(i.total, lang)}
+                      </span>
+                    </span>
+                    <span className="flex flex-wrap gap-x-4 text-[0.9rem]">
+                      {i.url && (
+                        <a href={i.url} target="_blank" rel="noreferrer" className={link}>
+                          {h.open} <ArrowUpRight size={13} aria-hidden="true" />
+                        </a>
+                      )}
+                      {i.pdf && (
+                        <a href={i.pdf} target="_blank" rel="noreferrer" className={link}>
+                          {h.pdf} <ArrowUpRight size={13} aria-hidden="true" />
+                        </a>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-[#0a0a0b]/60">{h.noInvoices}</p>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -198,10 +379,7 @@ function PlanCard({ w, plan, signedIn }) {
           </p>
           <p className="mt-3 text-[0.9rem] text-[#0a0a0b]/60">{L(plan.tagline)}</p>
           <div className="mt-auto pt-6">
-            <Button variant="ghost-ink" size="md" full disabled={MEMBERS_DEMO}>
-              {w.plan.manage}
-            </Button>
-            {MEMBERS_DEMO && <p className="mt-2 text-[0.78rem] text-[#0a0a0b]/50">{w.plan.demoManage}</p>}
+            <PortalButton w={w} />
           </div>
         </>
       ) : (
@@ -224,7 +402,15 @@ function LiveCard({ w, unlocked, current }) {
   const session = open ?? next
   const when =
     session &&
-    new Intl.DateTimeFormat(intlLocale(lang), { timeZone, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(session.startDate)
+    new Intl.DateTimeFormat(intlLocale(lang), {
+      timeZone,
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(session.startDate)
   const elevate = plans.find((p) => p.live && (!current || plans.indexOf(p) > plans.indexOf(current)))
   return (
     <div className={card}>
@@ -242,7 +428,11 @@ function LiveCard({ w, unlocked, current }) {
           </div>
         </>
       ) : (
-        <Locked text={w.live.locked} to={elevate && `/checkout/plan/${elevate.id}`} label={elevate && w.workouts.upgrade(elevate.name)} />
+        <Locked
+          text={w.live.locked}
+          to={elevate && `/checkout/plan/${elevate.id}`}
+          label={elevate && w.workouts.upgrade(elevate.name)}
+        />
       )}
     </div>
   )
@@ -265,7 +455,11 @@ function CoachingCard({ w, unlocked }) {
           </div>
         </>
       ) : (
-        <Locked text={w.coaching.locked} to={peak && `/checkout/plan/${peak.id}`} label={peak && w.workouts.upgrade(peak.name)} />
+        <Locked
+          text={w.coaching.locked}
+          to={peak && `/checkout/plan/${peak.id}`}
+          label={peak && w.workouts.upgrade(peak.name)}
+        />
       )}
     </div>
   )

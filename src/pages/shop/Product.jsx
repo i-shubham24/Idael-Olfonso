@@ -1,3 +1,4 @@
+import { endpoint } from '../../lib/member'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useParams } from 'react-router'
@@ -405,7 +406,7 @@ function Notify({ product }) {
     e.preventDefault()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !validateHoneypot(hp)) return setState('error')
     if (!newsletterRateLimiter.isAllowed()) return setState('error')
-    const api = import.meta.env.VITE_NEWSLETTER_API
+    const api = endpoint(import.meta.env.VITE_NEWSLETTER_API, '/forms/newsletter')
     try {
       if (api) {
         await fetch(api, {

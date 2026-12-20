@@ -1,5 +1,8 @@
 import { timeZone } from '../content/site'
 import { currentLang, intlLocale } from './i18n'
+import { addMinutes, toMinutes } from './clock.js'
+
+export { addMinutes, toMinutes }
 
 const WEEKDAY_INDEX = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
 
@@ -19,10 +22,6 @@ export function clubNow(date = new Date()) {
   return { day, minutes: h * 60 + m, label: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}` }
 }
 
-export function toMinutes(hhmm) {
-  const [h, m] = hhmm.split(':').map(Number)
-  return h * 60 + m
-}
 
 /** "06:00" -> "6:00", "18:30" -> "18:30" (Swiss 24 hour style). */
 export function prettyTime(hhmm) {
@@ -30,10 +29,6 @@ export function prettyTime(hhmm) {
   return `${h}:${String(m).padStart(2, '0')}`
 }
 
-export function addMinutes(hhmm, mins) {
-  const t = toMinutes(hhmm) + mins
-  return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
-}
 
 const localeFor = (lang) => intlLocale(lang)
 

@@ -34,6 +34,9 @@ export function saveOrder(order) {
     /* storage blocked */
   }
 }
+/** The order and invoice page on the members API (with the key from the payment step). */
+export const orderPageUrl = (number, key) => (API && number && key ? `${API}/orders/${encodeURIComponent(number)}?key=${encodeURIComponent(key)}` : '')
+
 export function readOrder() {
   try {
     return JSON.parse(sessionStorage.getItem(ORDER_KEY) || 'null')
@@ -58,9 +61,17 @@ export function readForm() {
   }
 }
 
+import { API } from './member.js'
+
+/*
+  With the members API (VITE_MEMBERS_API) the payment is opened there, which
+  saves the order and sends the emails. Without it, the Vercel functions in api/.
+*/
 async function post(path, body) {
-  const res = await fetch(path, {
+  const res = await fetch(API ? `${API}${path}` : `/api${path}`, {
     method: 'POST',
+    // Lets the API link the order to the signed-in member.
+    credentials: API ? 'include' : 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
@@ -74,10 +85,10 @@ async function post(path, body) {
 }
 
 /** Asks the server to price the bag and open a PaymentIntent. */
-export const createPayment = (payload) => post('/api/checkout', payload)
+export const createPayment = (payload) => post('/checkout', payload)
 
 /** Asks the server for a Stripe Checkout page for a monthly plan with the free trial. */
-export const createSubscription = (payload) => post('/api/subscribe', payload)
+export const createSubscription = (payload) => post('/subscribe', payload)
 
 let stripePromise
 /** Loads Stripe.js from Stripe (required by Stripe, never bundled) once. */

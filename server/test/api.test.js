@@ -26,6 +26,9 @@ const config = loadConfig({
   BUNNY_LIBRARY_ID: '12345',
   BUNNY_TOKEN_KEY: 'bunny-secret',
   TRUST_PROXY: 'true',
+  WEBEX_ROOM_URL: 'https://okyfit.webex.com/meet/idael',
+  GOOGLE_CLIENT_ID: 'gid.apps.googleusercontent.com',
+  GOOGLE_CLIENT_SECRET: 'gsecret',
 })
 
 // Fake Stripe: only what the webhook and the portal ask for.
@@ -37,7 +40,18 @@ const fakeStripe = async (path, params, opts) => {
   throw new Error(`unexpected stripe call ${path} ${JSON.stringify(opts)}`)
 }
 
+// Fake Google token endpoint: answers an ID token with the claims the test sets.
+let googleClaims = null
+const googleCalls = []
+const fakeGoogle = async (url, init) => {
+  googleCalls.push({ url, body: Object.fromEntries(new URLSearchParams(String(init.body))) })
+  const part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
+  return { ok: true, status: 200, json: async () => ({ id_token: `${part({ alg: 'RS256' })}.${part(googleClaims)}.sig` }) }
+}
+
 let app, db, mailer
+// The clock the live room sees; tests move it.
+let clock = new Date('2026-12-01T12:00:00Z')
 let ip = 0
 const nextIp = () => `10.1.${Math.floor(++ip / 250)}.${ip % 250}`
 // A fresh client address per call (via the proxy header), so the per-IP login limit does not leak between tests.
@@ -53,7 +67,7 @@ const origin = {
 before(async () => {
   db = await connectDb(config)
   mailer = createMailer(config, { info() {} })
-  app = await buildApp({ config, db, mailer, stripe: fakeStripe, logger: false })
+  app = await buildApp({ config, db, mailer, stripe: fakeStripe, now: () => clock, fetch: fakeGoogle, logger: false })
 })
 after(async () => {
   await app?.close()
@@ -148,6 +162,8 @@ describe('login by email link', () => {
     assert.equal(page.statusCode, 200)
     assert.match(page.body, /Anmelden/)
     assert.equal(page.headers['set-cookie'], undefined)
+    // Browsers apply form-action to the redirect after the form: the site must be allowed, or sign-in stalls.
+    assert.match(page.headers['content-security-policy'], new RegExp(`form-action 'self' ${SITE}(;| )`))
 
     const ok = await app.inject({ method: 'POST', url: '/auth/verify', headers: { origin: API }, payload: { token, lang: 'de' } })
     assert.equal(ok.statusCode, 303)
@@ -268,6 +284,151 @@ describe('workout videos', () => {
       assert.equal(res.headers['cache-control'], 'no-store')
     } finally {
       program.bunnyId = ''
+    }
+  })
+})
+
+describe('live room', () => {
+  // 7 Jan 2027, 19:00 Swiss time (18:00Z): team session for Elevate and Peak.
+  const during = new Date('2027-01-07T18:10:00Z')
+
+  test('signed out 401; closed 409 even for members', async () => {
+    clock = during
+    assert.equal((await app.inject('/live/room')).statusCode, 401)
+    await webhook(subEvent('evt_6', 6000, 'active', 'price_elevate'))
+    const cookie = await signIn('ana@example.com')
+    clock = new Date('2027-01-07T17:30:00Z')
+    assert.equal((await app.inject({ url: '/live/room', headers: { cookie } })).statusCode, 409)
+  })
+
+  test('Elevate gets the room while the team session is open', async () => {
+    clock = during
+    const cookie = await signIn('ana@example.com')
+    const res = await app.inject({ url: '/live/room', headers: { cookie } })
+    assert.equal(res.statusCode, 200)
+    assert.deepEqual(res.json(), { url: 'https://okyfit.webex.com/meet/idael', session: 'team-2027-01-07', closes: '2027-01-07T18:45:00.000Z' })
+  })
+
+  test('Ignite and members without a plan are refused', async () => {
+    clock = during
+    await webhook(subEvent('evt_7', 7000, 'active', 'price_ignite'))
+    const cookie = await signIn('ana@example.com')
+    assert.equal((await app.inject({ url: '/live/room', headers: { cookie } })).statusCode, 403)
+    const none = await signIn('new@example.com')
+    assert.equal((await app.inject({ url: '/live/room', headers: { cookie: none } })).statusCode, 403)
+  })
+})
+
+const lastLink = () => new URL(mailer.outbox.at(-1).text.match(/https?:\/\/\S+/)[0])
+const post = (url, payload, headers = {}) => app.inject({ method: 'POST', url, headers: { ...origin, ...headers }, payload })
+
+describe('email and password', () => {
+  test('sign up sends a confirm link; the password only works after confirming', async () => {
+    await db.loginTokens.deleteMany({ email: 'pw@example.com' })
+    assert.equal((await post('/auth/signup', { email: 'pw@example.com', password: 'short' })).statusCode, 400)
+    const res = await post('/auth/signup', { email: 'pw@example.com', password: 'correct horse', lang: 'en' })
+    assert.equal(res.statusCode, 200)
+    assert.equal(mailer.outbox.at(-1).subject, 'Confirm your email for OKYFIT')
+    assert.equal((await post('/auth/login', { email: 'pw@example.com', password: 'correct horse' })).statusCode, 401)
+
+    const link = lastLink()
+    assert.equal(link.pathname, '/auth/verify')
+    const ok = await app.inject({ method: 'POST', url: '/auth/verify', headers: { origin: API }, payload: { token: link.searchParams.get('token'), lang: 'en' } })
+    assert.equal(ok.statusCode, 303)
+    const m = await db.members.findOne({ email: 'pw@example.com' })
+    assert.match(m.passwordHash, /^scrypt\$/)
+    assert.ok(!m.passwordHash.includes('correct horse'))
+
+    const login = await post('/auth/login', { email: 'PW@example.com', password: 'correct horse' })
+    assert.equal(login.statusCode, 200)
+    const me = await app.inject({ url: '/me', headers: { cookie: cookieOf(login) } })
+    assert.equal(me.json().email, 'pw@example.com')
+  })
+
+  test('signing up again with a taken email sends a sign-in link, not a new password', async () => {
+    await db.loginTokens.deleteMany({ email: 'pw@example.com' })
+    await post('/auth/signup', { email: 'pw@example.com', password: 'attacker pass', lang: 'en' })
+    assert.equal(mailer.outbox.at(-1).subject, 'You already have an OKYFIT account')
+    assert.equal((await post('/auth/login', { email: 'pw@example.com', password: 'attacker pass' })).statusCode, 401)
+  })
+
+  test('wrong password 401, the same for an unknown email; five wrong lock it', async () => {
+    await db.members.updateOne({ email: 'pw@example.com' }, { $set: { failedLogins: 0, lockedUntil: null } })
+    assert.equal((await post('/auth/login', { email: 'nobody@example.com', password: 'whatever1' })).statusCode, 401)
+    const codes = []
+    for (let i = 0; i < 5; i++) codes.push((await post('/auth/login', { email: 'pw@example.com', password: 'wrong pass' })).statusCode)
+    assert.deepEqual(codes, [401, 401, 401, 401, 429])
+    assert.equal((await post('/auth/login', { email: 'pw@example.com', password: 'correct horse' })).statusCode, 429)
+    await db.members.updateOne({ email: 'pw@example.com' }, { $set: { lockedUntil: null } })
+  })
+
+  test('forgot password: new password, other devices signed out', async () => {
+    const old = cookieOf(await post('/auth/login', { email: 'pw@example.com', password: 'correct horse' }))
+    await db.loginTokens.deleteMany({ email: 'pw@example.com' })
+    assert.equal((await post('/auth/forgot', { email: 'pw@example.com', lang: 'es' })).statusCode, 200)
+    assert.equal(mailer.outbox.at(-1).subject, 'Nueva contraseña para OKYFIT')
+    const link = lastLink()
+    assert.equal(link.pathname, '/auth/reset')
+    const token = link.searchParams.get('token')
+
+    const form = await app.inject(`/auth/reset?token=${token}&lang=es`)
+    assert.match(form.body, /type="password"/)
+    const short = await app.inject({ method: 'POST', url: '/auth/reset', headers: { origin: API }, payload: { token, lang: 'es', password: 'short' } })
+    assert.equal(short.statusCode, 400)
+    assert.match(short.body, /al menos 8/)
+
+    const done = await app.inject({ method: 'POST', url: '/auth/reset', headers: { origin: API }, payload: { token, lang: 'es', password: 'new secret 1' } })
+    assert.equal(done.statusCode, 303)
+    assert.equal(done.headers.location, `${SITE}/members`)
+    assert.equal((await app.inject({ url: '/me', headers: { cookie: old } })).statusCode, 401)
+    assert.equal((await post('/auth/login', { email: 'pw@example.com', password: 'new secret 1' })).statusCode, 200)
+    const again = await app.inject({ method: 'POST', url: '/auth/reset', headers: { origin: API }, payload: { token, lang: 'es', password: 'another one' } })
+    assert.equal(again.statusCode, 410)
+  })
+
+  test('forgot password works for someone with no account yet (old site members)', async () => {
+    await post('/auth/forgot', { email: 'fromwix@example.com', lang: 'de' })
+    const token = lastLink().searchParams.get('token')
+    await app.inject({ method: 'POST', url: '/auth/reset', headers: { origin: API }, payload: { token, lang: 'de', password: 'wix member' } })
+    assert.equal((await post('/auth/login', { email: 'fromwix@example.com', password: 'wix member' })).statusCode, 200)
+  })
+})
+
+describe('sign in with Google', () => {
+  async function start(lang = 'en') {
+    const res = await app.inject(`/auth/google?lang=${lang}`)
+    assert.equal(res.statusCode, 302)
+    const url = new URL(res.headers.location)
+    assert.equal(url.origin + url.pathname, 'https://accounts.google.com/o/oauth2/v2/auth')
+    assert.equal(url.searchParams.get('redirect_uri'), `${API}/auth/google/callback`)
+    assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
+    return { state: url.searchParams.get('state'), cookie: cookieOf(res) }
+  }
+  const claims = (o = {}) => ({ iss: 'https://accounts.google.com', aud: 'gid.apps.googleusercontent.com', sub: 'g-123', email: 'Gina@Gmail.com', email_verified: true, exp: Date.now() / 1000 + 600, ...o })
+
+  test('a verified Google account signs in and lands on members', async () => {
+    const { state, cookie } = await start('de')
+    googleClaims = claims()
+    const res = await app.inject({ url: `/auth/google/callback?code=abc&state=${state}`, headers: { cookie } })
+    assert.equal(res.statusCode, 303)
+    assert.equal(res.headers.location, `${SITE}/de/members`)
+    assert.equal(googleCalls.at(-1).body.code, 'abc')
+    assert.ok(googleCalls.at(-1).body.code_verifier.length >= 40)
+    const session = String(res.headers['set-cookie']).match(/okyfit_session=[^;]+/)[0]
+    assert.equal((await app.inject({ url: '/me', headers: { cookie: session } })).json().email, 'gina@gmail.com')
+  })
+
+  test('a wrong state, another app or an unverified email is refused', async () => {
+    const a = await start()
+    googleClaims = claims()
+    const bad = await app.inject({ url: `/auth/google/callback?code=abc&state=nope`, headers: { cookie: a.cookie } })
+    assert.equal(bad.headers.location, `${SITE}/en/account?error=google`)
+    for (const c of [claims({ aud: 'other-app' }), claims({ email_verified: false }), claims({ iss: 'https://evil.example' }), claims({ exp: 1 })]) {
+      const s = await start()
+      googleClaims = c
+      const res = await app.inject({ url: `/auth/google/callback?code=abc&state=${s.state}`, headers: { cookie: s.cookie } })
+      assert.equal(res.headers.location, `${SITE}/en/account?error=google`)
+      assert.equal(String(res.headers['set-cookie']).includes('okyfit_session='), false)
     }
   })
 })

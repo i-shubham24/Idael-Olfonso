@@ -98,7 +98,7 @@ const en = {
     privacy: 'You can unsubscribe at any time.',
     privacyLink: 'Privacy',
     done: 'Thank you.',
-    doneText: 'You are on the list. Watch your inbox.',
+    doneText: 'Please confirm with the link we just emailed you.',
     error: 'Please enter an email address like name@example.com.',
     failed: 'Something went wrong. Please try again.',
     close: 'Close',

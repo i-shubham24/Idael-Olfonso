@@ -1,4 +1,6 @@
-import { prefixRoute } from '../../../src/lib/langs.js'
+import { notices } from '../../../src/content/copy/notices.js'
+import { planById } from '../../../src/content/catalog/training.js'
+import { prefixRoute, safeLang } from '../../../src/lib/langs.js'
 import { planForPrice } from '../lib/plans.js'
 import { normEmail } from '../lib/tokens.js'
 import { verifyStripeSignature } from '../lib/stripe.js'
@@ -11,12 +13,18 @@ import { verifyStripeSignature } from '../lib/stripe.js'
   POST /billing/portal   { url } of Stripe's customer portal, where members
                          change their card, switch plan or cancel.
 
+  It also marks shop orders paid (emails to the customer and the team, see
+  lib/orders.js), welcomes new plan members, and keeps each plan invoice so
+  members find them in their area.
+
   In the Stripe dashboard, send these events to {API_URL}/stripe/webhook:
     checkout.session.completed
     customer.subscription.created, customer.subscription.updated, customer.subscription.deleted
+    payment_intent.succeeded, payment_intent.payment_failed
+    invoice.paid
 */
 export default async function stripeRoutes(app) {
-  const { config, db, stripe, session } = app
+  const { config, db, stripe, session, mailer, orders } = app
 
   // The webhook needs the body exactly as sent, for the signature.
   app.removeContentTypeParser('application/json')
@@ -48,8 +56,15 @@ export default async function stripeRoutes(app) {
         const email = normEmail(obj.customer_details?.email || obj.customer_email)
         const sub = await stripe(`subscriptions/${obj.subscription}`, {}, { method: 'GET' })
         await syncSubscription(sub, event.created, email)
+        await welcomePlan(email, obj.metadata?.plan || sub.metadata?.plan, obj.metadata?.lang, req.log)
       } else if (/^customer\.subscription\.(created|updated|deleted)$/.test(event.type)) {
         await syncSubscription(obj, event.created)
+      } else if (event.type === 'payment_intent.succeeded' && obj.metadata?.order) {
+        await orders.markPaid(obj.metadata.order, new Date(event.created * 1000))
+      } else if (event.type === 'payment_intent.payment_failed' && obj.metadata?.order) {
+        await orders.markFailed(obj.metadata.order)
+      } else if (event.type === 'invoice.paid') {
+        await keepInvoice(obj)
       }
     } catch (err) {
       // Let Stripe retry later: forget that we saw it.
@@ -99,6 +114,50 @@ export default async function stripeRoutes(app) {
         $or: [{ 'subscription.eventCreated': { $exists: false } }, { 'subscription.eventCreated': { $lte: eventCreated } }],
       },
       { $set: { subscription: state } },
+    )
+  }
+
+  /* A new plan: a welcome email to the member, a note to the team. Email problems never make Stripe retry. */
+  async function welcomePlan(email, planId, lang, log) {
+    const plan = planById(planId)
+    if (!email || !plan) return
+    const l = safeLang(lang)
+    const n = notices[l]
+    try {
+      await mailer.deliver({
+        to: email,
+        lang: l,
+        subject: n.plan.subject(plan.name),
+        hello: n.hello(),
+        paragraphs: [n.plan.text],
+        button: { label: n.plan.button, url: `${config.siteUrl}${prefixRoute('/account', l)}` },
+        sign: n.sign,
+      })
+      await mailer.team({ subject: notices[config.team.lang].team.plan(plan.name, email), paragraphs: [email] })
+    } catch (err) {
+      log.error({ err }, 'plan welcome email failed')
+    }
+  }
+
+  /* A paid plan invoice: kept so the member can open Stripe's PDF from the members area. */
+  async function keepInvoice(inv) {
+    if (!inv.id || inv.amount_paid <= 0) return
+    const email = normEmail(inv.customer_email)
+    await db.invoices.updateOne(
+      { stripeId: inv.id },
+      {
+        $set: {
+          stripeId: inv.id,
+          email,
+          number: inv.number,
+          total: inv.amount_paid / 100,
+          currency: String(inv.currency || 'chf').toUpperCase(),
+          hostedUrl: inv.hosted_invoice_url,
+          pdfUrl: inv.invoice_pdf,
+          paidAt: new Date((inv.status_transitions?.paid_at || inv.created) * 1000),
+        },
+      },
+      { upsert: true },
     )
   }
 

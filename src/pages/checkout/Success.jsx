@@ -7,7 +7,7 @@ import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { useReducedMotion } from '../../lib/media'
 import { useStore } from '../../lib/store'
 import { priceBag } from '../../lib/pricing'
-import { readOrder, saveOrder } from '../../lib/checkout'
+import { orderPageUrl, readOrder, saveOrder } from '../../lib/checkout'
 import Button from '../../components/Button'
 import { TrialButton } from '../../components/training/PlanButtons'
 import Receipt from '../../components/shop/Receipt'
@@ -84,6 +84,14 @@ export default function Success() {
                 </div>
               )}
             </dl>
+          )}
+          {order && !failed && orderPageUrl(order.number, order.key) && (
+            <p className="mt-8">
+              <Button href={orderPageUrl(order.number, order.key)} variant="ghost" size="lg">
+                {d.orderPage}
+              </Button>
+              <span className="mt-3 block text-sm text-stone">{d.orderPageText}</span>
+            </p>
           )}
 
           <h2 className="t-label mt-14 text-stone">{d.next}</h2>
