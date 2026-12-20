@@ -1,5 +1,6 @@
 import { priceBag } from '../src/lib/pricing.js'
 import { shop } from '../src/content/site.js'
+import { safeLang } from '../src/lib/langs.js'
 import { EMAIL_RE, clean, limited, orderNumber, readJson, sameOrigin, send, stripe } from './_stripe.js'
 
 /*
@@ -69,7 +70,7 @@ export default async function handler(req, res) {
         shipping_chf: totals.shipping.toFixed(2),
         name,
         news: body.contact?.news ? 'yes' : 'no',
-        lang: body.lang === 'en' ? 'en' : 'de',
+        lang: safeLang(body.lang),
       },
     })
     return send(res, 200, { clientSecret: intent.client_secret, order, total: totals.total })

@@ -16,11 +16,6 @@
       "permanent": true
     },
     {
-      "source": "/live",
-      "destination": "/account",
-      "permanent": true
-    },
-    {
       "source": "/category/:path*",
       "destination": "/shop",
       "permanent": true

@@ -1,8 +1,7 @@
-import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react'
+import { ArrowRight } from '@phosphor-icons/react'
 import { useArea, useContent } from '../lib/i18n'
 import { TLink } from '../lib/transition'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-import { PILLARS } from '../components/PillarHero'
 import Button from '../components/Button'
 import Img from '../components/Img'
 import Reveal from '../components/Reveal'
@@ -13,21 +12,13 @@ import Title from '../components/Title'
   1. A three line headline with a tall photo beside it, facts in a ruled row.
   2. How it grew, in three chapters, each with its own photo.
   3. The slogan set across the page with small photos between the words.
-  4. The five parts as a ruled index, each a link.
-  5. What we believe in, as ruled pairs; then the founder.
+  4. What we believe in, as ruled pairs; then the founder.
 */
 export default function About() {
   const a = useArea('about')
   const { t, media } = useContent()
   useDocumentTitle(a.title)
 
-  const pillarImages = {
-    team: media.classArmsUp,
-    training: media.classStretch,
-    events: media.classDance,
-    shop: media.setModel,
-    coaches: media.idaelPortrait,
-  }
   const sloganWords = a.slogan.split(' ')
   const chapterImages = [media.idaelSmile, media.classCore, media.classArmsUp]
   const chapterFocus = ['50% 25%', '50% 40%', '50% 30%']
@@ -106,36 +97,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* 4. The five parts */}
-      <section className="shell py-16 md:py-24" aria-labelledby="pillars-title">
-        <Title id="pillars-title" className="t-display text-[clamp(2.8rem,6vw,6rem)]">
-          {a.pillarsTitle}
-        </Title>
-        <ul className="mt-14 border-b border-line md:mt-14">
-          {PILLARS.map((p, i) => (
-            <Reveal as="li" key={p} delay={i * 0.05}>
-              <TLink
-                to={`/${p}`}
-                className="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 border-t border-line py-6 md:grid-cols-[4rem_minmax(0,5fr)_minmax(0,5fr)_6rem_auto] md:gap-x-6 md:py-8"
-              >
-                <span className="t-label tabular text-gold">{String(i + 1).padStart(2, '0')}</span>
-                <span className="t-display text-[clamp(2.4rem,5vw,4.6rem)] leading-none transition-transform duration-700 ease-[var(--ease-out-expo)] md:group-hover:translate-x-3">
-                  {t.nav[p]}
-                </span>
-                <span className="col-span-2 col-start-2 mt-3 max-w-[40ch] text-ivory/70 md:col-span-1 md:col-start-auto md:mt-0">{a.pillarsText[p]}</span>
-                <span className="relative hidden aspect-[4/5] w-24 overflow-hidden rounded-[2px] bg-graphite opacity-0 transition-opacity duration-500 group-hover:opacity-100 md:block">
-                  <Img image={pillarImages[p]} alt="" grade={p !== 'shop'} width={300} sizes="96px" className="absolute inset-0 h-full w-full object-cover" />
-                </span>
-                <span className="row-start-1 grid h-11 w-11 place-items-center rounded-[2px] border border-line transition-colors duration-500 group-hover:border-transparent group-hover:bg-gold md:row-auto">
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </span>
-              </TLink>
-            </Reveal>
-          ))}
-        </ul>
-      </section>
-
-      {/* 5. Values, then the founder */}
+      {/* 4. Values, then the founder */}
       <section className="bg-sand py-16 md:py-24" aria-labelledby="values-title">
         <div className="shell">
           <Title id="values-title" className="t-display text-[clamp(2.8rem,5.5vw,5.5rem)]">

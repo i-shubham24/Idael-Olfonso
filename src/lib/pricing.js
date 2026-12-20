@@ -11,6 +11,7 @@
 import { productBySku, isBuyable } from '../content/catalog/products.js'
 import { eventBySlug } from '../content/catalog/community.js'
 import { shop } from '../content/site.js'
+import { DEFAULT_LANG, PRICE_LOCALE } from './langs.js'
 
 export const MAX_QTY = 10
 
@@ -67,9 +68,9 @@ export function priceBag(lines, delivery) {
   }
 }
 
-/** "CHF 70.00" in Swiss format. */
-export function chf(value, lang = 'de') {
-  return new Intl.NumberFormat(lang === 'de' ? 'de-CH' : 'en-CH', {
+/** "CHF 70.00" in Swiss format, "70,00 CHF" in Spanish. */
+export function chf(value, lang = DEFAULT_LANG) {
+  return new Intl.NumberFormat(PRICE_LOCALE[lang] ?? PRICE_LOCALE[DEFAULT_LANG], {
     style: 'currency',
     currency: 'CHF',
     minimumFractionDigits: 2,

@@ -8,6 +8,8 @@ import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { TLink } from '../../lib/transition'
 import PillarHero from '../../components/PillarHero'
 import Button from '../../components/Button'
+import { TrialButton, TrialNote } from '../../components/training/PlanButtons'
+import { usePlan } from '../../lib/member'
 import Img from '../../components/Img'
 import Title from '../../components/Title'
 import Reveal from '../../components/Reveal'
@@ -23,13 +25,12 @@ export default function Training() {
   const t = useArea('training')
   const { media } = useContent()
   useDocumentTitle(t.title)
+  const { plan } = usePlan()
 
   return (
     <>
-      <PillarHero pillar="training" title={t.hero.title} lead={t.hero.lead} image={media.classStretch} focus="50% 45%">
-        <Button to="/training#plans" size="lg">
-          {t.hero.cta}
-        </Button>
+      <PillarHero pillar="training" title={t.hero.title} lead={plan ? t.hero.leadMember(plan.name) : t.hero.lead} image={media.classStretch} focus="50% 20%">
+        <TrialButton label={t.hero.cta} />
         <Button to="/training#programs" variant="ghost" size="lg">
           {t.hero.programs}
         </Button>
@@ -51,7 +52,9 @@ function Plans() {
       <div className="mb-10 md:mb-14 lg:hidden">
         <Title className="t-display text-[clamp(3rem,8vw,5rem)]">{p.title}</Title>
         <p className="t-lead mt-5 max-w-[32ch] text-ivory/75">{p.lead}</p>
-        <p className="mt-3 text-sm text-stone">{p.trial(trialDays)}</p>
+        <TrialNote>
+          <p className="mt-3 text-sm text-stone">{p.trial(trialDays)}</p>
+        </TrialNote>
       </div>
       <Reveal>
         <PlanTable
@@ -61,7 +64,9 @@ function Plans() {
                 {p.title}
               </Title>
               <p className="t-lead mt-6 max-w-[22ch] text-ivory/75">{p.lead}</p>
-              <p className="mt-4 max-w-[30ch] text-sm text-stone">{p.trial(trialDays)}</p>
+              <TrialNote>
+                <p className="mt-4 max-w-[30ch] text-sm text-stone">{p.trial(trialDays)}</p>
+              </TrialNote>
             </>
           }
         />
@@ -181,7 +186,7 @@ function How() {
           </Title>
           <Reveal className="mt-12">
             <div className="relative aspect-[4/5] max-w-[440px] overflow-hidden rounded-[2px]">
-              <Img image={media.idaelKettlebell} alt="" width={1280} sizes="(min-width: 1024px) 34vw, 90vw" className="h-full w-full object-cover object-[50%_40%]" />
+              <Img image={media.idaelGymPortrait} alt="" width={1280} sizes="(min-width: 1024px) 34vw, 90vw" className="h-full w-full object-cover object-[50%_0%]" />
             </div>
             <figure className="mt-7 max-w-[440px]">
               <blockquote className="font-serif text-[1.35rem] leading-snug text-white/90">{h.founder}</blockquote>
@@ -197,6 +202,11 @@ function How() {
               <span className="t-display tabular block text-[3.2rem] leading-none text-[#baff00]">{String(i + 1).padStart(2, '0')}</span>
               <h3 className="t-h3 mt-5 text-[1.7rem]">{step.title}</h3>
               <p className="mt-2 max-w-[32ch] text-white/70">{step.text}</p>
+              {step.to && (
+                <TLink to={step.to} className="t-label mt-4 inline-flex items-center gap-2 text-[#baff00] hover:text-white">
+                  {h.liveLink} <ArrowRight size={13} aria-hidden="true" />
+                </TLink>
+              )}
             </Reveal>
           ))}
         </ol>

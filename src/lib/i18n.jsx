@@ -2,34 +2,36 @@ import { createContext, useCallback, useContext, useEffect, useMemo } from 'reac
 import { useLocation, useNavigate } from 'react-router'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as site from '../content/site'
+import es from '../content/copy/es'
 import de from '../content/copy/de'
 import en from '../content/copy/en'
 import areas from '../content/copy/areas'
+import { DEFAULT_LANG, HREFLANG, INTL_LOCALE, LANGS, barePath, langFromPath, prefixRoute } from './langs'
 
 /*
-  Two languages for the Swiss audience: German (Swiss spelling, "du") at the
-  plain addresses (/shop) and English under /en (/en/shop). The address is
-  the only source of the language, so every page in both languages has its
-  own URL for search engines, and a shared link always opens in the language
-  it was shared in.
+  Three languages: Spanish (default, "tú") at the plain addresses (/shop),
+  German (Swiss spelling, "du") under /de and English under /en. The rules
+  live in ./langs.js. The address is the only source of the language, so
+  every page in every language has its own URL for search engines, and a
+  shared link always opens in the language it was shared in.
 
   Words live in three places:
-    copy/de.js, copy/en.js     the shell: navigation, footer, booking, legal
-    copy/areas/<area>.js       one file per part of the site, { de, en }
-    catalog/*.js               product, plan and event texts as { de, en }
+    copy/es.js, de.js, en.js   the shell: navigation, footer, booking, legal
+    copy/areas/<area>.js       one file per part of the site, { de, en, es }
+    catalog/*.js               product, plan and event texts as { de, en, es }
 */
-const COPY = { de, en }
-export const LANGS = ['de', 'en']
+const COPY = { es, de, en }
+export { LANGS, DEFAULT_LANG, langFromPath, barePath }
 
-let current = 'de'
+let current = DEFAULT_LANG
 /** Language for code outside React (route transition labels, calendar files). */
 export const currentLang = () => current
 
-/** 'en' for /en and /en/..., otherwise 'de'. */
-export const langFromPath = (pathname) => (pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'de')
+/** Locale for Intl date and number formatting in one language. */
+export const intlLocale = (lang) => INTL_LOCALE[lang] ?? INTL_LOCALE[DEFAULT_LANG]
 
-/** The address without the language part: /en/shop and /shop both give /shop. */
-export const barePath = (pathname) => (langFromPath(pathname) === 'en' ? pathname.slice(3) || '/' : pathname)
+/** Value for hreflang and <html lang>. */
+export const hreflang = (lang) => HREFLANG[lang]
 
 /** An address inside the site in one language: ('/shop', 'en') gives /en/shop. Other addresses stay as they are. */
 export function localize(to, lang) {
@@ -37,15 +39,13 @@ export function localize(to, lang) {
   const cut = to.search(/[?#]/)
   const path = cut < 0 ? to : to.slice(0, cut)
   const rest = cut < 0 ? '' : to.slice(cut)
-  const bare = barePath(path)
-  if (lang !== 'en') return bare + rest
-  return (bare === '/' ? '/en' : `/en${bare}`) + rest
+  return prefixRoute(barePath(path), lang) + rest
 }
 
-/** A catalogue value in one language: plain values are the same in both. */
+/** A catalogue value in one language: plain values are the same in all. */
 export function pick(value, lang) {
-  if (value && typeof value === 'object' && !Array.isArray(value) && ('de' in value || 'en' in value)) {
-    return value[lang] ?? value.de
+  if (value && typeof value === 'object' && !Array.isArray(value) && LANGS.some((l) => l in value)) {
+    return value[lang] ?? value.en ?? value.de
   }
   return value
 }
@@ -71,7 +71,7 @@ export function buildContent(lang) {
   }
 }
 
-const LocaleCtx = createContext({ lang: 'de', setLang: () => {}, content: buildContent('de') })
+const LocaleCtx = createContext({ lang: DEFAULT_LANG, setLang: () => {}, content: buildContent(DEFAULT_LANG) })
 
 export function LocaleProvider({ children }) {
   const location = useLocation()
@@ -80,14 +80,14 @@ export function LocaleProvider({ children }) {
   current = lang
   const content = useMemo(() => buildContent(lang), [lang])
 
-  // Switching language opens the same page at its address in the other language, keeping the scroll position.
+  // Switching language opens the same page at its address in the chosen language, keeping the scroll position.
   const setLang = (next) => {
     if (!COPY[next] || next === lang) return
     navigate(localize(location.pathname, next) + location.search + location.hash, { state: { keepScroll: window.scrollY } })
   }
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'en' ? 'en' : 'de-CH'
+    document.documentElement.lang = HREFLANG[lang]
     document.querySelector('meta[name="description"]')?.setAttribute('content', COPY[lang].meta.description)
     // Text length changes move every scroll trigger; measure again once the new words are in.
     const id = requestAnimationFrame(() => ScrollTrigger.refresh())

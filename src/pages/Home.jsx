@@ -12,6 +12,8 @@ import { coaches } from '../content/catalog/community'
 import { upcomingEvents, EventLine } from '../components/events/shared'
 import { PILLARS } from '../components/PillarHero'
 import Button from '../components/Button'
+import { PlanAction, TrialButton, TrialNote, YourPlanBadge } from '../components/training/PlanButtons'
+import { usePlan } from '../lib/member'
 import Counter from '../components/Counter'
 import Img from '../components/Img'
 import Video from '../components/Video'
@@ -127,14 +129,14 @@ function Hero() {
             </p>
             <p className="hm-in t-lead mt-4 text-white/85">{h.lead}</p>
             <div className="hm-in mt-7 flex flex-wrap gap-2">
-              <Button to="/training#plans" size="lg">
-                {h.cta}
-              </Button>
+              <TrialButton label={h.cta} />
               <Button to="/shop" variant="ghost" size="lg">
                 {h.shop}
               </Button>
             </div>
-            <p className="hm-in t-label mt-4 text-white/55">{h.note}</p>
+            <TrialNote>
+              <p className="hm-in t-label mt-4 text-white/55">{h.note}</p>
+            </TrialNote>
           </div>
         </div>
       </div>
@@ -368,7 +370,7 @@ function Founder() {
         </div>
         <div className="relative px-4 md:px-8 lg:px-0">
           <div className="fd-frame relative aspect-[4/5] overflow-hidden rounded-[2px] bg-sand-2 lg:aspect-auto lg:h-[min(80svh,820px)] lg:rounded-r-none">
-            <Img image={coach.portrait} alt={coach.name} width={1200} sizes="(min-width: 1024px) 50vw, 92vw" className="fd-img absolute inset-0 h-full w-full object-cover object-[50%_15%]" />
+            <Img image={coach.portrait} alt={coach.name} width={1200} sizes="(min-width: 1024px) 50vw, 92vw" className="fd-img absolute inset-0 h-full w-full object-cover object-[50%_0%]" />
             <span className="absolute bottom-4 left-4 rounded-[2px] bg-[#baff00] px-3 py-2 font-serif text-[1.1rem] italic text-[#0a0a0b] md:bottom-6 md:left-6">{L(coach.role)}</span>
           </div>
         </div>
@@ -577,6 +579,7 @@ function Plans() {
   const tp = useArea('training').plans
   const { t } = useContent()
   const L = useL()
+  const { hasPlan } = usePlan()
   return (
     <section id="plans" className="scroll-mt-20 py-20 md:py-28" aria-labelledby="home-plans">
       <div className="shell">
@@ -601,7 +604,8 @@ function Plans() {
               <Reveal as="li" key={plan.id} delay={i * 0.08} className={`flex min-w-0 flex-col rounded-[2px] p-6 md:p-8 ${dark ? 'on-dark bg-[#0a0a0b] text-white' : 'bg-sand text-[#0a0a0b]'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="t-label">{plan.name}</span>
-                  {dark && <span className="t-label rounded-[2px] bg-[#baff00] px-2 py-1 text-[#0a0a0b]">{tp.featured}</span>}
+                  {dark && !hasPlan && <span className="t-label rounded-[2px] bg-[#baff00] px-2 py-1 text-[#0a0a0b]">{tp.featured}</span>}
+                  <YourPlanBadge plan={plan} />
                 </div>
                 <p className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="t-label opacity-60">CHF</span>
@@ -631,9 +635,7 @@ function Plans() {
                     </li>
                   )}
                 </ul>
-                <Button to={`/checkout/plan/${plan.id}`} variant={dark ? 'gold' : 'ink'} size="lg" full className="mt-8">
-                  {tp.cta}
-                </Button>
+                <PlanAction plan={plan} label={tp.cta} variant={dark ? 'gold' : 'ink'} size="lg" className="mt-8" />
               </Reveal>
             )
           })}

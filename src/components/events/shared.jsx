@@ -2,7 +2,7 @@ import { ArrowUpRight } from '@phosphor-icons/react'
 import { timeZone } from '../../content/site'
 import { events } from '../../content/catalog/community'
 import { clubTimeToDate } from '../../lib/ics'
-import { useArea, useContent, useL } from '../../lib/i18n'
+import { intlLocale, useArea, useContent, useL } from '../../lib/i18n'
 import { TLink } from '../../lib/transition'
 import { Price } from '../shop/parts'
 
@@ -31,7 +31,7 @@ export const spotsLeft = (e) => Math.max(0, e.capacity - e.taken)
 /** Date formatting in Swiss time for the current language. */
 export function useEventFormat() {
   const { lang } = useContent()
-  const locale = lang === 'de' ? 'de-CH' : 'en-GB'
+  const locale = intlLocale(lang)
   const f = (opts) => new Intl.DateTimeFormat(locale, { timeZone, ...opts })
   return {
     day: (iso) => f({ day: 'numeric' }).format(eventDate(iso)),

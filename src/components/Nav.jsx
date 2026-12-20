@@ -3,13 +3,21 @@ import { useLocation } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
 import { Handbag, Heart, User } from '@phosphor-icons/react'
 import { TLink } from '../lib/transition'
-import { LANGS, barePath, localize, useContent, useLocale } from '../lib/i18n'
+import { LANGS, barePath, hreflang, localize, useArea, useContent, useLocale } from '../lib/i18n'
+import { useMember } from '../lib/member'
 import { useStore } from '../lib/store'
 import Logo from './Logo'
 import MobileMenu from './MobileMenu'
+import AccountMenu from './AccountMenu'
 
-/* Small square flags for the language switch (Swiss for German, British for English). */
+/* Small square flags for the language switch (Spanish, Swiss for German, British for English). */
 const FLAGS = {
+  es: (
+    <svg viewBox="0 0 32 32" className="h-full w-full">
+      <rect width="32" height="32" fill="#AA151B" />
+      <rect y="8" width="32" height="16" fill="#F1BF00" />
+    </svg>
+  ),
   de: (
     <svg viewBox="0 0 32 32" className="h-full w-full">
       <rect width="32" height="32" fill="#D52B1E" />
@@ -27,7 +35,7 @@ const FLAGS = {
   ),
 }
 
-/* Two flags in one control, the active one in colour on a sliding block. */
+/* One flag per language in one control, the active one in colour on a sliding block. */
 export function LanguageSwitch({ className = '', id = 'nav', compact = false, short = false }) {
   const { lang, setLang } = useLocale()
   const { t } = useContent()
@@ -37,11 +45,11 @@ export function LanguageSwitch({ className = '', id = 'nav', compact = false, sh
       {LANGS.map((l) => {
         const on = lang === l
         return (
-          // Real links to the same page in each language, so search engines find both versions.
+          // Real links to the same page in each language, so search engines find every version.
           <a
             key={l}
             href={localize(location.pathname, l) + location.search}
-            hrefLang={l === 'en' ? 'en' : 'de-CH'}
+            hrefLang={hreflang(l)}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
               e.preventDefault()
@@ -49,7 +57,8 @@ export function LanguageSwitch({ className = '', id = 'nav', compact = false, sh
             }}
             aria-current={on ? 'true' : undefined}
             lang={l}
-            className={`relative flex items-center gap-2 rounded-[2px] transition-colors duration-300 ${short ? 'px-1 sm:px-2' : 'px-2'} ${compact ? 'h-7' : 'h-8'} ${
+            translate="no"
+            className={`relative flex items-center gap-2 rounded-[2px] transition-colors duration-300 ${short ? 'px-0.5 min-[360px]:px-1 sm:px-2' : 'px-2'} ${compact ? 'h-7' : 'h-8'} ${
               on ? 'text-ivory' : 'text-ivory/45 hover:text-ivory'
             }`}
           >
@@ -66,7 +75,7 @@ export function LanguageSwitch({ className = '', id = 'nav', compact = false, sh
             >
               {FLAGS[l]}
             </span>
-            <span className={`t-label relative ${short ? 'max-sm:tracking-[0.06em]' : ''}`}>{l.toUpperCase()}</span>
+            <span className={`t-label relative ${short ? 'max-sm:tracking-[0.06em] max-[359px]:tracking-[0.02em]' : ''}`}>{l.toUpperCase()}</span>
           </a>
         )
       })}
@@ -91,6 +100,9 @@ export default function Nav() {
   const progress = useRef(null)
   const [menu, setMenu] = useState(false)
   const location = useLocation()
+  // Signed in, the person icon opens the account menu instead of the login.
+  const signedIn = useMember().status === 'in'
+  const myOkyfit = useArea('members').kicker
   const checkout = barePath(location.pathname) === '/checkout'
 
   // Light or dark header text, from whatever sits under the bar.
@@ -216,12 +228,15 @@ export default function Nav() {
                   )}
                 </AnimatePresence>
               </button>
-              {!checkout && (
-                <TLink to="/account" className={iconBtn} aria-label={t.nav.login}>
-                  <User size={20} aria-hidden="true" />
-                  <span className="t-label hidden md:inline">{t.nav.login}</span>
-                </TLink>
-              )}
+              {!checkout &&
+                (signedIn ? (
+                  <AccountMenu className={iconBtn} label={myOkyfit} />
+                ) : (
+                  <TLink to="/account" className={iconBtn} aria-label={t.nav.login}>
+                    <User size={20} aria-hidden="true" />
+                    <span className="t-label hidden md:inline">{t.nav.login}</span>
+                  </TLink>
+                ))}
             </div>
           </nav>
         </div>

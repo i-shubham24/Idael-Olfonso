@@ -1,7 +1,6 @@
 /pricing-plans  /training#plans  301
 /pricing-plans/*  /training#plans  301
 /plans-pricing  /training#plans  301
-/live  /account  301
 /category/*  /shop  301
 /shop-1  /shop  301
 /product-page/sculpt-leggings  /shop/curvelift-leggings  301

@@ -238,7 +238,7 @@ function Collection() {
         </div>
         <div className="grid grid-cols-2 gap-1 p-1 md:col-span-7">
           <Img image={media.braFront} alt="" grade={false} sizes="(min-width: 768px) 30vw, 50vw" className="aspect-[3/4] h-full w-full rounded-[2px] object-cover object-[50%_25%]" />
-          <Img image={media.setModel} alt="" grade={false} sizes="(min-width: 768px) 30vw, 50vw" className="aspect-[3/4] h-full w-full rounded-[2px] object-cover object-[50%_25%]" />
+          <Img image={media.braOn} alt="" grade={false} sizes="(min-width: 768px) 30vw, 50vw" className="aspect-[3/4] h-full w-full rounded-[2px] object-cover object-[50%_25%]" />
         </div>
       </Reveal>
     </section>

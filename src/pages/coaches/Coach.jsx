@@ -6,6 +6,7 @@ import { useArea, useContent, useL } from '../../lib/i18n'
 import { TLink } from '../../lib/transition'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import Button from '../../components/Button'
+import { TrialButton } from '../../components/training/PlanButtons'
 import Img from '../../components/Img'
 import Reveal from '../../components/Reveal'
 import Title from '../../components/Title'
@@ -192,9 +193,7 @@ function Profile({ coach }) {
           </div>
           <div className="flex flex-col items-start gap-5 lg:col-span-5 lg:col-start-8 lg:items-end">
             <div className="flex flex-wrap gap-3 lg:justify-end">
-              <Button to="/training#plans" size="lg">
-                {p.trial}
-              </Button>
+              <TrialButton label={p.trial} />
               <Button to="/contact" variant="ghost" size="lg">
                 {p.book}
               </Button>

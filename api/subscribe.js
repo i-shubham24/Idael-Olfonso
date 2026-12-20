@@ -1,4 +1,5 @@
 import { planById, trialDays } from '../src/content/catalog/training.js'
+import { STRIPE_LOCALE, prefixRoute, safeLang } from '../src/lib/langs.js'
 import { EMAIL_RE, clean, limited, readJson, sameOrigin, send, stripe } from './_stripe.js'
 
 /*
@@ -41,16 +42,17 @@ export default async function handler(req, res) {
   }
 
   const site = process.env.SITE_URL || `https://${req.headers['x-forwarded-host'] || req.headers.host}`
+  const lang = safeLang(body.lang)
   try {
     const session = await stripe('checkout/sessions', {
       mode: 'subscription',
       ...(customer ? { customer } : { customer_email: email }),
-      locale: body.lang === 'en' ? 'en' : 'de',
+      locale: STRIPE_LOCALE[lang],
       line_items: [{ price, quantity: 1 }],
       subscription_data: { trial_period_days: trial || undefined, metadata: { plan: plan.id } },
-      // Back to the page in the language the visitor bought in (English lives under /en).
-      success_url: `${site}${body.lang === 'en' ? '/en' : ''}/team?welcome=${plan.id}`,
-      cancel_url: `${site}${body.lang === 'en' ? '/en' : ''}/checkout/plan/${plan.id}`,
+      // Back to the page in the language the visitor bought in (see src/lib/langs.js).
+      success_url: `${site}${prefixRoute('/members', lang)}?welcome=${plan.id}`,
+      cancel_url: `${site}${prefixRoute(`/checkout/plan/${plan.id}`, lang)}`,
       allow_promotion_codes: 'true',
     })
     return send(res, 200, { url: session.url })

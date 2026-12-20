@@ -1,6 +1,6 @@
 # Idael Alfonso: private training website
 
-A scroll driven, matte black and gold website for Idael Alfonso, private trainer in Zürich. German first, with an English version. Its job is to reach new clients and get them to book a free first conversation; everything else Idael agrees with them in person. Built with React and Vite on the code base of the earlier KNURL gym demo.
+A scroll driven, matte black and gold website for Idael Alfonso, private trainer in Zürich. Spanish first (at /), with German (/de) and English (/en) versions. Its job is to reach new clients and get them to book a free first conversation; everything else Idael agrees with them in person. Built with React and Vite on the code base of the earlier KNURL gym demo.
 
 ## Run it
 
@@ -28,9 +28,12 @@ Words and data are kept apart:
 
 | File | What is in it |
 |---|---|
-| `src/content/site.js` | Everything that is the same in both languages: contact details, photos and videos, service durations, availability, ids. |
-| `src/content/copy/de.js` | All German text (Swiss spelling, formal "Sie"). The main language. |
-| `src/content/copy/en.js` | All English text. Same shape as the German file. |
+| `src/content/site.js` | Everything that is the same in every language: contact details, photos and videos, service durations, availability, ids. |
+| `src/content/copy/es.js` | Spanish shell text (informal "tú"). The default language, at the plain addresses. |
+| `src/content/copy/de.js` | German shell text (Swiss spelling, "du"), under /de. |
+| `src/content/copy/en.js` | English shell text, under /en. Same shape in all three files. |
+| `src/content/copy/areas/*.js` | Words per part of the site, each with `de`, `en` and `es` blocks of the same shape. |
+| `src/lib/langs.js` | The languages, the default (`DEFAULT_LANG = 'es'`) and how addresses, hreflang and locales follow from them. |
 
 Lines marked `PLACEHOLDER` are prototype content and must be confirmed or replaced by the client: contact details, testimonials, legal texts, photos and videos.
 
@@ -38,7 +41,7 @@ Writing rules: no dashes or hyphens in visible text, plain sentences, no slogans
 
 ### Languages
 
-German for visitors whose browser asks for German, English for everyone else. The flag switch in the navigation (and in the mobile menu) changes it, and the choice is remembered. Logic: `src/lib/i18n.jsx`.
+The address sets the language: Spanish at `/shop`, German at `/de/shop`, English at `/en/shop`. The flag switch in the navigation (and in the mobile menu) opens the same page in another language and keeps the scroll position. Logic: `src/lib/langs.js` and `src/lib/i18n.jsx`.
 
 ### Photos and videos
 
@@ -77,7 +80,7 @@ React 19, Vite 7, React Router 7, Tailwind CSS 4, GSAP with ScrollTrigger, Lenis
 
 ```
 src/
-  content/site.js          shared content (both languages)
+  content/site.js          shared content (all languages)
   content/copy/de.js, en.js all visible words
   pages/                   Home, About, Service, Book, Legal, NotFound
   sections/home/           home page sections

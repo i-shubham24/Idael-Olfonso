@@ -115,7 +115,7 @@ export function TransitionProvider({ children }) {
 /** Link that plays the route fade. Modifier clicks still open new tabs. */
 export function TLink({ to: raw, onClick, children, ref, ...rest }) {
   const { go } = useTransitionNav()
-  // Links are written as German addresses (/shop); in English they become /en/shop.
+  // Links are written as bare addresses (/shop); in German they become /de/shop, in English /en/shop.
   const localize = useLocalize()
   const to = typeof raw === 'string' ? localize(raw) : { ...raw, pathname: localize(raw.pathname) }
   const href = typeof to === 'string' ? to : createPath(to)

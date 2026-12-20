@@ -8,5 +8,7 @@ import events from './events.js'
 import team from './team.js'
 import coaches from './coaches.js'
 import about from './about.js'
+import live from './live.js'
+import members from './members.js'
 
-export default { home, shop, checkout, account, training, events, team, coaches, about }
+export default { home, shop, checkout, account, training, events, team, coaches, about, live, members }

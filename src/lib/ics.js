@@ -1,4 +1,4 @@
-import { timeZone } from '../content/site'
+import { timeZone } from '../content/site.js'
 
 /** Offset (ms) between UTC and the Swiss wall clock at a given instant. */
 function tzOffset(utcMs) {
@@ -46,7 +46,8 @@ const esc = (s) =>
     .replace(/[\\;,]/g, (c) => `\\${c}`)
     .replace(/\n/g, '\\n')
 
-export function buildIcs({ title, start, minutes, location, description }) {
+/** One calendar entry. Pass a fixed `uid` so adding the same session twice updates it instead of doubling it. */
+export function buildIcs({ title, start, minutes, location, description, uid }) {
   const end = new Date(start.getTime() + minutes * 60000)
   return [
     'BEGIN:VCALENDAR',
@@ -54,7 +55,7 @@ export function buildIcs({ title, start, minutes, location, description }) {
     'PRODID:-//OKYFIT//okyfit.com//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
-    `UID:${Date.now()}@okyfit.com`,
+    `UID:${uid || Date.now()}@okyfit.com`,
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
@@ -66,14 +67,20 @@ export function buildIcs({ title, start, minutes, location, description }) {
   ].join('\r\n')
 }
 
-export function downloadIcs(filename, content) {
-  const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+/*
+  "Add to Google Calendar": opens Google in a new tab with the entry filled in.
+  No file to download. Apple and Outlook users get the reminder emails instead
+  (the .ics text above can ride along as an email attachment from the server).
+*/
+export function googleCalendarUrl({ title, start, minutes, location, description }) {
+  const end = new Date(start.getTime() + minutes * 60000)
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${stamp(start)}/${stamp(end)}`,
+    details: description || '',
+    location: location || '',
+    ctz: timeZone,
+  })
+  return `https://calendar.google.com/calendar/render?${q}`
 }

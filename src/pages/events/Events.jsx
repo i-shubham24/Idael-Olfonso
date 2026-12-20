@@ -48,7 +48,7 @@ export default function Events() {
 
   return (
     <>
-      <PillarHero pillar="events" title={e.title} lead={e.lead} image={media.classDance} focus="50% 30%">
+      <PillarHero pillar="events" title={e.title} lead={e.lead} image={media.classDance} focus="50% 15%">
         {next && (
           <Button to={`/events/${next.slug}`} size="lg">
             {e.ctaNext}

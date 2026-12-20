@@ -84,7 +84,6 @@ const MARKS = {
   ),
   applepay: <span className="font-sans text-[0.6rem] font-semibold">Apple Pay</span>,
   googlepay: <span className="font-sans text-[0.62rem] font-semibold">G Pay</span>,
-  postfinance: <span className="font-sans text-[0.58rem] font-semibold tracking-[0.02em]">PostFinance</span>,
 }
 const MARK_NAMES = {
   twint: 'TWINT',
@@ -92,7 +91,6 @@ const MARK_NAMES = {
   mastercard: 'Mastercard',
   applepay: 'Apple Pay',
   googlepay: 'Google Pay',
-  postfinance: 'PostFinance',
 }
 
 export function PayMarks({ className = '' }) {

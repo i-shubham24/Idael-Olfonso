@@ -30,6 +30,8 @@ const en = {
     events: 'Events',
     shop: 'Shop',
     coaches: 'Coaches',
+    live: 'Live',
+    workouts: 'My workouts',
     about: 'About',
     contact: 'Contact',
     wishlist: 'Wishlist',
@@ -38,6 +40,7 @@ const en = {
     login: 'Login',
     account: 'Account',
     cta: 'Start free trial',
+    plans: 'See the plans',
     announce: ['Free shipping in CH and LI from CHF 100', '30 days to return', 'Pay with TWINT'],
     pillars: {
       team: 'Community online and in person',
@@ -45,6 +48,7 @@ const en = {
       events: 'Challenges, meetups, events',
       shop: 'Sportswear and gear',
       coaches: 'Idael, with new coaches to come',
+      live: 'Live dates on Webex',
     },
   },
 
@@ -65,6 +69,7 @@ const en = {
     kicker: 'OKYFIT',
     title: 'Stronger together.',
     intro: 'Seven days free. Train with the team, online and in person.',
+    introMember: 'Good to have you on the team. Keep training, online and in person.',
     explore: 'OKYFIT',
     help: 'Help',
     contact: 'Contact',
@@ -176,7 +181,7 @@ const en = {
     confirmedText: 'You will get an email with the details and a reminder the day before.',
     summary: { session: 'Appointment', goal: 'Goal', when: 'When', where: 'Where', status: 'Status' },
     awaiting: 'Awaiting confirmation',
-    addToCalendar: 'Add to calendar',
+    addToCalendar: 'Add to Google Calendar',
     backHome: 'Back to the home page',
     whatsapp: 'Prefer to talk? Message us',
     personal: 'Every request is read by a coach.',
@@ -244,6 +249,17 @@ const en = {
     home: 'Back to the home page',
     shop: 'Go to the shop',
   },
+
+  // Words for signed in members with a plan (free trial buttons turn into these).
+  member: {
+    yourPlan: 'Your plan',
+    current: 'Current plan',
+    switchTo: (name) => `Switch to ${name}`,
+    watch: 'Watch now',
+    inYourPlan: 'In your plan',
+  },
+
+  contactWays: { email: 'Email', message: 'Message us', country: 'Switzerland' },
 
   routes: {
     team: 'Team',

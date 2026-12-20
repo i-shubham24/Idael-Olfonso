@@ -9,6 +9,7 @@ import { useStore } from '../../lib/store'
 import { priceBag } from '../../lib/pricing'
 import { readOrder, saveOrder } from '../../lib/checkout'
 import Button from '../../components/Button'
+import { TrialButton } from '../../components/training/PlanButtons'
 import Receipt from '../../components/shop/Receipt'
 import { TLink } from '../../lib/transition'
 
@@ -105,9 +106,7 @@ export default function Success() {
           </ol>
 
           <div className="mt-10 flex flex-wrap gap-2">
-            <Button to="/training#plans" size="lg">
-              {d.team} <ArrowRight size={13} aria-hidden="true" />
-            </Button>
+            <TrialButton label={d.team} />
             <Button to="/shop" variant="ghost" size="lg">
               {d.shop}
             </Button>

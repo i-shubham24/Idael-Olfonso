@@ -17,12 +17,15 @@ export const PILLARS = ['team', 'training', 'events', 'shop', 'coaches']
 
   Props: pillar ('team' ...), title, lead, image, focus ('50% 30%'), video,
   children (buttons). Always a full screen high, like the home hero.
+  A page inside a part (like /live inside Training) passes `kicker` for its
+  own label and `id` for its heading; the strip still lights the part.
 */
-export default function PillarHero({ pillar, title, lead, image, focus = '50% 35%', video, children, tall = true }) {
+export default function PillarHero({ pillar, title, lead, image, focus = '50% 35%', video, children, kicker, id }) {
   const { t } = useContent()
   const root = useRef(null)
   const reduced = useReducedMotion()
   const index = PILLARS.indexOf(pillar)
+  const titleId = id ?? `${pillar}-title`
 
   useLayoutEffect(() => {
     if (reduced) return
@@ -45,7 +48,7 @@ export default function PillarHero({ pillar, title, lead, image, focus = '50% 35
     <section
       ref={root}
       className={`on-dark relative flex flex-col justify-end overflow-hidden bg-[#0a0a0b] text-white min-h-[max(100svh,560px)]`}
-      aria-labelledby={`${pillar}-title`}
+      aria-labelledby={titleId}
     >
       <div className="ph-media absolute inset-0 will-change-transform">
         {video ? (
@@ -59,9 +62,9 @@ export default function PillarHero({ pillar, title, lead, image, focus = '50% 35
       <div className="shell relative pb-8 pt-28 md:pb-10">
         <p className="ph-in t-label mb-6 flex items-center gap-3 text-white/70">
           <span className="tabular text-[#baff00]">{String(index + 1).padStart(2, '0')}</span>
-          <span>OKYFIT {t.nav[pillar]}</span>
+          <span>{kicker ?? `OKYFIT ${t.nav[pillar]}`}</span>
         </p>
-        <h1 id={`${pillar}-title`} className="t-display max-w-[14ch] text-[clamp(3.4rem,min(9vw,15svh),9.5rem)]">
+        <h1 id={titleId} className="t-display max-w-[14ch] text-[clamp(3.4rem,min(9vw,15svh),9.5rem)]">
           {title.split('|').map((line, i) => (
             <span key={i} className="-mb-[0.22em] block overflow-hidden pb-[0.28em]">
               <span className="ph-line block">{line}</span>

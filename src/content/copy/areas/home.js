@@ -150,4 +150,79 @@ export default {
       join: 'Become a coach',
     },
   },
+  es: {
+    hero: {
+      title: 'Stronger|together',
+      lead: 'Entrena con el equipo. Online, en directo y en persona en Adliswil y Zúrich.',
+      cta: 'Prueba gratis',
+      shop: 'Ir a la tienda',
+      note: '7 días gratis, cancela cuando quieras',
+      kicker: 'Adliswil · Zúrich · Online',
+      scroll: 'Desliza',
+    },
+    statement: {
+      a: 'Entrenar solo es difícil.',
+      b: 'Con el equipo no te rindes.',
+      label: '¿Te suena?',
+      answer: 'Con OKYFIT',
+      items: [
+        { problem: 'Nunca tienes tiempo para el gimnasio.', answer: 'Workouts de 30 a 45 minutos, en casa y cuando mejor te venga.' },
+        { problem: 'Solo, la motivación se apaga.', answer: 'Con Elevate y Peak entrenas en directo con Idael y el equipo cada dos semanas. Se nota cuando faltas.' },
+        { problem: 'En el gimnasio nadie sabe tu nombre.', answer: 'Una comunidad que entrena online y se reúne en eventos en Zúrich y Adliswil.' },
+      ],
+    },
+    numbers: {
+      title: 'OKYFIT en cifras',
+      facts: [
+        { value: '186K', label: 'Personas siguen a Idael en Instagram.' },
+        { value: '5', label: 'Estilos de entreno, del HIIT al Latin Dance.' },
+        { value: '45', label: 'Minutos dura el workout más largo.' },
+        { value: '7', label: 'Días gratis en cada plan.' },
+      ],
+    },
+    gallery: {
+      title: 'Así entrenamos',
+      text: (n) => `Sesiones, clases y eventos, tal como salen en Instagram. ${n} personas nos siguen.`,
+      labels: { hiit: 'HIIT', group: 'Clase grupal', footwork: 'Latin footwork', strength: 'Fuerza', knees: 'Condición física', night: 'Noche de baile', rhythm: 'Ritmo', offduty: 'Después del entreno' },
+    },
+    parts: {
+      title: 'Una comunidad,|cinco formas de unirte.',
+      lead: 'OKYFIT es más que un plan de entreno. Elige por dónde empiezas.',
+      open: 'Abrir',
+      items: {
+        team: 'Entrena online y en persona, con gente que te impulsa.',
+        training: 'Tres planes, cinco workouts y directos cada dos semanas con Elevate y Peak.',
+        events: 'Retos, quedadas y noches en las que todos nos juntamos.',
+        shop: 'Ropa deportiva, usada y probada por el equipo.',
+        coaches: 'Hoy Idael, pronto nuevos coaches que primero entrenan con nosotros.',
+      },
+    },
+    plans: {
+      title: 'Empieza desde donde estás.',
+      lead: 'Cada plan empieza con siete días gratis. Después, pago mensual y cancelas cuando quieras.',
+      compare: 'Comparar planes',
+      month: 'al mes',
+    },
+    programs: {
+      title: 'Cinco workouts,|de 30 a 45 minutos.',
+      lead: 'Del HIIT al Latin Dance. Cada workout es un vídeo que puedes repetir tantas veces como quieras.',
+      all: 'Todos los workouts',
+    },
+    events: {
+      title: 'Próximamente',
+      all: 'Todos los eventos',
+    },
+    shop: {
+      kicker: 'OKYFIT Shop',
+      title: 'La colección Soft',
+      text: 'Leggings, sujetador deportivo y top en un tejido suave que se mueve contigo.',
+      cta: 'Ver la colección',
+    },
+    coach: {
+      kicker: 'Fundador y head coach',
+      text: 'Idael tiene un diploma en Personal Training de la Swiss Academy of Fitness and Sports y dirige programas en centros deportivos de Suiza. Con OKYFIT lleva sus entrenos a todo el mundo, online y en persona.',
+      profile: 'Ver su perfil',
+      join: 'Hazte coach',
+    },
+  },
 }

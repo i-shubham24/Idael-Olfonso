@@ -1,5 +1,5 @@
 import { colours } from '../../content/catalog/products'
-import { useArea, useContent, useL } from '../../lib/i18n'
+import { intlLocale, useArea, useContent, useL } from '../../lib/i18n'
 import { Mark } from '../Logo'
 import { Price } from './parts'
 import { useShortDate } from './BagLine'
@@ -20,7 +20,7 @@ export default function Receipt({ totals, number, method, paid, stamp = true, cl
   const { lang } = useContent()
   const L = useL()
   const date = useShortDate()
-  const today = new Intl.DateTimeFormat(lang === 'de' ? 'de-CH' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date())
+  const today = new Intl.DateTimeFormat(intlLocale(lang), { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date())
 
   return (
     <div className={`receipt relative ${className}`}>

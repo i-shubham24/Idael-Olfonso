@@ -3,7 +3,7 @@ import { Outlet, createBrowserRouter, useLocation } from 'react-router'
 import { LazyMotion } from 'motion/react'
 import { ScrollProvider } from './lib/scroll'
 import { TransitionProvider } from './lib/transition'
-import { LocaleProvider, barePath } from './lib/i18n'
+import { DEFAULT_LANG, LANGS, LocaleProvider, barePath } from './lib/i18n'
 import { StoreProvider } from './lib/store'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
@@ -30,6 +30,8 @@ const Apply = lazy(() => import('./pages/coaches/Apply'))
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Account = lazy(() => import('./pages/Account'))
+const Live = lazy(() => import('./pages/Live'))
+const Members = lazy(() => import('./pages/Members'))
 const Legal = lazy(() => import('./pages/Legal'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
@@ -84,7 +86,7 @@ function RootLayout() {
   )
 }
 
-// The same pages twice: German at /..., English at /en/... (the language comes from the address).
+// The same pages once per language: Spanish at /..., German at /de/..., English at /en/... (see lib/langs.js).
 const pages = () => [
   { index: true, element: <Home /> },
   { path: 'team', element: <Team /> },
@@ -105,6 +107,8 @@ const pages = () => [
   { path: 'about', element: <About /> },
   { path: 'contact', element: <Contact /> },
   { path: 'account', element: <Account /> },
+  { path: 'live', element: <Live /> },
+  { path: 'members', element: <Members /> },
   { path: 'privacy', element: <Legal page="privacy" /> },
   { path: 'imprint', element: <Legal page="imprint" /> },
   { path: 'terms', element: <Legal page="terms" /> },
@@ -115,6 +119,6 @@ const pages = () => [
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
-    children: [{ path: 'en', children: pages() }, ...pages()],
+    children: [...LANGS.filter((l) => l !== DEFAULT_LANG).map((l) => ({ path: l, children: pages() })), ...pages()],
   },
 ])

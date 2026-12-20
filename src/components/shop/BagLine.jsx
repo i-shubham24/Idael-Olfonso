@@ -1,6 +1,6 @@
 import { X } from '@phosphor-icons/react'
 import { colours } from '../../content/catalog/products'
-import { useArea, useContent, useL } from '../../lib/i18n'
+import { intlLocale, useArea, useContent, useL } from '../../lib/i18n'
 import { useStore } from '../../lib/store'
 import { TLink } from '../../lib/transition'
 import Img from '../Img'
@@ -10,7 +10,7 @@ import { Price, Qty } from './parts'
 export function useShortDate() {
   const { lang } = useContent()
   return (iso) =>
-    new Intl.DateTimeFormat(lang === 'de' ? 'de-CH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso))
+    new Intl.DateTimeFormat(intlLocale(lang), { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso))
 }
 
 /*

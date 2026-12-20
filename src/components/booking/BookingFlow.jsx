@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'motion/react'
 import { CalendarPlus, CaretDown, CaretLeft, CaretRight, Check, WhatsappLogo } from '@phosphor-icons/react'
 import { addMinutes, formatDate, formatMonth, prettyTime, toMinutes } from '../../lib/time'
-import { buildIcs, downloadIcs } from '../../lib/ics'
+import { googleCalendarUrl } from '../../lib/ics'
 import {
   createBooking,
   dateKey,
@@ -697,21 +697,17 @@ function ConfirmDial() {
 }
 
 function Done({ type, slot, form, goal, onHome }) {
-  const { t, brand } = useContent()
+  const { t } = useContent()
   const b = t.booking
   const start = new Date(slot.start)
   const where = type.places.find((p) => p.id === form.place)?.label ?? type.places[0].label
-  const addToCalendar = () =>
-    downloadIcs(
-      `${type.id}-${brand.short.toLowerCase()}.ics`,
-      buildIcs({
-        title: b.icsTitle(type.name),
-        start,
-        minutes: type.duration,
-        location: where,
-        description: type.confirm ? b.icsRequested : b.icsConfirmed,
-      }),
-    )
+  const calendarUrl = googleCalendarUrl({
+    title: b.icsTitle(type.name),
+    start,
+    minutes: type.duration,
+    location: where,
+    description: type.confirm ? b.icsRequested : b.icsConfirmed,
+  })
   return (
     <div>
       <ConfirmDial />
@@ -735,7 +731,7 @@ function Done({ type, slot, form, goal, onHome }) {
         ))}
       </dl>
       <div className="mt-12 flex flex-wrap gap-3">
-        <Button size="lg" onClick={addToCalendar} magnetic={false}>
+        <Button size="lg" href={calendarUrl} target="_blank" rel="noreferrer" magnetic={false}>
           <CalendarPlus size={18} aria-hidden="true" /> {b.addToCalendar}
         </Button>
         {onHome && (
