@@ -560,7 +560,8 @@ function setMeta(html, r) {
     ? html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, ld)
     : html.replace('</head>', `    ${ld}\n  </head>`)
 
-  if (r.text) html = html.replace('<div id="root"></div>', `<div id="root"><noscript><main>${r.text}</main></noscript></div>`)
+  // The noscript text goes after the boot screen inside #root (see index.html).
+  if (r.text) html = html.replace(/(<div id="root">[\s\S]*?<\/div><\/div>)/, (m) => m.replace(/<\/div>$/, `<noscript><main>${r.text}</main></noscript></div>`))
   return html
 }
 

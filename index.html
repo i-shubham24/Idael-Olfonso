@@ -46,7 +46,18 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!--
+      Boot screen: painted with the HTML, before any script loads, so a slow phone
+      never shows a blank page. React replaces everything inside #root on its first render.
+    -->
+    <style>
+      .boot{position:fixed;inset:0;display:grid;place-items:center;background:#fff}
+      .boot img{width:40px;height:40px;opacity:.9}
+      .boot i{position:absolute;left:0;top:0;height:2px;width:30%;background:#baff00;animation:boot 1.2s ease-in-out infinite}
+      @keyframes boot{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+      @media (prefers-reduced-motion:reduce){.boot i{animation:none;width:100%}}
+    </style>
+    <div id="root"><div class="boot" aria-hidden="true"><i></i><img src="/favicon.svg" alt="" width="40" height="40" /></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

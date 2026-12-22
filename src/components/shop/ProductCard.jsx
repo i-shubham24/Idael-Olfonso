@@ -66,7 +66,7 @@ export default function ProductCard({ product, index, feature = false, sizes = '
         <div className="mt-4 grid grid-cols-1 items-baseline gap-x-4 gap-y-1.5 min-[420px]:grid-cols-[minmax(0,1fr)_auto]">
           <h3 className={`t-h3 ${feature ? 'text-[clamp(1.6rem,2.4vw,2.2rem)]' : 'text-[1.35rem] md:text-[1.5rem]'}`}>{product.name}</h3>
           {buyable ? <Price value={product.price} className="text-[0.95rem]" /> : <span className="t-label text-stone">{t.common.soon}</span>}
-          <p className="truncate text-sm text-stone">{L(product.tagline)}</p>
+          <p className="text-sm text-stone">{L(product.tagline)}</p>
           <Swatches ids={product.colours} className="min-[420px]:justify-self-end" />
         </div>
       </TLink>

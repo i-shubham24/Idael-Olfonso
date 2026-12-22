@@ -30,7 +30,7 @@ export default function Footer() {
   // Only someone with a plan gets the way to their workout videos.
   const { status, member } = useMember()
   const hasPlan = status === 'in' && Boolean(member?.plan)
-  const colLink = 'inline-flex items-center gap-2.5 font-serif text-[1.08rem] leading-snug text-ivory/75 transition-colors duration-300 hover:text-ivory md:text-[1.2rem]'
+  const colLink = 'inline-flex min-h-10 items-center gap-2.5 font-serif text-[1.08rem] leading-snug text-ivory/75 transition-colors duration-300 hover:text-ivory md:text-[1.2rem]'
   // The closing strip sells the plans: not where the plans already are, nor in the buying flow.
   const cta = !/^\/(checkout|bag|account|contact|training)/.test(pathname)
   const slim = pathname.startsWith('/checkout')
@@ -138,7 +138,7 @@ export default function Footer() {
             </a>
           </FooterColumn>
 
-          <FooterColumn title={f.follow} className="col-span-2 sm:col-span-1 lg:col-span-3" list="flex flex-row flex-wrap items-center gap-x-6 gap-y-2.5 sm:flex-col sm:items-start">
+          <FooterColumn title={f.follow} className="col-span-2 sm:col-span-1 lg:col-span-3" list="flex flex-row flex-wrap items-center gap-x-6 sm:flex-col sm:items-start">
             <a className={colLink} href={contact.instagram} target="_blank" rel="noreferrer">
               <InstagramLogo size={16} aria-hidden="true" /> Instagram
             </a>
@@ -170,7 +170,7 @@ export default function Footer() {
   )
 }
 
-function FooterColumn({ title, className = '', list = 'flex flex-col items-start gap-2.5', children }) {
+function FooterColumn({ title, className = '', list = 'flex flex-col items-start', children }) {
   return (
     <nav className={className} aria-label={title}>
       <h3 className="t-label mb-4 text-stone md:mb-5">{title}</h3>

@@ -22,11 +22,12 @@ export function ScrollProvider({ children }) {
   useEffect(() => {
     if (reduced) return
     const instance = new Lenis({
-      // A soft glide that still answers the wheel at once. Touch keeps the
-      // phone's own scrolling, which always feels right under a finger.
-      lerp: 0.1,
+      // A short glide that stops close to where the wheel stops: a higher lerp
+      // settles sooner and the lower multiplier keeps one notch from running far.
+      // Touch keeps the phone's own scrolling, which always feels right under a finger.
+      lerp: 0.16,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 0.8,
       touchMultiplier: 1,
       syncTouch: false,
       autoResize: true,

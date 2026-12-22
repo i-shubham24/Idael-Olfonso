@@ -78,6 +78,9 @@ function Hero() {
   const root = useRef(null)
   const reduced = useReducedMotion()
   const [first, second] = h.title.split('|')
+  // The film plays while the hero sits still and pauses once it starts to pull back,
+  // so the browser never decodes video under a moving, scaling frame.
+  const [playing, setPlaying] = useState(true)
 
   useLayoutEffect(() => {
     if (reduced) return
@@ -89,7 +92,13 @@ function Hero() {
         .fromTo('.hm-in', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.7)
       // As you scroll away the film pulls back into a framed card and dims.
       const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true }
-      gsap.fromTo('.hm-frame', { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(8% 4% 8% 4% round 4px)', ease: 'none', scrollTrigger: st })
+      // Scale and corner radius instead of an animated clip-path: the GPU moves a
+      // scaled layer for free, while a clip-path repaints the whole film every frame.
+      gsap.fromTo(
+        '.hm-frame',
+        { scale: 1, borderRadius: 0 },
+        { scale: 0.9, borderRadius: 4, ease: 'none', scrollTrigger: { ...st, onUpdate: (self) => setPlaying(self.progress < 0.04) } },
+      )
       gsap.to('.hm-dim', { opacity: 0.7, ease: 'none', scrollTrigger: st })
       gsap.to('.hm-copy', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '55% top' } })
     }, root)
@@ -98,9 +107,9 @@ function Hero() {
 
   return (
     <section ref={root} className="relative h-[100svh] min-h-[560px] overflow-hidden bg-onyx" aria-labelledby="hero-title">
-      <div className="hm-frame on-dark absolute inset-0 overflow-hidden bg-[#0a0a0b] will-change-[clip-path]">
+      <div className="hm-frame on-dark absolute inset-0 overflow-hidden bg-[#0a0a0b] will-change-transform">
         <div className="hm-film absolute inset-0">
-          <Video video={videos.core} poster={media.classStretch} grade="video-dark" className="h-full w-full object-cover object-[35%_30%]" />
+          <Video video={videos.core} poster={media.classStretch} active={playing} grade="video-dark" className="h-full w-full object-cover object-[35%_30%]" />
         </div>
         {/* Shade the bottom, where the words sit, a little more on the right under the title. */}
         <div className="absolute inset-x-0 bottom-0 h-[80%] bg-[linear-gradient(to_top,rgb(10_10_11/0.92),rgb(10_10_11/0.45)_50%,transparent)]" />
@@ -285,7 +294,7 @@ function Programs() {
             {b}
           </p>
           <p className="mt-5 max-w-[36ch] text-stone">{p.lead}</p>
-          <TLink to="/training" className="t-label mt-6 inline-flex items-center gap-2 underline-offset-4 hover:underline">
+          <TLink to="/training" className="t-label mt-6 relative inline-flex items-center gap-2 after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] underline-offset-4 hover:underline">
             {p.all} <ArrowRight size={13} aria-hidden="true" />
           </TLink>
           <p className="t-label tabular mt-10 hidden text-stone lg:block" aria-hidden="true">
@@ -522,7 +531,7 @@ function Events() {
         <Title id="home-events" className="t-display text-[clamp(2.6rem,5vw,4.8rem)]">
           {e.title}
         </Title>
-        <TLink to="/events" className="t-label mb-2 inline-flex shrink-0 items-center gap-2 underline-offset-4 hover:underline">
+        <TLink to="/events" className="t-label mb-2 relative inline-flex shrink-0 items-center gap-2 after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] underline-offset-4 hover:underline">
           {e.all} <ArrowRight size={13} aria-hidden="true" />
         </TLink>
       </div>
@@ -589,7 +598,7 @@ function Plans() {
           </Title>
           <div className="max-w-[38ch]">
             <p className="text-stone">{p.lead}</p>
-            <TLink to="/training#plans" className="t-label mt-4 inline-flex items-center gap-2 underline-offset-4 hover:underline">
+            <TLink to="/training#plans" className="t-label mt-4 relative inline-flex items-center gap-2 after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] underline-offset-4 hover:underline">
               {p.compare} <ArrowRight size={13} aria-hidden="true" />
             </TLink>
           </div>

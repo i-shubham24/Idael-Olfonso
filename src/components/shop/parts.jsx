@@ -73,17 +73,17 @@ export function WishButton({ slug, labels, className = '' }) {
 */
 const MARKS = {
   twint: (
-    <span className="font-sans text-[0.62rem] font-bold tracking-[0.08em]">TWINT</span>
+    <span className="font-sans text-[0.7rem] font-bold tracking-[0.06em]">TWINT</span>
   ),
-  visa: <span className="font-sans text-[0.7rem] font-extrabold italic tracking-[0.02em]">VISA</span>,
+  visa: <span className="font-sans text-[0.74rem] font-extrabold italic tracking-[0.02em]">VISA</span>,
   mastercard: (
     <svg viewBox="0 0 30 18" className="h-3.5 w-auto" aria-hidden="true">
       <circle cx="11" cy="9" r="7" fill="currentColor" opacity="0.85" />
       <circle cx="19" cy="9" r="7" fill="currentColor" opacity="0.45" />
     </svg>
   ),
-  applepay: <span className="font-sans text-[0.6rem] font-semibold">Apple Pay</span>,
-  googlepay: <span className="font-sans text-[0.62rem] font-semibold">G Pay</span>,
+  applepay: <span className="font-sans text-[0.7rem] font-semibold">Apple Pay</span>,
+  googlepay: <span className="font-sans text-[0.7rem] font-semibold">G Pay</span>,
 }
 const MARK_NAMES = {
   twint: 'TWINT',
@@ -98,7 +98,7 @@ export function PayMarks({ className = '' }) {
   return (
     <ul className={`flex flex-wrap items-center gap-1.5 ${className}`} aria-label={shop.payments.map((p) => MARK_NAMES[p]).join(', ')}>
       {shop.payments.map((p) => (
-        <li key={p} aria-hidden="true" className="grid h-6 min-w-10 place-items-center rounded-[2px] border border-ivory/12 px-1.5 text-ivory/70">
+        <li key={p} aria-hidden="true" className="grid h-7 min-w-11 place-items-center rounded-[2px] border border-ivory/12 px-1.5 text-ivory/70">
           {MARKS[p]}
         </li>
       ))}

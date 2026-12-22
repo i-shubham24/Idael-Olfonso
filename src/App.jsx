@@ -69,7 +69,7 @@ function RootLayout() {
           <ScrollProvider>
             <TransitionProvider>
               {!bare && <Nav key={lang} />}
-              <main id="main" tabIndex={-1} className="relative z-[2] outline-none">
+              <main id="main" tabIndex={-1} className="relative z-[2] overflow-x-clip outline-none">
                 <Suspense fallback={<div className="min-h-[100svh]" />}>
                   <Outlet />
                 </Suspense>
